@@ -35,7 +35,8 @@ if [ ! -d "$SQUISHYGOOSE_DIR" ]; then
 fi
 
 echo "Deploying to $TARGET_DIR..."
-rm -rf "$TARGET_DIR"
-cp -r build/web "$TARGET_DIR"
+sudo rm -rf "$TARGET_DIR"
+sudo cp -r build/web "$TARGET_DIR"
+sudo chown -R goose:goose "$TARGET_DIR"
 
 echo "Done! Web app deployed to $TARGET_DIR"
