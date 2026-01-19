@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import 'dart:convert';
-
 import 'package:http/http.dart' as http;
+import 'package:timeshare/utils/error_utils.dart';
 
 /// Exception thrown when an API request fails.
 class ApiException implements Exception {
@@ -133,22 +132,8 @@ class HttpApiClient implements ApiClient {
   }
 
   String _extractErrorMessage(String body, int statusCode) {
-    try {
-      final json = jsonDecode(body);
-      if (json is Map) {
-        // Common DRF error formats
-        if (json.containsKey('detail')) return json['detail'];
-        if (json.containsKey('message')) return json['message'];
-        if (json.containsKey('error')) return json['error'];
-        // Validation errors (camelCase from djangorestframework-camel-case)
-        if (json.containsKey('nonFieldErrors')) {
-          return (json['nonFieldErrors'] as List).join(', ');
-        }
-      }
-    } catch (_) {
-      // Not JSON, use raw body
-    }
-    return 'HTTP $statusCode: ${body.isEmpty ? 'No response body' : body.substring(0, body.length.clamp(0, 100))}';
+    return extractErrorMessageFromJson(body) ??
+        formatRawErrorMessage(statusCode, body);
   }
 
   @override

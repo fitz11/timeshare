@@ -12,6 +12,7 @@ import 'package:timeshare/providers/config/app_info_provider.dart';
 import 'package:timeshare/providers/nav/nav_providers.dart';
 import 'package:timeshare/providers/user/user_providers.dart';
 import 'package:timeshare/ui/core/responsive/responsive.dart';
+import 'package:timeshare/ui/features/profile/widgets/profile_avatar.dart';
 import 'package:timeshare/ui/features/profile/widgets/profile_dialogs.dart';
 import 'package:timeshare/ui/features/profile/widgets/stat_card.dart';
 import 'package:timeshare/utils/error_utils.dart';
@@ -83,54 +84,9 @@ class ProfilePage extends ConsumerWidget {
                 child: Column(
                   children: [
                     // Avatar with online indicator
-                    Stack(
-                      children: [
-                        CircleAvatar(
-                          radius: 48,
-                          backgroundColor: colorScheme.primaryContainer,
-                          foregroundColor: colorScheme.onPrimaryContainer,
-                          child: user.photoUrl != null
-                              ? ClipOval(
-                                  child: Image.network(
-                                    user.photoUrl!,
-                                    width: 96,
-                                    height: 96,
-                                    fit: BoxFit.cover,
-                                    errorBuilder: (_, _, _) => Text(
-                                      initials.isEmpty ? '?' : initials,
-                                      style: const TextStyle(
-                                        fontSize: 32,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                  ),
-                                )
-                              : Text(
-                                  initials.isEmpty ? '?' : initials,
-                                  style: const TextStyle(
-                                    fontSize: 32,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                        ),
-                        // Online status indicator
-                        Positioned(
-                          right: 4,
-                          bottom: 4,
-                          child: Container(
-                            width: 16,
-                            height: 16,
-                            decoration: BoxDecoration(
-                              color: Colors.green,
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: colorScheme.surface,
-                                width: 2,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
+                    ProfileAvatar(
+                      photoUrl: user.photoUrl,
+                      initials: initials,
                     ),
                     const SizedBox(height: 16),
 

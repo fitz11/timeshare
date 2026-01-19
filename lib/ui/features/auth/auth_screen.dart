@@ -7,6 +7,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:timeshare/data/exceptions/email_not_verified_exception.dart';
 import 'package:timeshare/data/services/rest_api_auth_service.dart';
 import 'package:timeshare/providers/auth/auth_providers.dart';
+import 'package:timeshare/ui/features/auth/widgets/auth_info_message.dart';
+import 'package:timeshare/ui/features/auth/widgets/auth_logo.dart';
 import 'package:timeshare/ui/features/profile/widgets/profile_dialogs.dart';
 
 /// Authentication screen - login and registration.
@@ -173,45 +175,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       // Logo
-                      Center(
-                        child: Container(
-                          width: 100,
-                          height: 100,
-                          margin: const EdgeInsets.only(bottom: 8),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(20),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.1),
-                                blurRadius: 20,
-                                offset: const Offset(0, 10),
-                              ),
-                            ],
-                          ),
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(20),
-                            child: Image.asset(
-                              'assets/timeshareimg.png',
-                              fit: BoxFit.contain,
-                              errorBuilder: (context, error, stackTrace) {
-                                return Container(
-                                  decoration: BoxDecoration(
-                                    color: theme.colorScheme.surfaceContainerHighest,
-                                    borderRadius: BorderRadius.circular(20),
-                                  ),
-                                  child: Icon(
-                                    Icons.calendar_month,
-                                    size: 60,
-                                    color: theme.colorScheme.primary,
-                                  ),
-                                );
-                              },
-                            ),
-                          ),
-                        ),
-                      ),
+                      const AuthLogo(),
 
-                  // App Name
+                      // App Name
                   Text(
                     'TimeShare',
                     style: theme.textTheme.displaySmall?.copyWith(
@@ -238,57 +204,11 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
 
                   // Info message (e.g., after email verification dialog)
                   if (_infoMessage != null) ...[
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.primaryContainer,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.info_outline,
-                                color: theme.colorScheme.onPrimaryContainer,
-                                size: 20,
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  _infoMessage!,
-                                  style: TextStyle(color: theme.colorScheme.onPrimaryContainer),
-                                ),
-                              ),
-                            ],
-                          ),
-                          if (_pendingVerificationEmail != null) ...[
-                            const SizedBox(height: 8),
-                            Align(
-                              alignment: Alignment.centerRight,
-                              child: TextButton.icon(
-                                onPressed: _isResendingVerification ? null : _resendVerificationEmail,
-                                icon: _isResendingVerification
-                                    ? SizedBox(
-                                        width: 16,
-                                        height: 16,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                          color: theme.colorScheme.primary,
-                                        ),
-                                      )
-                                    : const Icon(Icons.email_outlined, size: 18),
-                                label: const Text('Resend verification email'),
-                                style: TextButton.styleFrom(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                                  visualDensity: VisualDensity.compact,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
+                    AuthInfoMessage(
+                      message: _infoMessage!,
+                      pendingVerificationEmail: _pendingVerificationEmail,
+                      isResendingVerification: _isResendingVerification,
+                      onResendVerification: _resendVerificationEmail,
                     ),
                     const SizedBox(height: 16),
                   ],

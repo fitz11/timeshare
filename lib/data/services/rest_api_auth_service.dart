@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:timeshare/data/exceptions/email_not_verified_exception.dart';
 import 'package:timeshare/data/services/auth_service.dart';
+import 'package:timeshare/utils/error_utils.dart';
 
 /// REST API implementation of [AuthService] using API key authentication.
 ///
@@ -336,38 +337,21 @@ class RestApiAuthService implements AuthService {
   }
 
   String _extractErrorMessage(String body, int statusCode) {
-    try {
-      final json = jsonDecode(body);
-      if (json is Map) {
-        if (json.containsKey('detail')) return json['detail'];
-        if (json.containsKey('message')) return json['message'];
-        if (json.containsKey('error')) return json['error'];
-        // Validation errors (camelCase from djangorestframework-camel-case)
-        if (json.containsKey('nonFieldErrors')) {
-          return (json['nonFieldErrors'] as List).join(', ');
-        }
-      }
-    } catch (_) {}
+    // Try to extract message from JSON first
+    final jsonMessage = extractErrorMessageFromJson(body);
+    if (jsonMessage != null) return jsonMessage;
 
     // User-friendly messages for common status codes
-    switch (statusCode) {
-      case 400:
-        return 'Invalid request. Please check your input.';
-      case 401:
-        return 'Invalid email or password.';
-      case 403:
-        return 'Access denied.';
-      case 404:
-        return 'Account not found.';
-      case 409:
-        return 'An account with this email already exists.';
-      case 429:
-        return 'Too many attempts. Please try again later.';
-      case >= 500:
-        return 'Server error. Please try again later.';
-      default:
-        return 'An error occurred. Please try again.';
-    }
+    return switch (statusCode) {
+      400 => 'Invalid request. Please check your input.',
+      401 => 'Invalid email or password.',
+      403 => 'Access denied.',
+      404 => 'Account not found.',
+      409 => 'An account with this email already exists.',
+      429 => 'Too many attempts. Please try again later.',
+      >= 500 => 'Server error. Please try again later.',
+      _ => 'An error occurred. Please try again.',
+    };
   }
 
   @override

@@ -8,6 +8,7 @@ import 'package:timeshare/data/models/event/event_recurrence.dart';
 import 'package:timeshare/providers/cal/events_stream_providers.dart';
 import 'package:timeshare/providers/cal/optimistic_providers.dart';
 import 'package:timeshare/providers/cal/ui_state_providers.dart';
+import 'package:timeshare/providers/shared/optimistic_merger.dart';
 import 'package:timeshare/services/logging/app_logger.dart';
 
 // ============================================================================
@@ -28,69 +29,7 @@ final eventsWithOptimisticProvider = Provider<AsyncValue<List<Event>>>((ref) {
   );
 
   return eventsAsync.when(
-    data: (events) {
-      // Filter out items being deleted
-      final deletedCount = events.where((e) => optimistic.deleting.contains(e.id)).length;
-      if (deletedCount > 0) {
-        AppLogger().warning(
-          'filtering out $deletedCount events with IDs in deleting set: ${optimistic.deleting}',
-          tag: tag,
-        );
-      }
-      var filtered = events.where((e) => !optimistic.deleting.contains(e.id)).toList();
-
-      // Get IDs of pending items (both new and updates)
-      final pendingIds = optimistic.pending.map((e) => e.id).toSet();
-
-      // Clean up pending events that now exist in server data
-      final serverIds = events.map((e) => e.id).toSet();
-      final resolvedPendingIds = pendingIds.intersection(serverIds);
-      // Clean up deleting IDs that are no longer in server data (delete confirmed)
-      final staleDeletingIds = optimistic.deleting.difference(serverIds);
-
-      if (resolvedPendingIds.isNotEmpty || staleDeletingIds.isNotEmpty) {
-        Future.microtask(() {
-          for (final id in resolvedPendingIds) {
-            ref.read(optimisticEventsProvider.notifier).removePending(id);
-          }
-          for (final id in staleDeletingIds) {
-            ref.read(optimisticEventsProvider.notifier).removeDeleting(id);
-            ref.read(optimisticEventsProvider.notifier).removePending(id);
-          }
-          if (resolvedPendingIds.isNotEmpty) {
-            AppLogger().warning(
-              'cleaned up ${resolvedPendingIds.length} resolved pending events',
-              tag: tag,
-            );
-          }
-          if (staleDeletingIds.isNotEmpty) {
-            AppLogger().warning(
-              'cleaned up ${staleDeletingIds.length} confirmed deletions',
-              tag: tag,
-            );
-          }
-        });
-      }
-
-      // Replace events that have pending updates
-      filtered = filtered.map((e) {
-        if (pendingIds.contains(e.id)) {
-          return optimistic.pending.firstWhere((p) => p.id == e.id);
-        }
-        return e;
-      }).toList();
-
-      // Add truly new pending items (not updates to existing events)
-      final existingIds = filtered.map((e) => e.id).toSet();
-      final newPending = optimistic.pending.where((e) => !existingIds.contains(e.id));
-
-      final result = [...filtered, ...newPending];
-      AppLogger().warning(
-        'data: server=${events.length}, filtered=${filtered.length}, newPending=${newPending.length}, total=${result.length}',
-        tag: tag,
-      );
-      return AsyncData(result);
-    },
+    data: (events) => _mergeEventsWithOptimistic(ref, events, optimistic, tag),
     loading: () {
       AppLogger().warning('loading - showing ${optimistic.pending.length} pending events', tag: tag);
       return optimistic.pending.isNotEmpty
@@ -100,6 +39,71 @@ final eventsWithOptimisticProvider = Provider<AsyncValue<List<Event>>>((ref) {
     error: (e, st) => AsyncError(e, st),
   );
 });
+
+/// Merges server events with optimistic state and schedules cleanup.
+AsyncValue<List<Event>> _mergeEventsWithOptimistic(
+  Ref ref,
+  List<Event> events,
+  OptimisticState<Event> optimistic,
+  String tag,
+) {
+  final deletedCount = events.where((e) => optimistic.deleting.contains(e.id)).length;
+  if (deletedCount > 0) {
+    AppLogger().warning(
+      'filtering out $deletedCount events with IDs in deleting set: ${optimistic.deleting}',
+      tag: tag,
+    );
+  }
+
+  final result = mergeOptimisticState(
+    serverData: events,
+    optimistic: optimistic,
+    getId: (e) => e.id,
+    trackCleanup: true,
+  );
+
+  _scheduleOptimisticCleanup(ref, result, tag);
+
+  AppLogger().warning(
+    'data: server=${events.length}, merged=${result.merged.length}',
+    tag: tag,
+  );
+  return AsyncData(result.merged);
+}
+
+/// Schedules cleanup of resolved optimistic entries.
+void _scheduleOptimisticCleanup(
+  Ref ref,
+  MergeResult<Event> result,
+  String tag,
+) {
+  if (result.resolvedPendingIds.isEmpty && result.staleDeletingIds.isEmpty) {
+    return;
+  }
+
+  Future.microtask(() {
+    final notifier = ref.read(optimisticEventsProvider.notifier);
+    for (final id in result.resolvedPendingIds) {
+      notifier.removePending(id);
+    }
+    for (final id in result.staleDeletingIds) {
+      notifier.removeDeleting(id);
+      notifier.removePending(id);
+    }
+    if (result.resolvedPendingIds.isNotEmpty) {
+      AppLogger().warning(
+        'cleaned up ${result.resolvedPendingIds.length} resolved pending events',
+        tag: tag,
+      );
+    }
+    if (result.staleDeletingIds.isNotEmpty) {
+      AppLogger().warning(
+        'cleaned up ${result.staleDeletingIds.length} confirmed deletions',
+        tag: tag,
+      );
+    }
+  });
+}
 
 // ============================================================================
 // VISIBLE EVENTS

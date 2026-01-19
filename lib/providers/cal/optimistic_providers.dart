@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:timeshare/data/models/calendar/calendar.dart';
 import 'package:timeshare/data/models/event/event.dart';
 import 'package:timeshare/providers/cal/calendar_stream_providers.dart';
+import 'package:timeshare/providers/shared/optimistic_merger.dart';
+import 'package:timeshare/providers/shared/optimistic_notifier.dart';
 import 'package:timeshare/services/logging/app_logger.dart';
 
 // ============================================================================
@@ -37,45 +39,9 @@ class OptimisticState<T> {
 
 /// Pending calendar operations for optimistic UI updates.
 /// Tracks calendars being added/deleted before server confirmation.
-class OptimisticCalendars extends Notifier<OptimisticState<Calendar>> {
+class OptimisticCalendars extends OptimisticNotifier<Calendar> {
   @override
-  OptimisticState<Calendar> build() {
-    ref.keepAlive();
-    return const OptimisticState();
-  }
-
-  void addPending(Calendar calendar) {
-    state = state.copyWith(pending: [...state.pending, calendar]);
-  }
-
-  void updatePending(Calendar calendar) {
-    state = state.copyWith(
-      pending: [...state.pending.where((c) => c.id != calendar.id), calendar],
-    );
-  }
-
-  void removePending(String id) {
-    state = state.copyWith(
-      pending: state.pending.where((c) => c.id != id).toList(),
-    );
-  }
-
-  void replacePending(String oldId, Calendar newCalendar) {
-    state = state.copyWith(
-      pending: [
-        ...state.pending.where((c) => c.id != oldId),
-        newCalendar,
-      ],
-    );
-  }
-
-  void addDeleting(String id) {
-    state = state.copyWith(deleting: {...state.deleting, id});
-  }
-
-  void removeDeleting(String id) {
-    state = state.copyWith(deleting: state.deleting.where((i) => i != id).toSet());
-  }
+  String getId(Calendar item) => item.id;
 }
 
 final optimisticCalendarsProvider =
@@ -88,8 +54,11 @@ final optimisticCalendarsProvider =
 // ============================================================================
 
 /// Pending event operations for optimistic UI updates.
-class OptimisticEvents extends Notifier<OptimisticState<Event>> {
+class OptimisticEvents extends OptimisticNotifier<Event> {
   static const _tag = 'OptimisticEvents';
+
+  @override
+  String getId(Event item) => item.id;
 
   @override
   OptimisticState<Event> build() {
@@ -98,42 +67,24 @@ class OptimisticEvents extends Notifier<OptimisticState<Event>> {
     return const OptimisticState();
   }
 
-  void addPending(Event event) {
-    AppLogger().warning('addPending: ${event.name} (id: ${event.id})', tag: _tag);
-    state = state.copyWith(pending: [...state.pending, event]);
+  @override
+  void addPending(Event item) {
+    AppLogger().warning('addPending: ${item.name} (id: ${item.id})', tag: _tag);
+    super.addPending(item);
     AppLogger().warning('pending count after add: ${state.pending.length}', tag: _tag);
   }
 
-  void updatePending(Event event) {
-    state = state.copyWith(
-      pending: [...state.pending.where((e) => e.id != event.id), event],
-    );
-  }
-
-  void removePending(String id) {
-    state = state.copyWith(
-      pending: state.pending.where((e) => e.id != id).toList(),
-    );
-  }
-
-  void replacePending(String oldId, Event newEvent) {
-    state = state.copyWith(
-      pending: [
-        ...state.pending.where((e) => e.id != oldId),
-        newEvent,
-      ],
-    );
-  }
-
+  @override
   void addDeleting(String id) {
     AppLogger().warning('addDeleting: $id', tag: _tag);
-    state = state.copyWith(deleting: {...state.deleting, id});
+    super.addDeleting(id);
     AppLogger().warning('deleting count after add: ${state.deleting.length}', tag: _tag);
   }
 
+  @override
   void removeDeleting(String id) {
     AppLogger().warning('removeDeleting: $id', tag: _tag);
-    state = state.copyWith(deleting: state.deleting.where((i) => i != id).toSet());
+    super.removeDeleting(id);
     AppLogger().warning('deleting count after remove: ${state.deleting.length}', tag: _tag);
   }
 }
@@ -155,25 +106,12 @@ final calendarsWithOptimisticProvider = Provider<AsyncValue<List<Calendar>>>((re
 
   return calendarsAsync.when(
     data: (calendars) {
-      // Filter out items being deleted
-      var filtered = calendars.where((c) => !optimistic.deleting.contains(c.id)).toList();
-
-      // Get IDs of pending items (both new and updates)
-      final pendingIds = optimistic.pending.map((c) => c.id).toSet();
-
-      // Replace calendars that have pending updates
-      filtered = filtered.map((c) {
-        if (pendingIds.contains(c.id)) {
-          return optimistic.pending.firstWhere((p) => p.id == c.id);
-        }
-        return c;
-      }).toList();
-
-      // Add truly new pending items (not updates to existing calendars)
-      final existingIds = filtered.map((c) => c.id).toSet();
-      final newPending = optimistic.pending.where((c) => !existingIds.contains(c.id));
-
-      return AsyncData([...filtered, ...newPending]);
+      final result = mergeOptimisticState(
+        serverData: calendars,
+        optimistic: optimistic,
+        getId: (c) => c.id,
+      );
+      return AsyncData(result.merged);
     },
     loading: () => optimistic.pending.isNotEmpty
         ? AsyncData(optimistic.pending)

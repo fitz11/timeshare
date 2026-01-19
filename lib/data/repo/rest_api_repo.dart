@@ -2,72 +2,48 @@
 
 import 'dart:async';
 import 'dart:convert';
-import 'dart:math';
 
-import 'package:flutter/foundation.dart';
 import 'package:timeshare/constants/constants.dart';
 import 'package:timeshare/data/exceptions/conflict_exception.dart';
 import 'package:timeshare/data/models/calendar/calendar.dart';
 import 'package:timeshare/data/models/event/event.dart';
 import 'package:timeshare/data/repo/calendar_repo.dart';
+import 'package:timeshare/data/repo/mixins/polling_mixin.dart';
 import 'package:timeshare/data/services/api_client.dart';
+import 'package:timeshare/utils/json_utils.dart';
 
 /// REST API implementation of [CalendarRepository].
 ///
 /// Designed to work with a Django REST Framework backend.
 /// Uses polling for stream-based watch methods since REST doesn't support
 /// real-time updates natively.
-class RestApiRepository implements CalendarRepository {
+class RestApiRepository with PollingMixin implements CalendarRepository {
   final ApiClient _client;
-  final Duration _pollInterval;
-  static final _random = Random();
+  final Duration _pollIntervalOverride;
 
   RestApiRepository({
     required ApiClient client,
     Duration pollInterval = AppDurations.pollingInterval,
   })  : _client = client,
-        _pollInterval = pollInterval;
+        _pollIntervalOverride = pollInterval;
 
-  /// Adds random jitter (0-5 seconds) to prevent thundering herd.
-  Future<void> _jitter() async {
-    await Future<void>.delayed(
-      Duration(milliseconds: _random.nextInt(ApiConstants.maxJitterMs)),
-    );
-  }
+  @override
+  Duration get pollInterval => _pollIntervalOverride;
 
   // ============ Calendar Operations ============
 
   @override
-  Stream<List<Calendar>> watchAllAvailableCalendars({String? uid}) async* {
-    List<Calendar>? lastValue;
-
-    // Initial fetch
-    final initial = await getAllAvailableCalendars(uid: uid);
-    lastValue = initial;
-    yield initial;
-
-    // Poll for updates with jitter to prevent synchronized requests
-    await for (final _ in Stream.periodic(_pollInterval)) {
-      await _jitter();
-      try {
-        final newValue = await getAllAvailableCalendars(uid: uid);
-        // Only emit if data actually changed
-        if (!listEquals(lastValue, newValue)) {
-          lastValue = newValue;
-          yield newValue;
-        }
-      } catch (e) {
-        // On error, log and continue polling (don't break stream)
-        debugPrint('Calendar polling error (continuing): $e');
-      }
-    }
+  Stream<List<Calendar>> watchAllAvailableCalendars({String? uid}) {
+    return createListPollingStream(
+      fetchData: () => getAllAvailableCalendars(uid: uid),
+      errorLogMessage: 'Calendar polling error (continuing)',
+    );
   }
 
   @override
   Future<List<Calendar>> getAllAvailableCalendars({String? uid}) async {
     final response = await _client.get('/api/v1/timeshare/calendars/');
-    final List<dynamic> data = jsonDecode(response.body);
-    return data.map((json) => Calendar.fromJson(json)).toList();
+    return parseJsonList(response.body, Calendar.fromJson);
   }
 
   @override
@@ -134,29 +110,11 @@ class RestApiRepository implements CalendarRepository {
   // ============ Event Operations ============
 
   @override
-  Stream<List<Event>> watchEventsForCalendar(String calendarId) async* {
-    List<Event>? lastValue;
-
-    // Initial fetch
-    final initial = await getEventsForCalendar(calendarId);
-    lastValue = initial;
-    yield initial;
-
-    // Poll for updates with jitter to prevent synchronized requests
-    await for (final _ in Stream.periodic(_pollInterval)) {
-      await _jitter();
-      try {
-        final newValue = await getEventsForCalendar(calendarId);
-        // Only emit if data actually changed
-        if (!listEquals(lastValue, newValue)) {
-          lastValue = newValue;
-          yield newValue;
-        }
-      } catch (e) {
-        // On error, log and continue polling (don't break stream)
-        debugPrint('Event polling error for calendar $calendarId (continuing): $e');
-      }
-    }
+  Stream<List<Event>> watchEventsForCalendar(String calendarId) {
+    return createListPollingStream(
+      fetchData: () => getEventsForCalendar(calendarId),
+      errorLogMessage: 'Event polling error for calendar $calendarId (continuing)',
+    );
   }
 
   @override
@@ -166,34 +124,18 @@ class RestApiRepository implements CalendarRepository {
       return;
     }
 
-    List<Event>? lastValue;
+    yield* createListPollingStream(
+      fetchData: () => _fetchEventsForMultipleCalendars(calendarIds),
+      errorLogMessage: 'Events polling error for calendars (continuing)',
+    );
+  }
 
-    // Initial fetch
+  Future<List<Event>> _fetchEventsForMultipleCalendars(List<String> calendarIds) async {
     final events = <Event>[];
     for (final id in calendarIds) {
       events.addAll(await getEventsForCalendar(id));
     }
-    lastValue = events;
-    yield events;
-
-    // Poll for updates with jitter to prevent synchronized requests
-    await for (final _ in Stream.periodic(_pollInterval)) {
-      await _jitter();
-      try {
-        final updatedEvents = <Event>[];
-        for (final id in calendarIds) {
-          updatedEvents.addAll(await getEventsForCalendar(id));
-        }
-        // Only emit if data actually changed
-        if (!listEquals(lastValue, updatedEvents)) {
-          lastValue = updatedEvents;
-          yield updatedEvents;
-        }
-      } catch (e) {
-        // On error, log and continue polling (don't break stream)
-        debugPrint('Events polling error for calendars (continuing): $e');
-      }
-    }
+    return events;
   }
 
   @override

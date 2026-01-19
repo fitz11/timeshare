@@ -2,49 +2,44 @@
 
 import 'dart:async';
 import 'dart:convert';
-import 'dart:math';
 
-import 'package:flutter/foundation.dart';
 import 'package:timeshare/constants/constants.dart';
 import 'package:timeshare/data/models/ownership_transfer/ownership_transfer_request.dart';
+import 'package:timeshare/data/repo/mixins/polling_mixin.dart';
 import 'package:timeshare/data/repo/ownership_transfer_repo.dart';
 import 'package:timeshare/data/services/api_client.dart';
+import 'package:timeshare/utils/json_utils.dart';
 
 /// REST API implementation of [OwnershipTransferRepository].
 ///
 /// Designed to work with a Django REST Framework backend.
 /// Uses polling for stream-based watch methods since REST doesn't support
 /// real-time updates natively.
-class RestApiOwnershipTransferRepository implements OwnershipTransferRepository {
+class RestApiOwnershipTransferRepository
+    with PollingMixin
+    implements OwnershipTransferRepository {
   final ApiClient _client;
-  final Duration _pollInterval;
-  static final _random = Random();
+  final Duration _pollIntervalOverride;
 
   RestApiOwnershipTransferRepository({
     required ApiClient client,
     Duration pollInterval = AppDurations.pollingInterval,
   })  : _client = client,
-        _pollInterval = pollInterval;
+        _pollIntervalOverride = pollInterval;
 
-  /// Adds random jitter (0-5 seconds) to prevent thundering herd.
-  Future<void> _jitter() async {
-    await Future<void>.delayed(
-      Duration(milliseconds: _random.nextInt(ApiConstants.maxJitterMs)),
-    );
-  }
+  @override
+  Duration get pollInterval => _pollIntervalOverride;
 
   @override
   Future<List<OwnershipTransferRequest>> getIncomingTransfers() async {
     final response = await _client.get('/api/v1/timeshare/ownership-transfers/incoming/');
-    final List<dynamic> data = jsonDecode(response.body);
-    return data.map((json) => OwnershipTransferRequest.fromJson(json)).toList();
+    return parseJsonList(response.body, OwnershipTransferRequest.fromJson);
   }
 
   @override
   Future<List<OwnershipTransferRequest>> getSentTransfers() async {
     final response = await _client.get('/api/v1/timeshare/ownership-transfers/sent/');
-    final List<dynamic> data = jsonDecode(response.body);
-    return data.map((json) => OwnershipTransferRequest.fromJson(json)).toList();
+    return parseJsonList(response.body, OwnershipTransferRequest.fromJson);
   }
 
   @override
@@ -79,19 +74,10 @@ class RestApiOwnershipTransferRepository implements OwnershipTransferRepository 
   }
 
   @override
-  Stream<List<OwnershipTransferRequest>> watchIncomingTransfers() async* {
-    // Initial fetch
-    yield await getIncomingTransfers();
-
-    // Poll for updates with jitter to prevent synchronized requests
-    await for (final _ in Stream.periodic(_pollInterval)) {
-      await _jitter();
-      try {
-        yield await getIncomingTransfers();
-      } catch (e) {
-        // On error, log and continue polling (don't break stream)
-        debugPrint('Ownership transfers polling error (continuing): $e');
-      }
-    }
+  Stream<List<OwnershipTransferRequest>> watchIncomingTransfers() {
+    return createPollingStream(
+      fetchData: getIncomingTransfers,
+      errorLogMessage: 'Ownership transfers polling error (continuing)',
+    );
   }
 }

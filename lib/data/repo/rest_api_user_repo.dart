@@ -7,6 +7,7 @@ import 'package:timeshare/data/repo/calendar_repo.dart';
 import 'package:timeshare/data/repo/user_repo_interface.dart';
 import 'package:timeshare/data/services/api_client.dart';
 import 'package:timeshare/data/services/auth_service.dart';
+import 'package:timeshare/utils/json_utils.dart';
 
 /// REST API implementation of [UserRepositoryInterface].
 ///
@@ -75,8 +76,7 @@ class RestApiUserRepository implements UserRepositoryInterface {
     final response = await _client.get(
       '/api/v1/timeshare/users/search/?email=${Uri.encodeComponent(email)}',
     );
-    final List<dynamic> data = jsonDecode(response.body);
-    return data.map((json) => AppUser.fromJson(json)).toList();
+    return parseJsonList(response.body, AppUser.fromJson);
   }
 
   @override
@@ -85,8 +85,7 @@ class RestApiUserRepository implements UserRepositoryInterface {
     if (uid.isEmpty) return [];
 
     final response = await _client.get('/api/v1/timeshare/users/$uid/friends/');
-    final List<dynamic> data = jsonDecode(response.body);
-    return data.map((json) => AppUser.fromJson(json)).toList();
+    return parseJsonList(response.body, AppUser.fromJson);
   }
 
   @override

@@ -47,25 +47,17 @@ class UserFriendsNotifier extends AsyncNotifier<List<AppUser>> {
   }
 
   Future<void> removeFriend({required String targetUid}) async {
-    final repo = ref.read(userRepositoryProvider);
-    final previousState = state;
-
-    final currentFriends = state.value;
-    if (currentFriends == null) return;
-
-    state = AsyncValue.data(
-      currentFriends.where((friend) => friend.uid != targetUid).toList(),
-    );
-
-    try {
-      await repo.removeFriend(targetUid);
-    } catch (e, st) {
-      state = previousState;
-      state = AsyncValue.error(e, st);
-    }
+    await _removeFriendInternal(targetUid: targetUid, cascade: false);
   }
 
   Future<void> removeFriendWithCascade({required String targetUid}) async {
+    await _removeFriendInternal(targetUid: targetUid, cascade: true);
+  }
+
+  Future<void> _removeFriendInternal({
+    required String targetUid,
+    required bool cascade,
+  }) async {
     final repo = ref.read(userRepositoryProvider);
     final previousState = state;
 
@@ -77,8 +69,12 @@ class UserFriendsNotifier extends AsyncNotifier<List<AppUser>> {
     );
 
     try {
-      await repo.removeFriendWithCascade(targetUid);
-      ref.invalidate(calendarsProvider);
+      if (cascade) {
+        await repo.removeFriendWithCascade(targetUid);
+        ref.invalidate(calendarsProvider);
+      } else {
+        await repo.removeFriend(targetUid);
+      }
     } catch (e, st) {
       state = previousState;
       state = AsyncValue.error(e, st);
