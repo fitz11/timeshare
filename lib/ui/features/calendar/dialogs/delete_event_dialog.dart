@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 // ignore: depend_on_referenced_packages
 import 'package:intl/intl.dart';
+import 'package:timeshare/constants/constants.dart';
 import 'package:timeshare/providers/cal/cal_providers.dart';
 
 class DeleteEventDialog extends ConsumerWidget {
@@ -57,7 +58,7 @@ class DeleteEventDialog extends ConsumerWidget {
                           SnackBar(
                             content: Text(result.error!),
                             backgroundColor: Theme.of(context).colorScheme.error,
-                            duration: const Duration(seconds: 5),
+                            duration: AppDurations.snackbar,
                           ),
                         );
                       }

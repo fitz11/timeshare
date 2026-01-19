@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:timeshare/constants/constants.dart';
 import 'package:timeshare/data/models/event/event.dart';
 import 'package:timeshare/data/models/event/event_recurrence.dart';
 import 'package:timeshare/data/enums.dart';
@@ -70,7 +71,7 @@ class _EventListItemState extends ConsumerState<EventListItem> {
           SnackBar(
             content: Text(result.error!),
             backgroundColor: Theme.of(context).colorScheme.error,
-            duration: const Duration(seconds: 5),
+            duration: AppDurations.snackbar,
           ),
         );
       }
@@ -206,7 +207,7 @@ class _EventListItemState extends ConsumerState<EventListItem> {
           // Delete button - visible on hover for desktop users
           AnimatedOpacity(
             opacity: _isHovered ? 1.0 : 0.0,
-            duration: const Duration(milliseconds: 150),
+            duration: AppDurations.animationFast,
             child: SizedBox(
               width: _isHovered ? 40 : 0,
               child: _isHovered

@@ -2,6 +2,7 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:table_calendar/table_calendar.dart';
+import 'package:timeshare/constants/constants.dart';
 import 'package:timeshare/data/models/event/event.dart';
 import 'package:timeshare/data/models/event/event_recurrence.dart';
 import 'package:timeshare/providers/cal/events_stream_providers.dart';
@@ -152,7 +153,7 @@ final expandedEventsMapProvider = Provider<Map<DateTime, List<Event>>>((ref) {
   final events = eventsAsync.value ?? [];
   AppLogger().warning('rebuild - input events: ${events.length}', tag: tag);
 
-  final horizon = DateTime.now().add(const Duration(days: 365));
+  final horizon = DateTime.now().add(AppDurations.eventHorizon);
   final eventMap = <DateTime, List<Event>>{};
 
   for (final event in events) {

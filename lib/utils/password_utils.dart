@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:timeshare/constants/constants.dart';
+
 // Password validation utilities following backend password rules.
 //
 // Rules:
@@ -45,8 +47,8 @@ String? validatePassword(
   String? displayName,
 }) {
   // Check minimum length
-  if (password.length < 8) {
-    return 'Password must be at least 8 characters';
+  if (password.length < ValidationConstants.passwordMinLength) {
+    return 'Password must be at least ${ValidationConstants.passwordMinLength} characters';
   }
 
   // Check if purely numeric
@@ -62,7 +64,7 @@ String? validatePassword(
   // Check similarity to email (if provided)
   if (email != null && email.isNotEmpty) {
     final emailPrefix = email.split('@').first.toLowerCase();
-    if (emailPrefix.length >= 4 &&
+    if (emailPrefix.length >= ValidationConstants.similarityMinLength &&
         password.toLowerCase().contains(emailPrefix)) {
       return 'Password cannot be too similar to your email';
     }
@@ -71,7 +73,8 @@ String? validatePassword(
   // Check similarity to display name (if provided)
   if (displayName != null && displayName.isNotEmpty) {
     final nameLower = displayName.toLowerCase().replaceAll(' ', '');
-    if (nameLower.length >= 4 && password.toLowerCase().contains(nameLower)) {
+    if (nameLower.length >= ValidationConstants.similarityMinLength &&
+        password.toLowerCase().contains(nameLower)) {
       return 'Password cannot be too similar to your name';
     }
   }
@@ -97,9 +100,9 @@ double getPasswordStrength(String password) {
   double strength = 0.0;
 
   // Length contribution (up to 0.3)
-  if (password.length >= 8) strength += 0.1;
-  if (password.length >= 12) strength += 0.1;
-  if (password.length >= 16) strength += 0.1;
+  if (password.length >= ValidationConstants.passwordMinLength) strength += 0.1;
+  if (password.length >= ValidationConstants.passwordMediumLength) strength += 0.1;
+  if (password.length >= ValidationConstants.passwordStrongLength) strength += 0.1;
 
   // Character variety (up to 0.4)
   if (RegExp(r'[a-z]').hasMatch(password)) strength += 0.1;
@@ -122,8 +125,8 @@ double getPasswordStrength(String password) {
 
 /// Returns a descriptive label for password strength.
 String getPasswordStrengthLabel(double strength) {
-  if (strength < 0.3) return 'Weak';
-  if (strength < 0.5) return 'Fair';
-  if (strength < 0.7) return 'Good';
+  if (strength < ValidationConstants.strengthWeak) return 'Weak';
+  if (strength < ValidationConstants.strengthFair) return 'Fair';
+  if (strength < ValidationConstants.strengthGood) return 'Good';
   return 'Strong';
 }

@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:timeshare/constants/constants.dart';
 import 'package:timeshare/providers/auth/auth_providers.dart';
 
 /// Screen shown after registration while waiting for email verification.
@@ -22,13 +23,14 @@ class _EmailVerificationPendingScreenState
   bool get _canResend {
     if (_lastResendTime == null) return true;
     return DateTime.now().difference(_lastResendTime!) >
-        const Duration(seconds: 60);
+        AppDurations.emailVerificationCooldown;
   }
 
   int get _secondsUntilResend {
     if (_lastResendTime == null) return 0;
     final elapsed = DateTime.now().difference(_lastResendTime!).inSeconds;
-    return (60 - elapsed).clamp(0, 60);
+    return (AppDurations.emailVerificationCooldownSeconds - elapsed)
+        .clamp(0, AppDurations.emailVerificationCooldownSeconds);
   }
 
   Future<void> _resendEmail() async {

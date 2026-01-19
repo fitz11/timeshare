@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:timeshare/constants/constants.dart';
 import 'package:timeshare/data/models/ownership_transfer/ownership_transfer_request.dart';
 import 'package:timeshare/providers/ownership_transfer/ownership_transfer_providers.dart';
 
@@ -102,7 +103,7 @@ class _OwnershipTransferCard extends ConsumerWidget {
             content: Text(
               'You are now the owner of "${transfer.calendarName}"',
             ),
-            duration: const Duration(seconds: 5),
+            duration: AppDurations.snackbar,
           ),
         );
       }
@@ -111,7 +112,7 @@ class _OwnershipTransferCard extends ConsumerWidget {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Failed to accept transfer: $e'),
-            duration: const Duration(seconds: 5),
+            duration: AppDurations.snackbar,
           ),
         );
       }
@@ -127,7 +128,7 @@ class _OwnershipTransferCard extends ConsumerWidget {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Transfer declined'),
-            duration: Duration(seconds: 5),
+            duration: AppDurations.snackbar,
           ),
         );
       }
@@ -136,7 +137,7 @@ class _OwnershipTransferCard extends ConsumerWidget {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Failed to decline transfer: $e'),
-            duration: const Duration(seconds: 5),
+            duration: AppDurations.snackbar,
           ),
         );
       }

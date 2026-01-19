@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 // ignore: depend_on_referenced_packages
 import 'package:intl/intl.dart';
+import 'package:timeshare/constants/constants.dart';
 import 'package:timeshare/data/enums.dart';
 import 'package:timeshare/data/models/user/app_user.dart';
 import 'package:timeshare/providers/cal/cal_providers.dart';
@@ -54,13 +55,13 @@ class ProfilePage extends ConsumerWidget {
       memberSince = 'Today';
     } else if (memberDays == 1) {
       memberSince = '1 day';
-    } else if (memberDays < 30) {
+    } else if (memberDays < LayoutConstants.memberDaysThreshold) {
       memberSince = '$memberDays days';
-    } else if (memberDays < 365) {
-      final months = (memberDays / 30).floor();
+    } else if (memberDays < LayoutConstants.memberYearThreshold) {
+      final months = (memberDays / LayoutConstants.memberDaysThreshold).floor();
       memberSince = '$months month${months > 1 ? 's' : ''}';
     } else {
-      final years = (memberDays / 365).floor();
+      final years = (memberDays / LayoutConstants.memberYearThreshold).floor();
       memberSince = '$years year${years > 1 ? 's' : ''}';
     }
 

@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:timeshare/constants/constants.dart';
 import 'package:timeshare/data/models/calendar/calendar.dart';
 import 'package:timeshare/data/models/user/app_user.dart';
 import 'package:timeshare/providers/auth/auth_providers.dart';
@@ -262,7 +263,7 @@ class CalendarAdminPage extends ConsumerWidget {
                     backgroundColor: result.isFailure
                         ? Theme.of(context).colorScheme.error
                         : null,
-                    duration: const Duration(seconds: 5),
+                    duration: AppDurations.snackbar,
                   ),
                 );
               }
@@ -316,7 +317,7 @@ class CalendarAdminPage extends ConsumerWidget {
                           content: Text(
                             'Transfer request sent to ${friend.displayName}',
                           ),
-                          duration: const Duration(seconds: 5),
+                          duration: AppDurations.snackbar,
                         ),
                       );
                     }
@@ -325,7 +326,7 @@ class CalendarAdminPage extends ConsumerWidget {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           content: Text('Failed to send request: $e'),
-                          duration: const Duration(seconds: 5),
+                          duration: AppDurations.snackbar,
                         ),
                       );
                     }
@@ -440,7 +441,7 @@ class _SharedUserTile extends ConsumerWidget {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text('Access revoked for ${displayName ?? "user"}'),
-                    duration: const Duration(seconds: 5),
+                    duration: AppDurations.snackbar,
                   ),
                 );
               }

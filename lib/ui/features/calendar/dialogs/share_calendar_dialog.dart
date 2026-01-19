@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:timeshare/constants/constants.dart';
 import 'package:timeshare/providers/auth/auth_providers.dart';
 import 'package:timeshare/providers/cal/cal_providers.dart';
 import 'package:timeshare/data/models/user/app_user.dart';
@@ -17,7 +18,7 @@ void showShareCalendarDialog(
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text('Please log in to share calendars.'),
-        duration: Duration(seconds: 5),
+        duration: AppDurations.snackbar,
       ),
     );
     return;
@@ -28,7 +29,7 @@ void showShareCalendarDialog(
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text('Calendars are still loading.'),
-        duration: Duration(seconds: 5),
+        duration: AppDurations.snackbar,
       ),
     );
     return;
@@ -51,8 +52,8 @@ void showShareCalendarDialog(
           return AlertDialog(
             title: Text('Share Calendars with ${friend.displayName}'),
             content: SizedBox(
-              width: 300,
-              height: 400,
+              width: LayoutConstants.shareDialogWidth,
+              height: LayoutConstants.shareDialogHeight,
               child: ListView(
                 children: calendars.map((calendar) {
                   final isShared = sharedMap[calendar.id] ?? false;
@@ -95,7 +96,7 @@ void showShareCalendarDialog(
                             SnackBar(
                               content: Text('Failed to update: ${formatError(e)}'),
                               backgroundColor: Theme.of(dialogContext).colorScheme.error,
-                              duration: const Duration(seconds: 5),
+                              duration: AppDurations.snackbar,
                             ),
                           );
                         }

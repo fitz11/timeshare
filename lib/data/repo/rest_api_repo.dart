@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
+import 'package:timeshare/constants/constants.dart';
 import 'package:timeshare/data/exceptions/conflict_exception.dart';
 import 'package:timeshare/data/models/calendar/calendar.dart';
 import 'package:timeshare/data/models/event/event.dart';
@@ -21,19 +22,16 @@ class RestApiRepository implements CalendarRepository {
   final Duration _pollInterval;
   static final _random = Random();
 
-  /// Maximum jitter added to polling interval to prevent synchronized requests.
-  static const _maxJitterMs = 5000;
-
   RestApiRepository({
     required ApiClient client,
-    Duration pollInterval = const Duration(seconds: 30),
+    Duration pollInterval = AppDurations.pollingInterval,
   })  : _client = client,
         _pollInterval = pollInterval;
 
   /// Adds random jitter (0-5 seconds) to prevent thundering herd.
   Future<void> _jitter() async {
     await Future<void>.delayed(
-      Duration(milliseconds: _random.nextInt(_maxJitterMs)),
+      Duration(milliseconds: _random.nextInt(ApiConstants.maxJitterMs)),
     );
   }
 

@@ -4,6 +4,7 @@ import 'dart:math' show min;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:timeshare/constants/constants.dart';
 import 'package:timeshare/providers/cal/cal_providers.dart';
 import 'package:timeshare/services/logging/app_logger.dart';
 import 'package:timeshare/ui/core/responsive/responsive.dart';
@@ -30,9 +31,9 @@ class CalendarPage extends ConsumerWidget {
 
           if (isWide) {
             // Tablet/Desktop: side-by-side layout
-            const dividerWidth = 16.0; // VerticalDivider default width
-            final contentWidth = min(1200.0, constraints.maxWidth);
-            final calendarWidth = min(400.0, contentWidth * 0.4);
+            const dividerWidth = LayoutConstants.dividerWidth;
+            final contentWidth = min(LayoutConstants.maxContentWidth, constraints.maxWidth);
+            final calendarWidth = min(LayoutConstants.calendarWidgetMaxWidth, contentWidth * 0.4);
             final eventListWidth = contentWidth - calendarWidth - dividerWidth;
             // Guard against infinite height (can happen on web)
             final availableHeight = constraints.maxHeight.isFinite

@@ -3,18 +3,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:table_calendar/table_calendar.dart';
+import 'package:timeshare/constants/constants.dart';
 import 'package:timeshare/data/models/event/event.dart';
 import 'package:timeshare/data/models/event/event_recurrence.dart';
 // ignore: depend_on_referenced_packages
 import 'package:intl/intl.dart';
 import 'package:timeshare/providers/cal/cal_providers.dart';
 import 'package:timeshare/services/logging/app_logger.dart';
+import 'package:timeshare/ui/core/widgets/event_color_selector.dart';
 
 final _logger = AppLogger();
 const _tag = 'EditEventDialog';
-
-/// Date representing "indefinite" recurrence (Jan 1, 2099)
-final _indefiniteDate = DateTime(2099, 1, 1);
 
 /// Dialog for editing an existing event
 class EditEventDialog extends ConsumerStatefulWidget {
@@ -57,9 +56,9 @@ class _EditEventDialogState extends ConsumerState<EditEventDialog> {
 
     // Check if it's set to indefinite
     if (_recurrenceEndDate != null &&
-        _recurrenceEndDate!.year == 2099 &&
-        _recurrenceEndDate!.month == 1 &&
-        _recurrenceEndDate!.day == 1) {
+        _recurrenceEndDate!.year == DateConstants.indefiniteRecurrenceDate.year &&
+        _recurrenceEndDate!.month == DateConstants.indefiniteRecurrenceDate.month &&
+        _recurrenceEndDate!.day == DateConstants.indefiniteRecurrenceDate.day) {
       _repeatIndefinitely = true;
     }
 
@@ -112,7 +111,7 @@ class _EditEventDialogState extends ConsumerState<EditEventDialog> {
     DateTime? endDate;
     if (_selectedRecurrence != EventRecurrence.none) {
       if (_repeatIndefinitely) {
-        endDate = _indefiniteDate;
+        endDate = DateConstants.indefiniteRecurrenceDate;
       } else {
         endDate = _recurrenceEndDate;
       }
@@ -153,7 +152,7 @@ class _EditEventDialogState extends ConsumerState<EditEventDialog> {
           SnackBar(
             content: Text('Failed to update event: $error'),
             backgroundColor: Theme.of(context).colorScheme.error,
-            duration: const Duration(seconds: 5),
+            duration: AppDurations.snackbar,
           ),
         );
       }
@@ -182,7 +181,7 @@ class _EditEventDialogState extends ConsumerState<EditEventDialog> {
           SnackBar(
             content: Text(result.error!),
             backgroundColor: Theme.of(context).colorScheme.error,
-            duration: const Duration(seconds: 5),
+            duration: AppDurations.snackbar,
           ),
         );
       }
@@ -193,8 +192,8 @@ class _EditEventDialogState extends ConsumerState<EditEventDialog> {
     final picked = await showDatePicker(
       context: context,
       initialDate: _selectedDate ?? DateTime.now(),
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2100),
+      firstDate: DateTime(DateConstants.datePickerMinYear),
+      lastDate: DateTime(DateConstants.datePickerMaxYear),
     );
     if (picked != null) {
       setState(() {
@@ -222,10 +221,10 @@ class _EditEventDialogState extends ConsumerState<EditEventDialog> {
     final picked = await showDatePicker(
       context: context,
       initialDate: _recurrenceEndDate ??
-          _selectedDate?.add(const Duration(days: 30)) ??
-          DateTime.now().add(const Duration(days: 30)),
+          _selectedDate?.add(AppDurations.defaultRecurrenceOffset) ??
+          DateTime.now().add(AppDurations.defaultRecurrenceOffset),
       firstDate: _selectedDate ?? DateTime.now(),
-      lastDate: DateTime(2100),
+      lastDate: DateTime(DateConstants.datePickerMaxYear),
     );
     if (picked != null) {
       setState(() {
@@ -235,12 +234,6 @@ class _EditEventDialogState extends ConsumerState<EditEventDialog> {
     }
   }
 
-  String _colorToName(Color color) {
-    if (color == Colors.black) return 'Black';
-    if (color == Colors.red) return 'Red';
-    if (color == Colors.blue) return 'Blue';
-    return 'Green';
-  }
 
   String _recurrenceToLabel(EventRecurrence recurrence) {
     switch (recurrence) {
@@ -470,46 +463,13 @@ class _EditEventDialogState extends ConsumerState<EditEventDialog> {
                     const SizedBox(height: 16),
 
                     // Color selector
-                    Text(
-                      'Color',
-                      style: Theme.of(context).textTheme.labelLarge,
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 12,
-                      children: [
-                        Colors.black,
-                        Colors.red,
-                        Colors.blue,
-                        Colors.green,
-                      ].map((color) {
-                        final isSelected = _selectedColor == color;
-                        return ChoiceChip(
-                          label: Text(_colorToName(color)),
-                          selected: isSelected,
-                          onSelected: (selected) {
-                            if (selected) {
-                              setState(() {
-                                _selectedColor = color;
-                              });
-                            }
-                          },
-                          avatar: Container(
-                            width: 20,
-                            height: 20,
-                            decoration: BoxDecoration(
-                              color: color,
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: isSelected
-                                    ? Theme.of(context).colorScheme.primary
-                                    : Colors.grey,
-                                width: isSelected ? 2 : 1,
-                              ),
-                            ),
-                          ),
-                        );
-                      }).toList(),
+                    EventColorSelector(
+                      selectedColor: _selectedColor,
+                      onColorSelected: (color) {
+                        setState(() {
+                          _selectedColor = color;
+                        });
+                      },
                     ),
                   ],
                 ),

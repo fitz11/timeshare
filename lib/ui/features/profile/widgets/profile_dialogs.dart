@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:timeshare/constants/constants.dart';
 import 'package:timeshare/data/models/user/app_user.dart';
 import 'package:timeshare/providers/auth/auth_providers.dart';
 import 'package:timeshare/providers/user/user_providers.dart';
@@ -22,7 +23,7 @@ void showEditDisplayNameDialog(
       title: const Text('Edit Display Name'),
       content: TextField(
         controller: controller,
-        maxLength: 50,
+        maxLength: ValidationConstants.displayNameMaxLength,
         decoration: const InputDecoration(
           labelText: 'Display Name',
           hintText: 'Enter your display name',
@@ -48,10 +49,10 @@ void showEditDisplayNameDialog(
               return;
             }
 
-            if (newName.length > 50) {
+            if (newName.length > ValidationConstants.displayNameMaxLength) {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
-                  content: Text('Display name must be 50 characters or less'),
+                  content: Text('Display name must be ${ValidationConstants.displayNameMaxLength} characters or less'),
                   duration: Duration(seconds: 5),
                 ),
               );
@@ -87,7 +88,7 @@ void showEditDisplayNameDialog(
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
                     content: Text('Display name updated'),
-                    duration: Duration(seconds: 5),
+                    duration: AppDurations.snackbar,
                   ),
                 );
               }
@@ -96,7 +97,7 @@ void showEditDisplayNameDialog(
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text('Failed to update: ${formatError(e)}'),
-                    duration: const Duration(seconds: 5),
+                    duration: AppDurations.snackbar,
                   ),
                 );
               }
@@ -132,7 +133,7 @@ void showLogoutDialog(BuildContext context, WidgetRef ref) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text('Failed to sign out: ${formatError(e)}'),
-                    duration: const Duration(seconds: 5),
+                    duration: AppDurations.snackbar,
                   ),
                 );
               }
@@ -468,11 +469,11 @@ class _PasswordStrengthIndicator extends StatelessWidget {
     final label = getPasswordStrengthLabel(strength);
 
     Color color;
-    if (strength < 0.3) {
+    if (strength < ValidationConstants.strengthWeak) {
       color = colorScheme.error;
-    } else if (strength < 0.5) {
+    } else if (strength < ValidationConstants.strengthFair) {
       color = Colors.orange;
-    } else if (strength < 0.7) {
+    } else if (strength < ValidationConstants.strengthGood) {
       color = Colors.amber;
     } else {
       color = Colors.green;

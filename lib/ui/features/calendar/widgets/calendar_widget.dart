@@ -3,13 +3,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:table_calendar/table_calendar.dart';
+import 'package:timeshare/constants/constants.dart';
 import 'package:timeshare/data/models/event/event.dart';
 import 'package:timeshare/providers/cal/cal_providers.dart';
 import 'package:timeshare/data/enums.dart';
 
 DateTime today = normalizeDate(DateTime.now());
-DateTime start = today.subtract(const Duration(days: 365));
-DateTime end = today.add(const Duration(days: 365));
+DateTime start = today.subtract(AppDurations.eventHorizon);
+DateTime end = today.add(AppDurations.eventHorizon);
 
 class CalendarWidget extends ConsumerWidget {
   final Map<DateTime, List<Event>> eventsMap;
@@ -153,7 +154,7 @@ class CalendarWidget extends ConsumerWidget {
             SnackBar(
               content: Text(result.error!),
               backgroundColor: Theme.of(context).colorScheme.error,
-              duration: const Duration(seconds: 5),
+              duration: AppDurations.snackbar,
             ),
           );
         }

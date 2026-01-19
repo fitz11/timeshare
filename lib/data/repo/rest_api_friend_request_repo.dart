@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
+import 'package:timeshare/constants/constants.dart';
 import 'package:timeshare/data/models/friend_request/friend_request.dart';
 import 'package:timeshare/data/repo/friend_request_repo.dart';
 import 'package:timeshare/data/services/api_client.dart';
@@ -19,19 +20,16 @@ class RestApiFriendRequestRepository implements FriendRequestRepository {
   final Duration _pollInterval;
   static final _random = Random();
 
-  /// Maximum jitter added to polling interval to prevent synchronized requests.
-  static const _maxJitterMs = 5000;
-
   RestApiFriendRequestRepository({
     required ApiClient client,
-    Duration pollInterval = const Duration(seconds: 30),
+    Duration pollInterval = AppDurations.pollingInterval,
   })  : _client = client,
         _pollInterval = pollInterval;
 
   /// Adds random jitter (0-5 seconds) to prevent thundering herd.
   Future<void> _jitter() async {
     await Future<void>.delayed(
-      Duration(milliseconds: _random.nextInt(_maxJitterMs)),
+      Duration(milliseconds: _random.nextInt(ApiConstants.maxJitterMs)),
     );
   }
 

@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:timeshare/constants/constants.dart';
 import 'package:timeshare/providers/auth/auth_providers.dart';
 import 'package:timeshare/providers/cal/cal_providers.dart';
 
@@ -31,7 +32,7 @@ void showCreateCalendarDialog(BuildContext context, WidgetRef ref) {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
                     content: Text('Please log in to create calendars.'),
-                    duration: Duration(seconds: 5),
+                    duration: AppDurations.snackbar,
                   ),
               );
               return;

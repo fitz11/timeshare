@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:timeshare/constants/constants.dart';
 import 'package:timeshare/data/models/event/event.dart';
 
 /// Convert a value to DateTime.
@@ -9,7 +10,7 @@ DateTime fromTimestamp(dynamic value) {
   if (value is DateTime) return value;
   if (value is String) return DateTime.parse(value);
   // Return epoch for null/invalid - prevents crashes on malformed API responses
-  return DateTime.utc(1970, 1, 1);
+  return DateConstants.unixEpoch;
 }
 
 /// Convert DateTime to UTC for storage.

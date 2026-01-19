@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:timeshare/constants/constants.dart';
 import 'package:timeshare/data/models/user/app_user.dart';
 import 'package:timeshare/providers/user/user_providers.dart';
 import 'package:timeshare/ui/core/responsive/responsive.dart';
@@ -253,7 +254,7 @@ class FriendsPage extends ConsumerWidget {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text('${friend.displayName} removed from friends'),
-                  duration: const Duration(seconds: 5),
+                  duration: AppDurations.snackbar,
                 ),
               );
             },

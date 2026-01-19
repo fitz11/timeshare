@@ -5,6 +5,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:timeshare/constants/constants.dart';
 import 'package:timeshare/data/services/api_client.dart';
 import 'package:timeshare/providers/friend_request/friend_request_providers.dart';
 import 'package:timeshare/providers/user/user_providers.dart';
@@ -32,7 +33,7 @@ void showUserSearchDialog(BuildContext context, WidgetRef ref) {
                   onChanged: (value) {
                     debounceTimer?.cancel();
                     debounceTimer = Timer(
-                      const Duration(milliseconds: 500),
+                      AppDurations.searchDebounce,
                       () {
                         setState(() {
                           searchQuery = value.trim();
@@ -43,8 +44,8 @@ void showUserSearchDialog(BuildContext context, WidgetRef ref) {
                 ),
                 const SizedBox(height: 16),
                 SizedBox(
-                  height: 300,
-                  width: 300,
+                  height: LayoutConstants.searchDialogHeight,
+                  width: LayoutConstants.searchDialogWidth,
                   child: Consumer(
                     builder: (context, ref, _) {
                       final asyncUsers =
@@ -69,7 +70,7 @@ void showUserSearchDialog(BuildContext context, WidgetRef ref) {
                                       content: Text(
                                         'Friend request sent to ${user.displayName}',
                                       ),
-                                      duration: const Duration(seconds: 5),
+                                      duration: AppDurations.snackbar,
                                     ),
                                   );
                                 } on ApiException catch (e) {
@@ -78,7 +79,7 @@ void showUserSearchDialog(BuildContext context, WidgetRef ref) {
                                       content: Text(e.message),
                                       backgroundColor:
                                           Theme.of(context).colorScheme.error,
-                                      duration: const Duration(seconds: 5),
+                                      duration: AppDurations.snackbar,
                                     ),
                                   );
                                 } catch (e) {
@@ -87,7 +88,7 @@ void showUserSearchDialog(BuildContext context, WidgetRef ref) {
                                       content: Text('Failed to send request: $e'),
                                       backgroundColor:
                                           Theme.of(context).colorScheme.error,
-                                      duration: const Duration(seconds: 5),
+                                      duration: AppDurations.snackbar,
                                     ),
                                   );
                                 }

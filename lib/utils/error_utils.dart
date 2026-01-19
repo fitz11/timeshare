@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:flutter/foundation.dart';
+import 'package:timeshare/constants/constants.dart';
 import 'package:timeshare/data/services/api_client.dart';
 import 'package:timeshare/data/services/rest_api_auth_service.dart';
 
@@ -30,23 +31,23 @@ String formatError(Object error) {
 
 String _formatApiError(ApiException error) {
   switch (error.statusCode) {
-    case 400:
+    case ApiConstants.statusBadRequest:
       return error.message.isNotEmpty
           ? error.message
           : 'Invalid request. Please check your input.';
-    case 401:
+    case ApiConstants.statusUnauthorized:
       return 'Your session has expired. Please sign in again.';
-    case 403:
+    case ApiConstants.statusForbidden:
       return 'You do not have permission to perform this action.';
-    case 404:
+    case ApiConstants.statusNotFound:
       return 'The requested item was not found.';
-    case 409:
+    case ApiConstants.statusConflict:
       return error.message.isNotEmpty
           ? error.message
           : 'A conflict occurred. Please try again.';
-    case 429:
+    case ApiConstants.statusTooManyRequests:
       return 'Too many requests. Please try again later.';
-    case >= 500:
+    case >= ApiConstants.statusServerError:
       return 'Server error. Please try again later.';
     default:
       debugPrint('Unhandled API error code: ${error.statusCode}');

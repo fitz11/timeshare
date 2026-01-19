@@ -3,18 +3,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:table_calendar/table_calendar.dart';
+import 'package:timeshare/constants/constants.dart';
 import 'package:timeshare/data/models/event/event.dart';
 import 'package:timeshare/data/models/event/event_recurrence.dart';
 // ignore: depend_on_referenced_packages
 import 'package:intl/intl.dart';
 import 'package:timeshare/providers/cal/cal_providers.dart';
 import 'package:timeshare/services/logging/app_logger.dart';
+import 'package:timeshare/ui/core/widgets/event_color_selector.dart';
 
 final _logger = AppLogger();
 const _tag = 'CreateEventDialog';
-
-/// Date representing "indefinite" recurrence (Jan 1, 2099)
-final _indefiniteDate = DateTime(2099, 1, 1);
 
 /// Dialog for creating a new event
 class CreateEventDialog extends ConsumerStatefulWidget {
@@ -98,7 +97,7 @@ class _CreateEventDialogState extends ConsumerState<CreateEventDialog> {
     DateTime? endDate;
     if (_selectedRecurrence != EventRecurrence.none) {
       if (_repeatIndefinitely) {
-        endDate = _indefiniteDate;
+        endDate = DateConstants.indefiniteRecurrenceDate;
       } else {
         endDate = _recurrenceEndDate;
       }
@@ -130,7 +129,7 @@ class _CreateEventDialogState extends ConsumerState<CreateEventDialog> {
           SnackBar(
             content: Text(result.error!),
             backgroundColor: Theme.of(context).colorScheme.error,
-            duration: const Duration(seconds: 5),
+            duration: AppDurations.snackbar,
           ),
         );
       }
@@ -142,7 +141,7 @@ class _CreateEventDialogState extends ConsumerState<CreateEventDialog> {
       context: context,
       initialDate: _selectedDate ?? DateTime.now(),
       firstDate: DateTime.now(),
-      lastDate: DateTime(2100),
+      lastDate: DateTime(DateConstants.datePickerMaxYear),
     );
     if (picked != null) {
       setState(() {
@@ -169,9 +168,9 @@ class _CreateEventDialogState extends ConsumerState<CreateEventDialog> {
   Future<void> _pickRecurrenceEndDate(BuildContext context) async {
     final picked = await showDatePicker(
       context: context,
-      initialDate: _recurrenceEndDate ?? _selectedDate?.add(const Duration(days: 30)) ?? DateTime.now().add(const Duration(days: 30)),
+      initialDate: _recurrenceEndDate ?? _selectedDate?.add(AppDurations.defaultRecurrenceOffset) ?? DateTime.now().add(AppDurations.defaultRecurrenceOffset),
       firstDate: _selectedDate ?? DateTime.now(),
-      lastDate: DateTime(2100),
+      lastDate: DateTime(DateConstants.datePickerMaxYear),
     );
     if (picked != null) {
       setState(() {
@@ -180,12 +179,6 @@ class _CreateEventDialogState extends ConsumerState<CreateEventDialog> {
     }
   }
 
-  String _colorToName(Color color) {
-    if (color == Colors.black) return 'Black';
-    if (color == Colors.red) return 'Red';
-    if (color == Colors.blue) return 'Blue';
-    return 'Green';
-  }
 
   String _recurrenceToLabel(EventRecurrence recurrence) {
     switch (recurrence) {
@@ -402,47 +395,13 @@ class _CreateEventDialogState extends ConsumerState<CreateEventDialog> {
                     const SizedBox(height: 16),
 
                     // Color selector
-                    Text(
-                      'Color',
-                      style: Theme.of(context).textTheme.labelLarge,
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 12,
-                      children:
-                          [
-                            Colors.black,
-                            Colors.red,
-                            Colors.blue,
-                            Colors.green,
-                          ].map((color) {
-                            final isSelected = _selectedColor == color;
-                            return ChoiceChip(
-                              label: Text(_colorToName(color)),
-                              selected: isSelected,
-                              onSelected: (selected) {
-                                if (selected) {
-                                  setState(() {
-                                    _selectedColor = color;
-                                  });
-                                }
-                              },
-                              avatar: Container(
-                                width: 20,
-                                height: 20,
-                                decoration: BoxDecoration(
-                                  color: color,
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                    color: isSelected
-                                        ? Theme.of(context).colorScheme.primary
-                                        : Colors.grey,
-                                    width: isSelected ? 2 : 1,
-                                  ),
-                                ),
-                              ),
-                            );
-                          }).toList(),
+                    EventColorSelector(
+                      selectedColor: _selectedColor,
+                      onColorSelected: (color) {
+                        setState(() {
+                          _selectedColor = color;
+                        });
+                      },
                     ),
                   ],
                 ),

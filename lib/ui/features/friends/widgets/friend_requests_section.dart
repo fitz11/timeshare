@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:timeshare/constants/constants.dart';
 import 'package:timeshare/data/models/friend_request/friend_request.dart';
 import 'package:timeshare/providers/friend_request/friend_request_providers.dart';
 import 'package:timeshare/utils/string_utils.dart';
@@ -129,7 +130,7 @@ class _FriendRequestCard extends ConsumerWidget {
             content: Text(
               '${request.fromDisplayName ?? "User"} added as friend',
             ),
-            duration: const Duration(seconds: 5),
+            duration: AppDurations.snackbar,
           ),
         );
       }
@@ -138,7 +139,7 @@ class _FriendRequestCard extends ConsumerWidget {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Failed to accept request: $e'),
-            duration: const Duration(seconds: 5),
+            duration: AppDurations.snackbar,
           ),
         );
       }
@@ -154,7 +155,7 @@ class _FriendRequestCard extends ConsumerWidget {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Request declined'),
-            duration: Duration(seconds: 5),
+            duration: AppDurations.snackbar,
           ),
         );
       }
@@ -163,7 +164,7 @@ class _FriendRequestCard extends ConsumerWidget {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Failed to decline request: $e'),
-            duration: const Duration(seconds: 5),
+            duration: AppDurations.snackbar,
           ),
         );
       }

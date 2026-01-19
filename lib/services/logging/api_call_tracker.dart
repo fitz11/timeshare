@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:timeshare/constants/constants.dart';
+
 /// Tracks API call frequency to detect excessive calls.
 ///
 /// Uses a sliding window to count calls per operation and flag
@@ -12,8 +14,8 @@ class ApiCallTracker {
 
   ApiCallTracker({
     required this.operationName,
-    this.windowSeconds = 60,
-    this.maxCallsPerWindow = 50,
+    this.windowSeconds = ApiConstants.apiWindowSeconds,
+    this.maxCallsPerWindow = ApiConstants.maxCallsPerWindow,
   });
 
   /// Records a new API call timestamp.
