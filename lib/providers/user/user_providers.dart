@@ -94,13 +94,13 @@ final userSearchProvider =
 
   // Backend requires minimum 6 characters to prevent email enumeration
   if (trimmed.length < 6) {
-    AppLogger().warning('skipped - query too short: "$trimmed" (${trimmed.length} chars, min 6)', tag: tag);
+    AppLogger().debug('skipped - query too short: "$trimmed" (${trimmed.length} chars, min 6)', tag: tag);
     return [];
   }
 
-  AppLogger().warning('searching for: "$trimmed"', tag: tag);
+  AppLogger().debug('searching for: "$trimmed"', tag: tag);
   final results = await ref.read(userRepositoryProvider).searchUsersByEmail(email);
-  AppLogger().warning('found ${results.length} results for: "$trimmed"', tag: tag);
+  AppLogger().debug('found ${results.length} results for: "$trimmed"', tag: tag);
   return results;
 });
 

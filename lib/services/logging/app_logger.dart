@@ -16,7 +16,7 @@ enum LogLevel {
 ///
 /// Provides structured logging with environment-based minimum levels:
 /// - Dev/Staging: All levels (debug and above)
-/// - Production: Warnings and errors only
+/// - Production: Info, warnings, and errors (debug suppressed)
 ///
 /// Also tracks API call rates to detect excessive calls.
 class AppLogger {
@@ -52,7 +52,7 @@ class AppLogger {
   LogLevel _getMinLevelForEnvironment(AppConfig config) {
     switch (config.environment) {
       case Environment.prod:
-        return LogLevel.warning;
+        return LogLevel.info;
       case Environment.staging:
       case Environment.dev:
         return LogLevel.debug;

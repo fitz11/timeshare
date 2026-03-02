@@ -63,29 +63,29 @@ class OptimisticEvents extends OptimisticNotifier<Event> {
   @override
   OptimisticState<Event> build() {
     ref.keepAlive();
-    AppLogger().warning('build() called', tag: _tag);
+    AppLogger().debug('build() called', tag: _tag);
     return const OptimisticState();
   }
 
   @override
   void addPending(Event item) {
-    AppLogger().warning('addPending: ${item.name} (id: ${item.id})', tag: _tag);
+    AppLogger().debug('addPending: ${item.name} (id: ${item.id})', tag: _tag);
     super.addPending(item);
-    AppLogger().warning('pending count after add: ${state.pending.length}', tag: _tag);
+    AppLogger().debug('pending count after add: ${state.pending.length}', tag: _tag);
   }
 
   @override
   void addDeleting(String id) {
-    AppLogger().warning('addDeleting: $id', tag: _tag);
+    AppLogger().debug('addDeleting: $id', tag: _tag);
     super.addDeleting(id);
-    AppLogger().warning('deleting count after add: ${state.deleting.length}', tag: _tag);
+    AppLogger().debug('deleting count after add: ${state.deleting.length}', tag: _tag);
   }
 
   @override
   void removeDeleting(String id) {
-    AppLogger().warning('removeDeleting: $id', tag: _tag);
+    AppLogger().debug('removeDeleting: $id', tag: _tag);
     super.removeDeleting(id);
-    AppLogger().warning('deleting count after remove: ${state.deleting.length}', tag: _tag);
+    AppLogger().debug('deleting count after remove: ${state.deleting.length}', tag: _tag);
   }
 }
 

@@ -23,7 +23,7 @@ final eventsWithOptimisticProvider = Provider<AsyncValue<List<Event>>>((ref) {
   final eventsAsync = ref.watch(eventsForSelectedCalendarsProvider);
   final optimistic = ref.watch(optimisticEventsProvider);
 
-  AppLogger().warning(
+  AppLogger().debug(
     'rebuild - pending: ${optimistic.pending.length}, deleting: ${optimistic.deleting.length}, eventsAsync: ${eventsAsync.runtimeType}',
     tag: tag,
   );
@@ -31,7 +31,7 @@ final eventsWithOptimisticProvider = Provider<AsyncValue<List<Event>>>((ref) {
   return eventsAsync.when(
     data: (events) => _mergeEventsWithOptimistic(ref, events, optimistic, tag),
     loading: () {
-      AppLogger().warning('loading - showing ${optimistic.pending.length} pending events', tag: tag);
+      AppLogger().debug('loading - showing ${optimistic.pending.length} pending events', tag: tag);
       return optimistic.pending.isNotEmpty
           ? AsyncData(optimistic.pending)
           : const AsyncLoading();
@@ -49,7 +49,7 @@ AsyncValue<List<Event>> _mergeEventsWithOptimistic(
 ) {
   final deletedCount = events.where((e) => optimistic.deleting.contains(e.id)).length;
   if (deletedCount > 0) {
-    AppLogger().warning(
+    AppLogger().debug(
       'filtering out $deletedCount events with IDs in deleting set: ${optimistic.deleting}',
       tag: tag,
     );
@@ -64,7 +64,7 @@ AsyncValue<List<Event>> _mergeEventsWithOptimistic(
 
   _scheduleOptimisticCleanup(ref, result, tag);
 
-  AppLogger().warning(
+  AppLogger().debug(
     'data: server=${events.length}, merged=${result.merged.length}',
     tag: tag,
   );
@@ -91,13 +91,13 @@ void _scheduleOptimisticCleanup(
       notifier.removePending(id);
     }
     if (result.resolvedPendingIds.isNotEmpty) {
-      AppLogger().warning(
+      AppLogger().debug(
         'cleaned up ${result.resolvedPendingIds.length} resolved pending events',
         tag: tag,
       );
     }
     if (result.staleDeletingIds.isNotEmpty) {
-      AppLogger().warning(
+      AppLogger().debug(
         'cleaned up ${result.staleDeletingIds.length} confirmed deletions',
         tag: tag,
       );
@@ -155,7 +155,7 @@ final expandedEventsMapProvider = Provider<Map<DateTime, List<Event>>>((ref) {
   ref.keepAlive();
   final eventsAsync = ref.watch(eventsWithOptimisticProvider);
   final events = eventsAsync.value ?? [];
-  AppLogger().warning('rebuild - input events: ${events.length}', tag: tag);
+  AppLogger().debug('rebuild - input events: ${events.length}', tag: tag);
 
   final horizon = DateTime.now().add(AppDurations.eventHorizon);
   final eventMap = <DateTime, List<Event>>{};
