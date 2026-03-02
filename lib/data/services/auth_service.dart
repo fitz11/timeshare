@@ -3,28 +3,28 @@
 /// Abstract interface for authentication services.
 ///
 /// This abstraction allows swapping between different auth implementations
-/// (Firebase Auth, REST API with API keys, etc.) without changing the consuming code.
+/// (Firebase Auth, REST API with OAuth2, etc.) without changing the consuming code.
 abstract class AuthService {
   /// The currently authenticated user's ID, or null if not authenticated.
   String? get currentUserId;
 
-  /// The current API key, or null if not authenticated.
+  /// The current access token, or null if not authenticated.
   /// Used for Authorization header in API requests.
-  String? get apiKey;
+  String? get accessToken;
 
   /// Stream of authentication state changes.
   Stream<AuthState> get authStateStream;
 
   /// Authenticate with email and password.
-  /// Returns the user ID on success. API key is stored internally.
+  /// Returns the user ID on success. Tokens are stored internally.
   Future<String> login(String email, String password);
 
   /// Create a new account with email, password, and display name.
-  /// Returns the user ID on success. API key is stored internally.
+  /// Returns the user ID on success. Tokens are stored internally.
   Future<String> signup(String email, String password, String displayName);
 
   /// Sign out the current user.
-  /// Revokes the API key server-side and clears stored credentials.
+  /// Revokes tokens server-side and clears stored credentials.
   Future<void> logout();
 
   /// Load stored credentials on app startup.
@@ -49,7 +49,7 @@ abstract class AuthService {
   String? get pendingVerificationEmail;
 
   /// Verify email with the token from the verification link.
-  /// Returns the user ID on success. Stores API key internally.
+  /// Returns the user ID on success. Stores tokens internally.
   /// Throws [AuthException] on failure.
   Future<String> verifyEmail(String token);
 

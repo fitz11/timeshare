@@ -15,7 +15,7 @@ class ApiException implements Exception {
     this.body,
   });
 
-  /// Returns true if this is an authentication error (invalid/revoked API key).
+  /// Returns true if this is an authentication error (invalid/expired token).
   bool get isAuthError => statusCode == 401;
 
   @override
@@ -50,13 +50,13 @@ abstract class ApiClient {
   Future<ApiResponse> delete(String path);
 }
 
-/// Callback type for retrieving the current API key.
-typedef ApiKeyProvider = String? Function();
+/// Callback type for retrieving the current access token.
+typedef AccessTokenProvider = String? Function();
 
 /// HTTP implementation of [ApiClient] using package:http.
 ///
 /// Handles:
-/// - API key authentication via Authorization header
+/// - OAuth2 Bearer token authentication via Authorization header
 /// - JSON content-type headers
 /// - Base URL prefixing
 /// - Error response parsing
@@ -65,13 +65,13 @@ typedef ApiKeyProvider = String? Function();
 class HttpApiClient implements ApiClient {
   final String baseUrl;
   final http.Client _httpClient;
-  final ApiKeyProvider _getApiKey;
+  final AccessTokenProvider _getAccessToken;
 
   HttpApiClient({
     required this.baseUrl,
-    required ApiKeyProvider getApiKey,
+    required AccessTokenProvider getAccessToken,
     http.Client? httpClient,
-  })  : _getApiKey = getApiKey,
+  })  : _getAccessToken = getAccessToken,
         _httpClient = httpClient ?? http.Client();
 
   Map<String, String> get _defaultHeaders => {
@@ -81,9 +81,9 @@ class HttpApiClient implements ApiClient {
 
   Map<String, String> _buildHeaders() {
     final headers = Map<String, String>.from(_defaultHeaders);
-    final apiKey = _getApiKey();
-    if (apiKey != null) {
-      headers['Authorization'] = 'Api-Key $apiKey';
+    final accessToken = _getAccessToken();
+    if (accessToken != null) {
+      headers['Authorization'] = 'Bearer $accessToken';
     }
     return headers;
   }

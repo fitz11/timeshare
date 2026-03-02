@@ -28,7 +28,7 @@ ProviderContainer createTestContainer({
   if (signedIn) {
     mockAuth.setMockUser(
       userId: TestData.testUserId,
-      apiKey: 'test-api-key',
+      accessToken: 'test-access-token',
     );
   }
 
@@ -95,7 +95,7 @@ ProviderScope createTestProviderScope({
   if (signedIn) {
     mockAuth.setMockUser(
       userId: TestData.testUserId,
-      apiKey: 'test-api-key',
+      accessToken: 'test-access-token',
     );
   }
 

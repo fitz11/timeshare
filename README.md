@@ -21,6 +21,9 @@ dart run build_runner build --delete-conflicting-outputs
 # Run the app
 flutter run
 
+# Run in mock mode (no backend required)
+./scripts/run-mock.sh
+
 # Run tests
 flutter test
 
@@ -34,6 +37,16 @@ dart doc
 dart pub global activate dhttpd
 dart pub global run dhttpd --path doc/api
 ```
+
+### Environment Configuration
+
+The app targets three environments, selected via `--dart-define=ENV=<env>`:
+
+| Environment | API Base URL |
+|-------------|-------------|
+| `dev` | `http://localhost:8000` |
+| `staging` | `https://staging.squishygoose.dev` |
+| `prod` | `https://squishygoose.dev` |
 
 For release builds and deployment, see [BUILD.md](BUILD.md).
 
@@ -58,6 +71,8 @@ For release builds and deployment, see [BUILD.md](BUILD.md).
 ### Authentication and Security
 
 > **Important:** Your calendar data is **not end-to-end encrypted**. Do not store highly sensitive information (medical details, financial data, confidential business information) in this app.
+
+The app uses OAuth2 Bearer token authentication with automatic token refresh. Credentials (access token, refresh token) are persisted in platform-native secure storage.
 
 For complete security and privacy details, see [SECURITY.md](SECURITY.md) and [PRIVACY_POLICY.md](PRIVACY_POLICY.md).
 
@@ -146,10 +161,10 @@ REST API ↔ Repositories ↔ Riverpod Providers ↔ UI (ConsumerWidgets)
 
 ### Layers
 
-- **REST API Backend**: Data storage and authentication via HTTPS
-- **Repositories** (`lib/data/repo/`): Stateless data access layer with interface/implementation pattern
-- **Providers** (`lib/providers/`): [Riverpod](https://riverpod.dev/) providers for state management and caching
-- **UI** (`lib/ui/`): ConsumerWidgets that react to provider state changes
+- **REST API Backend**: Django backend with OAuth2 token authentication over HTTPS
+- **Repositories** (`lib/data/repo/`): Stateless data access layer with interface/implementation pattern. Uses jitter-based polling for stream simulation.
+- **Providers** (`lib/providers/`): [Riverpod](https://riverpod.dev/) providers for state management, caching, and optimistic updates
+- **UI** (`lib/ui/`): ConsumerWidgets that react to provider state changes. Adaptive (cross-platform) and responsive layout system.
 
 ### Key Models
 

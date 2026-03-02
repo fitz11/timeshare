@@ -19,7 +19,7 @@ final ownershipTransferRepositoryProvider =
 
   final apiClient = HttpApiClient(
     baseUrl: config.apiBaseUrl,
-    getApiKey: () => authService.apiKey,
+    getAccessToken: () => authService.accessToken,
   );
 
   return LoggedOwnershipTransferRepository(

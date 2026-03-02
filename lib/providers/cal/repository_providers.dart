@@ -18,7 +18,7 @@ final calendarRepositoryProvider = Provider<CalendarRepository>((ref) {
   final authService = ref.watch(authServiceProvider);
   final apiClient = HttpApiClient(
     baseUrl: config.apiBaseUrl,
-    getApiKey: () => authService.apiKey,
+    getAccessToken: () => authService.accessToken,
   );
   return LoggedCalendarRepository(
     RestApiRepository(client: apiClient),

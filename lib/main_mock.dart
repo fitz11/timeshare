@@ -58,7 +58,7 @@ void main() async {
   print('[main_mock] Setting mock user (pre-auth)...');
   mockAuth.setMockUser(
     userId: MockData.mockUserId,
-    apiKey: MockData.mockApiKey,
+    accessToken: MockData.mockAccessToken,
   );
   print('[main_mock] Mock user set - userId: ${MockData.mockUserId}');
 

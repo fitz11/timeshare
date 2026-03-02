@@ -10,7 +10,7 @@ class MockAuthService implements AuthService {
   final _authStateController = StreamController<AuthState>.broadcast();
 
   String? _userId;
-  String? _apiKey;
+  String? _accessToken;
   String? _pendingVerificationEmail;
   AuthState _currentState = AuthState.unauthenticated;
 
@@ -25,10 +25,10 @@ class MockAuthService implements AuthService {
   }
 
   /// Set the mock user (simulates logged in state)
-  void setMockUser({required String userId, required String apiKey}) {
+  void setMockUser({required String userId, required String accessToken}) {
     print('[MockAuthService] setMockUser() called - userId: $userId');
     _userId = userId;
-    _apiKey = apiKey;
+    _accessToken = accessToken;
     _currentState = AuthState.authenticated;
     print('[MockAuthService] Emitting AuthState.authenticated to stream...');
     _authStateController.add(AuthState.authenticated);
@@ -39,16 +39,16 @@ class MockAuthService implements AuthService {
   void clearMockUser() {
     print('[MockAuthService] clearMockUser() called');
     _userId = null;
-    _apiKey = null;
+    _accessToken = null;
     _currentState = AuthState.unauthenticated;
     _authStateController.add(AuthState.unauthenticated);
     print('[MockAuthService] clearMockUser() complete');
   }
 
   @override
-  String? get apiKey {
-    print('[MockAuthService] apiKey getter called, returning: ${_apiKey != null ? "[REDACTED]" : "null"}');
-    return _apiKey;
+  String? get accessToken {
+    print('[MockAuthService] accessToken getter called, returning: ${_accessToken != null ? "[REDACTED]" : "null"}');
+    return _accessToken;
   }
 
   @override
@@ -67,7 +67,7 @@ class MockAuthService implements AuthService {
   Future<String> login(String email, String password) async {
     print('[MockAuthService] login() called - email: $email');
     _userId = 'mock-user-id';
-    _apiKey = 'mock-api-key';
+    _accessToken = 'mock-access-token';
     _currentState = AuthState.authenticated;
     _authStateController.add(AuthState.authenticated);
     print('[MockAuthService] login() complete');
@@ -78,7 +78,7 @@ class MockAuthService implements AuthService {
   Future<String> signup(String email, String password, String displayName) async {
     print('[MockAuthService] signup() called - email: $email, displayName: $displayName');
     _userId = 'mock-user-id';
-    _apiKey = 'mock-api-key';
+    _accessToken = 'mock-access-token';
     _currentState = AuthState.authenticated;
     _authStateController.add(AuthState.authenticated);
     print('[MockAuthService] signup() complete');
@@ -89,7 +89,7 @@ class MockAuthService implements AuthService {
   Future<void> logout() async {
     print('[MockAuthService] logout() called');
     _userId = null;
-    _apiKey = null;
+    _accessToken = null;
     _currentState = AuthState.unauthenticated;
     _authStateController.add(AuthState.unauthenticated);
     print('[MockAuthService] logout() complete');
@@ -99,8 +99,8 @@ class MockAuthService implements AuthService {
   Future<bool> loadStoredCredentials() async {
     print('[MockAuthService] loadStoredCredentials() START');
     print('[MockAuthService] - _userId: $_userId');
-    print('[MockAuthService] - _apiKey: ${_apiKey != null ? "[SET]" : "null"}');
-    if (_userId != null && _apiKey != null) {
+    print('[MockAuthService] - _accessToken: ${_accessToken != null ? "[SET]" : "null"}');
+    if (_userId != null && _accessToken != null) {
       print('[MockAuthService] Credentials found, emitting AuthState.authenticated...');
       _authStateController.add(AuthState.authenticated);
       print('[MockAuthService] loadStoredCredentials() END - returning true');
@@ -127,7 +127,7 @@ class MockAuthService implements AuthService {
   @override
   Future<String> verifyEmail(String token) async {
     _userId = 'mock-user-id';
-    _apiKey = 'mock-api-key';
+    _accessToken = 'mock-access-token';
     _pendingVerificationEmail = null;
     _currentState = AuthState.authenticated;
     _authStateController.add(AuthState.authenticated);

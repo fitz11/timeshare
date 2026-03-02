@@ -10,7 +10,7 @@ import 'mock_services.dart';
 /// Sample data for mock development environment.
 class MockData {
   static const mockUserId = 'mock-user-123';
-  static const mockApiKey = 'mock-api-key-dev';
+  static const mockAccessToken = 'mock-access-token-dev';
 
   static const calendarId1 = 'mock-user-123_My Calendar';
   static const calendarId2 = 'mock-user-123_Work';

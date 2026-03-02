@@ -9,7 +9,7 @@ class MockAuthService implements AuthService {
   final _authStateController = StreamController<AuthState>.broadcast();
 
   String? _userId;
-  String? _apiKey;
+  String? _accessToken;
   String? _pendingVerificationEmail;
   AuthState _currentState = AuthState.unauthenticated;
 
@@ -17,9 +17,9 @@ class MockAuthService implements AuthService {
   AuthState get currentState => _currentState;
 
   /// Set the mock user (simulates logged in state)
-  void setMockUser({required String userId, required String apiKey}) {
+  void setMockUser({required String userId, required String accessToken}) {
     _userId = userId;
-    _apiKey = apiKey;
+    _accessToken = accessToken;
     _currentState = AuthState.authenticated;
     _authStateController.add(AuthState.authenticated);
   }
@@ -27,13 +27,13 @@ class MockAuthService implements AuthService {
   /// Clear the mock user (simulates logged out state)
   void clearMockUser() {
     _userId = null;
-    _apiKey = null;
+    _accessToken = null;
     _currentState = AuthState.unauthenticated;
     _authStateController.add(AuthState.unauthenticated);
   }
 
   @override
-  String? get apiKey => _apiKey;
+  String? get accessToken => _accessToken;
 
   @override
   String? get currentUserId => _userId;
@@ -44,7 +44,7 @@ class MockAuthService implements AuthService {
   @override
   Future<String> login(String email, String password) async {
     _userId = 'mock-user-id';
-    _apiKey = 'mock-api-key';
+    _accessToken = 'mock-access-token';
     _currentState = AuthState.authenticated;
     _authStateController.add(AuthState.authenticated);
     return _userId!;
@@ -53,7 +53,7 @@ class MockAuthService implements AuthService {
   @override
   Future<String> signup(String email, String password, String displayName) async {
     _userId = 'mock-user-id';
-    _apiKey = 'mock-api-key';
+    _accessToken = 'mock-access-token';
     _currentState = AuthState.authenticated;
     _authStateController.add(AuthState.authenticated);
     return _userId!;
@@ -62,14 +62,14 @@ class MockAuthService implements AuthService {
   @override
   Future<void> logout() async {
     _userId = null;
-    _apiKey = null;
+    _accessToken = null;
     _currentState = AuthState.unauthenticated;
     _authStateController.add(AuthState.unauthenticated);
   }
 
   @override
   Future<bool> loadStoredCredentials() async {
-    if (_userId != null && _apiKey != null) {
+    if (_userId != null && _accessToken != null) {
       _authStateController.add(AuthState.authenticated);
       return true;
     }
@@ -98,7 +98,7 @@ class MockAuthService implements AuthService {
   @override
   Future<String> verifyEmail(String token) async {
     _userId = 'mock-user-id';
-    _apiKey = 'mock-api-key';
+    _accessToken = 'mock-access-token';
     _pendingVerificationEmail = null;
     _currentState = AuthState.authenticated;
     _authStateController.add(AuthState.authenticated);

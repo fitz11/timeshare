@@ -9,11 +9,12 @@ import 'package:timeshare/data/exceptions/email_not_verified_exception.dart';
 import 'package:timeshare/data/services/auth_service.dart';
 import 'package:timeshare/utils/error_utils.dart';
 
-/// REST API implementation of [AuthService] using API key authentication.
+/// REST API implementation of [AuthService] using OAuth2 Bearer token authentication.
 ///
 /// Handles:
 /// - Email/password login and signup
-/// - API key storage and retrieval
+/// - OAuth2 access + refresh token storage
+/// - Automatic token refresh on expiry
 /// - Auth state broadcasting
 /// - Secure credential persistence
 class RestApiAuthService implements AuthService {
@@ -21,7 +22,8 @@ class RestApiAuthService implements AuthService {
   final http.Client _httpClient;
   final SecureStorage _storage;
 
-  String? _apiKey;
+  String? _accessToken;
+  String? _refreshToken;
   String? _userId;
   String? _pendingVerificationEmail;
   final _authStateController = StreamController<AuthState>.broadcast();
@@ -34,7 +36,7 @@ class RestApiAuthService implements AuthService {
         _httpClient = httpClient ?? http.Client();
 
   @override
-  String? get apiKey => _apiKey;
+  String? get accessToken => _accessToken;
 
   @override
   String? get currentUserId => _userId;
@@ -61,29 +63,7 @@ class RestApiAuthService implements AuthService {
           throw AuthException(
               statusCode: 500, message: 'Invalid response format');
         }
-        // Note: Backend uses camelCase JSON (djangorestframework-camel-case)
-        final apiKey = data['apiKey'] as String?;
-        if (apiKey == null) {
-          throw AuthException(statusCode: 500, message: 'Missing apiKey');
-        }
-        final user = data['user'] as Map<String, dynamic>?;
-        if (user == null) {
-          throw AuthException(statusCode: 500, message: 'Missing user data');
-        }
-        final uid = user['uid'] as String?;
-        if (uid == null) {
-          throw AuthException(statusCode: 500, message: 'Missing user uid');
-        }
-        _apiKey = apiKey;
-        _userId = uid;
-
-        // Emit authenticated state immediately so UI updates
-        _authStateController.add(AuthState.authenticated);
-
-        // Persist credentials in background (storage writes can hang on web)
-        // Using unawaited to prevent login from hanging if storage is slow
-        unawaited(_storage.write(key: _apiKeyStorageKey, value: _apiKey!));
-        unawaited(_storage.write(key: _userIdStorageKey, value: _userId!));
+        _extractAndStoreTokens(data);
 
         return _userId!;
       }
@@ -183,8 +163,8 @@ class RestApiAuthService implements AuthService {
 
   @override
   Future<void> logout() async {
-    // Revoke API key on server (best effort)
-    if (_apiKey != null) {
+    // Revoke tokens on server (best effort)
+    if (_accessToken != null) {
       try {
         await _postJson('/api/v1/timeshare/auth/logout/', {}, authenticated: true);
       } catch (e) {
@@ -194,10 +174,14 @@ class RestApiAuthService implements AuthService {
     }
 
     // Clear local state
-    _apiKey = null;
+    _accessToken = null;
+    _refreshToken = null;
     _userId = null;
-    await _storage.delete(key: _apiKeyStorageKey);
+    await _storage.delete(key: _accessTokenStorageKey);
+    await _storage.delete(key: _refreshTokenStorageKey);
     await _storage.delete(key: _userIdStorageKey);
+    // Clean up legacy storage key from previous API key auth
+    await _storage.delete(key: _legacyApiKeyStorageKey);
 
     _authStateController.add(AuthState.unauthenticated);
   }
@@ -214,23 +198,40 @@ class RestApiAuthService implements AuthService {
         return false;
       }
 
-      final storedApiKey = await _storage.read(key: _apiKeyStorageKey);
+      // Clean up legacy API key storage if present
+      final legacyKey = await _storage.read(key: _legacyApiKeyStorageKey);
+      if (legacyKey != null) {
+        await _storage.delete(key: _legacyApiKeyStorageKey);
+      }
+
+      final storedAccessToken = await _storage.read(key: _accessTokenStorageKey);
+      final storedRefreshToken = await _storage.read(key: _refreshTokenStorageKey);
       final storedUserId = await _storage.read(key: _userIdStorageKey);
 
-      if (storedApiKey != null && storedUserId != null) {
-        _apiKey = storedApiKey;
+      if (storedAccessToken != null && storedUserId != null) {
+        _accessToken = storedAccessToken;
+        _refreshToken = storedRefreshToken;
         _userId = storedUserId;
 
-        // Optionally validate the API key is still valid
-        final isValid = await _validateApiKey();
+        // Validate the access token is still valid
+        final isValid = await _validateAccessToken();
         if (isValid) {
           _authStateController.add(AuthState.authenticated);
           return true;
-        } else {
-          // API key expired/revoked - clear credentials
-          await logout();
-          return false;
         }
+
+        // Access token expired/invalid - try refreshing
+        if (_refreshToken != null) {
+          final refreshed = await _tryRefreshToken();
+          if (refreshed) {
+            _authStateController.add(AuthState.authenticated);
+            return true;
+          }
+        }
+
+        // Both tokens invalid - clear credentials
+        await logout();
+        return false;
       }
 
       _authStateController.add(AuthState.unauthenticated);
@@ -242,21 +243,56 @@ class RestApiAuthService implements AuthService {
     }
   }
 
-  /// Validate the current API key by calling a lightweight endpoint.
+  /// Validate the current access token by calling a lightweight endpoint.
   ///
   /// Uses a timeout to prevent the app from hanging indefinitely on web
   /// if the server is slow or unreachable.
-  Future<bool> _validateApiKey() async {
-    if (_apiKey == null) return false;
+  Future<bool> _validateAccessToken() async {
+    if (_accessToken == null) return false;
 
     try {
       await _getJson('/api/v1/timeshare/auth/me/', authenticated: true)
           .timeout(const Duration(seconds: 10));
       return true;
     } catch (e) {
-      // Timeout, network error, or invalid API key - treat as invalid
+      // Timeout, network error, or invalid token - treat as invalid
       return false;
     }
+  }
+
+  /// Attempt to refresh the access token using the refresh token.
+  ///
+  /// Returns true if refresh succeeded and new tokens were stored.
+  Future<bool> _tryRefreshToken() async {
+    if (_refreshToken == null) return false;
+
+    try {
+      final (statusCode, responseBody) = await _postJsonWithStatus(
+        '/api/v1/timeshare/auth/token/refresh/',
+        {'refreshToken': _refreshToken},
+      );
+
+      if (statusCode == 200) {
+        final data = jsonDecode(responseBody);
+        if (data is! Map<String, dynamic>) return false;
+
+        final newAccessToken = data['accessToken'] as String?;
+        final newRefreshToken = data['refreshToken'] as String?;
+        if (newAccessToken == null || newRefreshToken == null) return false;
+
+        _accessToken = newAccessToken;
+        _refreshToken = newRefreshToken;
+
+        // Persist new tokens
+        await _storage.write(key: _accessTokenStorageKey, value: _accessToken!);
+        await _storage.write(key: _refreshTokenStorageKey, value: _refreshToken!);
+
+        return true;
+      }
+    } catch (e) {
+      debugPrint('Token refresh failed: $e');
+    }
+    return false;
   }
 
   /// POST JSON to the API.
@@ -270,8 +306,8 @@ class RestApiAuthService implements AuthService {
       'Content-Type': 'application/json',
       'Accept': 'application/json',
     };
-    if (authenticated && _apiKey != null) {
-      headers['Authorization'] = 'Api-Key $_apiKey';
+    if (authenticated && _accessToken != null) {
+      headers['Authorization'] = 'Bearer $_accessToken';
     }
 
     final response = await _httpClient.post(
@@ -301,8 +337,8 @@ class RestApiAuthService implements AuthService {
       'Content-Type': 'application/json',
       'Accept': 'application/json',
     };
-    if (authenticated && _apiKey != null) {
-      headers['Authorization'] = 'Api-Key $_apiKey';
+    if (authenticated && _accessToken != null) {
+      headers['Authorization'] = 'Bearer $_accessToken';
     }
 
     final response = await _httpClient.post(
@@ -320,8 +356,8 @@ class RestApiAuthService implements AuthService {
     final headers = <String, String>{
       'Accept': 'application/json',
     };
-    if (authenticated && _apiKey != null) {
-      headers['Authorization'] = 'Api-Key $_apiKey';
+    if (authenticated && _accessToken != null) {
+      headers['Authorization'] = 'Bearer $_accessToken';
     }
 
     final response = await _httpClient.get(uri, headers: headers);
@@ -356,7 +392,7 @@ class RestApiAuthService implements AuthService {
 
   @override
   Future<void> changePassword(String currentPassword, String newPassword) async {
-    if (_apiKey == null) {
+    if (_accessToken == null) {
       throw AuthException(
         statusCode: 401,
         message: 'Not authenticated',
@@ -375,7 +411,7 @@ class RestApiAuthService implements AuthService {
 
   @override
   Future<void> changeEmail(String newEmail, String password) async {
-    if (_apiKey == null) {
+    if (_accessToken == null) {
       throw AuthException(
         statusCode: 401,
         message: 'Not authenticated',
@@ -420,32 +456,13 @@ class RestApiAuthService implements AuthService {
       if (data is! Map<String, dynamic>) {
         throw AuthException(statusCode: 500, message: 'Invalid response format');
       }
-      // Note: Backend uses camelCase JSON (djangorestframework-camel-case)
-      final apiKey = data['apiKey'] as String?;
-      if (apiKey == null) {
-        throw AuthException(statusCode: 500, message: 'Missing apiKey');
-      }
-      final user = data['user'] as Map<String, dynamic>?;
-      if (user == null) {
-        throw AuthException(statusCode: 500, message: 'Missing user data');
-      }
-      final uid = user['uid'] as String?;
-      if (uid == null) {
-        throw AuthException(statusCode: 500, message: 'Missing user uid');
-      }
-      _apiKey = apiKey;
-      _userId = uid;
+      _extractAndStoreTokens(data);
 
       // Clear pending state
       _pendingVerificationEmail = null;
 
-      // Emit authenticated state immediately so UI updates
-      _authStateController.add(AuthState.authenticated);
-
-      // Persist state changes in background (storage writes can hang on web)
+      // Persist pending email deletion in background
       unawaited(_storage.delete(key: _pendingEmailStorageKey));
-      unawaited(_storage.write(key: _apiKeyStorageKey, value: _apiKey!));
-      unawaited(_storage.write(key: _userIdStorageKey, value: _userId!));
 
       return _userId!;
     } catch (e) {
@@ -474,15 +491,54 @@ class RestApiAuthService implements AuthService {
     _authStateController.add(AuthState.unauthenticated);
   }
 
+  /// Extract tokens and user data from a login/verify-email response.
+  ///
+  /// Validates required fields, updates internal state, emits authenticated,
+  /// and persists credentials to storage in the background.
+  void _extractAndStoreTokens(Map<String, dynamic> data) {
+    // Note: Backend uses camelCase JSON (djangorestframework-camel-case)
+    final accessToken = data['accessToken'] as String?;
+    if (accessToken == null) {
+      throw AuthException(statusCode: 500, message: 'Missing accessToken');
+    }
+    final refreshToken = data['refreshToken'] as String?;
+    if (refreshToken == null) {
+      throw AuthException(statusCode: 500, message: 'Missing refreshToken');
+    }
+    final user = data['user'] as Map<String, dynamic>?;
+    if (user == null) {
+      throw AuthException(statusCode: 500, message: 'Missing user data');
+    }
+    final uid = user['uid'] as String?;
+    if (uid == null) {
+      throw AuthException(statusCode: 500, message: 'Missing user uid');
+    }
+    _accessToken = accessToken;
+    _refreshToken = refreshToken;
+    _userId = uid;
+
+    // Emit authenticated state immediately so UI updates
+    _authStateController.add(AuthState.authenticated);
+
+    // Persist credentials in background (storage writes can hang on web)
+    // Using unawaited to prevent login from hanging if storage is slow
+    unawaited(_storage.write(key: _accessTokenStorageKey, value: _accessToken!));
+    unawaited(_storage.write(key: _refreshTokenStorageKey, value: _refreshToken!));
+    unawaited(_storage.write(key: _userIdStorageKey, value: _userId!));
+  }
+
   /// Dispose of resources.
   void dispose() {
     _authStateController.close();
   }
 
   // Storage keys
-  static const _apiKeyStorageKey = 'timeshare_api_key';
+  static const _accessTokenStorageKey = 'timeshare_access_token';
+  static const _refreshTokenStorageKey = 'timeshare_refresh_token';
   static const _userIdStorageKey = 'timeshare_user_id';
   static const _pendingEmailStorageKey = 'timeshare_pending_verification_email';
+  // Legacy key for migration cleanup
+  static const _legacyApiKeyStorageKey = 'timeshare_api_key';
 }
 
 /// Exception thrown during authentication.
