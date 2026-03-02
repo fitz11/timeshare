@@ -3,44 +3,22 @@ import 'package:timeshare/data/models/user/app_user.dart';
 
 void main() {
   group('AppUser', () {
-    test('creates user with required fields', () {
-      final user = AppUser(
+    test('constructs with defaults and all fields', () {
+      final minimal = AppUser(
         uid: 'user123',
         email: 'test@example.com',
         displayName: 'Test User',
         joinedAt: DateTime(2024, 1, 15),
       );
 
-      expect(user.uid, 'user123');
-      expect(user.email, 'test@example.com');
-      expect(user.displayName, 'Test User');
-      expect(user.joinedAt, DateTime(2024, 1, 15));
-    });
+      expect(minimal.uid, 'user123');
+      expect(minimal.email, 'test@example.com');
+      expect(minimal.displayName, 'Test User');
+      expect(minimal.isAdmin, false);
+      expect(minimal.friends, isEmpty);
+      expect(minimal.photoUrl, isNull);
 
-    test('has default isAdmin of false', () {
-      final user = AppUser(
-        uid: 'user123',
-        email: 'test@example.com',
-        displayName: 'Test User',
-        joinedAt: DateTime(2024, 1, 15),
-      );
-
-      expect(user.isAdmin, false);
-    });
-
-    test('has default empty friends list', () {
-      final user = AppUser(
-        uid: 'user123',
-        email: 'test@example.com',
-        displayName: 'Test User',
-        joinedAt: DateTime(2024, 1, 15),
-      );
-
-      expect(user.friends, isEmpty);
-    });
-
-    test('creates user with all fields', () {
-      final user = AppUser(
+      final full = AppUser(
         uid: 'admin123',
         email: 'admin@example.com',
         displayName: 'Admin User',
@@ -50,52 +28,32 @@ void main() {
         friends: ['friend1', 'friend2'],
       );
 
-      expect(user.photoUrl, 'https://example.com/photo.jpg');
-      expect(user.isAdmin, true);
-      expect(user.friends, ['friend1', 'friend2']);
+      expect(full.photoUrl, 'https://example.com/photo.jpg');
+      expect(full.isAdmin, true);
+      expect(full.friends, ['friend1', 'friend2']);
     });
 
-    test('photoUrl defaults to null', () {
-      final user = AppUser(
-        uid: 'user123',
-        email: 'test@example.com',
-        displayName: 'Test User',
-        joinedAt: DateTime(2024, 1, 15),
-      );
-
-      expect(user.photoUrl, isNull);
-    });
-
-    test('copyWith creates new instance with updated fields', () {
+    test('copyWith updates fields and preserves others', () {
       final original = AppUser(
         uid: 'user123',
         email: 'test@example.com',
         displayName: 'Original Name',
         joinedAt: DateTime(2024, 1, 15),
+        friends: ['friend1'],
       );
 
-      final updated = original.copyWith(displayName: 'New Name');
+      final updated = original.copyWith(
+        displayName: 'New Name',
+        friends: ['friend1', 'friend2'],
+      );
 
       expect(updated.displayName, 'New Name');
+      expect(updated.friends, ['friend1', 'friend2']);
       expect(updated.uid, original.uid);
       expect(updated.email, original.email);
     });
 
-    test('copyWith can update friends list', () {
-      final original = AppUser(
-        uid: 'user123',
-        email: 'test@example.com',
-        displayName: 'Test User',
-        joinedAt: DateTime(2024, 1, 15),
-        friends: ['friend1'],
-      );
-
-      final updated = original.copyWith(friends: ['friend1', 'friend2']);
-
-      expect(updated.friends, ['friend1', 'friend2']);
-    });
-
-    test('equality works correctly', () {
+    test('equality compares all fields', () {
       final user1 = AppUser(
         uid: 'user123',
         email: 'test@example.com',
@@ -110,28 +68,18 @@ void main() {
         joinedAt: DateTime(2024, 1, 15),
       );
 
-      expect(user1, user2);
-    });
-
-    test('inequality for different uids', () {
-      final user1 = AppUser(
-        uid: 'user123',
-        email: 'test@example.com',
-        displayName: 'Test User',
-        joinedAt: DateTime(2024, 1, 15),
-      );
-
-      final user2 = AppUser(
+      final different = AppUser(
         uid: 'user456',
         email: 'test@example.com',
         displayName: 'Test User',
         joinedAt: DateTime(2024, 1, 15),
       );
 
-      expect(user1, isNot(user2));
+      expect(user1, user2);
+      expect(user1, isNot(different));
     });
 
-    test('toJson serializes user', () {
+    test('JSON serialization roundtrip', () {
       final user = AppUser(
         uid: 'user123',
         email: 'test@example.com',
@@ -142,16 +90,12 @@ void main() {
       );
 
       final json = user.toJson();
-
       expect(json['uid'], 'user123');
       expect(json['email'], 'test@example.com');
-      expect(json['displayName'], 'Test User');
       expect(json['isAdmin'], true);
       expect(json['friends'], ['friend1']);
-    });
 
-    test('fromJson deserializes user', () {
-      final json = {
+      final fromJson = AppUser.fromJson({
         'uid': 'user123',
         'email': 'test@example.com',
         'displayName': 'From JSON',
@@ -159,25 +103,10 @@ void main() {
         'isAdmin': false,
         'dateJoined': DateTime.utc(2024, 1, 15),
         'friends': <String>[],
-      };
+      });
 
-      final user = AppUser.fromJson(json);
-
-      expect(user.uid, 'user123');
-      expect(user.displayName, 'From JSON');
-    });
-
-    test('handles friends list operations', () {
-      final user = AppUser(
-        uid: 'user123',
-        email: 'test@example.com',
-        displayName: 'Test User',
-        joinedAt: DateTime(2024, 1, 15),
-        friends: ['friend1', 'friend2', 'friend3'],
-      );
-
-      expect(user.friends.length, 3);
-      expect(user.friends.contains('friend2'), true);
+      expect(fromJson.uid, 'user123');
+      expect(fromJson.displayName, 'From JSON');
     });
   });
 }

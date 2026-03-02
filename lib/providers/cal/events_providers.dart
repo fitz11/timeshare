@@ -184,6 +184,19 @@ final expandedEventsMapProvider = Provider<Map<DateTime, List<Event>>>((ref) {
   return eventMap;
 });
 
+/// Events map for calendar markers — applies afterToday filter but NOT
+/// selectedDay filter so all relevant day-dots remain visible.
+final markerEventsMapProvider = Provider<Map<DateTime, List<Event>>>((ref) {
+  final eventMap = ref.watch(expandedEventsMapProvider);
+  final afterToday = ref.watch(afterTodayFilterProvider);
+  if (!afterToday) return eventMap;
+  final today = normalizeDate(DateTime.now());
+  return Map.fromEntries(
+    eventMap.entries.where(
+        (e) => e.key.isAfter(today) || e.key.isAtSameMomentAs(today)),
+  );
+});
+
 /// Consolidated visible events - uses memoized expanded map.
 /// Filtering is O(n), not O(n × 365) on day/filter changes.
 final visibleEventsProvider = Provider<VisibleEvents>((ref) {

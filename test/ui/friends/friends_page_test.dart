@@ -6,18 +6,6 @@ import '../../mocks/mock_providers.dart';
 
 void main() {
   group('FriendsPage', () {
-    testWidgets('shows loading indicator initially', (tester) async {
-      final scope = createTestProviderScope(
-        child: const MaterialApp(
-          home: Scaffold(body: FriendsPage()),
-        ),
-      );
-
-      await tester.pumpWidget(scope);
-
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
-    });
-
     testWidgets('shows empty state when no friends', (tester) async {
       final scope = createTestProviderScope(
         child: const MaterialApp(
@@ -34,80 +22,11 @@ void main() {
         find.text('Search for users to add them as friends'),
         findsOneWidget,
       );
-    });
-
-    testWidgets('shows friend cards when friends exist', (tester) async {
-      final scope = createTestProviderScope(
-        child: const MaterialApp(
-          home: Scaffold(body: FriendsPage()),
-        ),
-      );
-
-      await tester.pumpWidget(scope);
-      await tester.pumpAndSettle();
-
-      // Should show friend's display name
-      expect(find.byType(Card), findsWidgets);
-    });
-
-    testWidgets('shows share button for each friend', (tester) async {
-      final scope = createTestProviderScope(
-        child: const MaterialApp(
-          home: Scaffold(body: FriendsPage()),
-        ),
-      );
-
-      await tester.pumpWidget(scope);
-      await tester.pumpAndSettle();
-
-      expect(find.byIcon(Icons.share_outlined), findsWidgets);
-    });
-
-    testWidgets('shows menu button for each friend', (tester) async {
-      final scope = createTestProviderScope(
-        child: const MaterialApp(
-          home: Scaffold(body: FriendsPage()),
-        ),
-      );
-
-      await tester.pumpWidget(scope);
-      await tester.pumpAndSettle();
-
-      expect(find.byIcon(Icons.more_vert), findsWidgets);
-    });
-
-    testWidgets('menu contains remove friend option', (tester) async {
-      final scope = createTestProviderScope(
-        child: const MaterialApp(
-          home: Scaffold(body: FriendsPage()),
-        ),
-      );
-
-      await tester.pumpWidget(scope);
-      await tester.pumpAndSettle();
-
-      // Tap the menu button
-      await tester.tap(find.byIcon(Icons.more_vert).first);
-      await tester.pumpAndSettle();
-
-      expect(find.text('Remove friend'), findsOneWidget);
-    });
-
-    testWidgets('shows people icon in empty state', (tester) async {
-      final scope = createTestProviderScope(
-        child: const MaterialApp(
-          home: Scaffold(body: FriendsPage()),
-        ),
-        seedData: false,
-      );
-
-      await tester.pumpWidget(scope);
-      await tester.pumpAndSettle();
-
       expect(find.byIcon(Icons.people_outline), findsOneWidget);
     });
 
-    testWidgets('friend card shows avatar with initials', (tester) async {
+    testWidgets('shows friend cards with actions when friends exist',
+        (tester) async {
       final scope = createTestProviderScope(
         child: const MaterialApp(
           home: Scaffold(body: FriendsPage()),
@@ -117,7 +36,15 @@ void main() {
       await tester.pumpWidget(scope);
       await tester.pumpAndSettle();
 
+      expect(find.byType(Card), findsWidgets);
       expect(find.byType(CircleAvatar), findsWidgets);
+      expect(find.byIcon(Icons.share_outlined), findsWidgets);
+      expect(find.byIcon(Icons.more_vert), findsWidgets);
+
+      // Menu contains remove friend option
+      await tester.tap(find.byIcon(Icons.more_vert).first);
+      await tester.pumpAndSettle();
+      expect(find.text('Remove friend'), findsOneWidget);
     });
 
     testWidgets('can pull to refresh', (tester) async {

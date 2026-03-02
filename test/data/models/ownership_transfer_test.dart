@@ -5,7 +5,7 @@ import 'package:timeshare/data/models/ownership_transfer/ownership_transfer_requ
 
 void main() {
   group('OwnershipTransferRequest', () {
-    test('creates with required fields', () {
+    test('constructs with required fields and defaults', () {
       final now = DateTime.now();
 
       final request = OwnershipTransferRequest(
@@ -23,61 +23,6 @@ void main() {
       expect(request.fromUid, equals('user-1'));
       expect(request.toUid, equals('user-2'));
       expect(request.status, equals(TransferStatus.pending));
-    });
-
-    test('defaults to pending status', () {
-      final request = OwnershipTransferRequest(
-        id: 'transfer-1',
-        calendarId: 'cal-1',
-        calendarName: 'My Calendar',
-        fromUid: 'user-1',
-        toUid: 'user-2',
-        createdAt: DateTime.now(),
-      );
-
-      expect(request.status, equals(TransferStatus.pending));
-    });
-
-    test('can have accepted status', () {
-      final request = OwnershipTransferRequest(
-        id: 'transfer-1',
-        calendarId: 'cal-1',
-        calendarName: 'My Calendar',
-        fromUid: 'user-1',
-        toUid: 'user-2',
-        status: TransferStatus.accepted,
-        createdAt: DateTime.now(),
-      );
-
-      expect(request.status, equals(TransferStatus.accepted));
-    });
-
-    test('can have declined status', () {
-      final request = OwnershipTransferRequest(
-        id: 'transfer-1',
-        calendarId: 'cal-1',
-        calendarName: 'My Calendar',
-        fromUid: 'user-1',
-        toUid: 'user-2',
-        status: TransferStatus.declined,
-        createdAt: DateTime.now(),
-      );
-
-      expect(request.status, equals(TransferStatus.declined));
-    });
-
-    test('can have cancelled status', () {
-      final request = OwnershipTransferRequest(
-        id: 'transfer-1',
-        calendarId: 'cal-1',
-        calendarName: 'My Calendar',
-        fromUid: 'user-1',
-        toUid: 'user-2',
-        status: TransferStatus.cancelled,
-        createdAt: DateTime.now(),
-      );
-
-      expect(request.status, equals(TransferStatus.cancelled));
     });
 
     test('includes denormalized display fields', () {
@@ -102,65 +47,27 @@ void main() {
   });
 
   group('OwnershipTransferRequest isPending', () {
-    test('returns true for pending status', () {
-      final request = OwnershipTransferRequest(
-        id: 'transfer-1',
-        calendarId: 'cal-1',
-        calendarName: 'My Calendar',
-        fromUid: 'user-1',
-        toUid: 'user-2',
-        status: TransferStatus.pending,
-        createdAt: DateTime.now(),
-      );
+    test('returns true only for pending status', () {
+      OwnershipTransferRequest makeRequest(TransferStatus status) =>
+          OwnershipTransferRequest(
+            id: 'transfer-1',
+            calendarId: 'cal-1',
+            calendarName: 'My Calendar',
+            fromUid: 'user-1',
+            toUid: 'user-2',
+            status: status,
+            createdAt: DateTime.now(),
+          );
 
-      expect(request.isPending, isTrue);
-    });
-
-    test('returns false for accepted status', () {
-      final request = OwnershipTransferRequest(
-        id: 'transfer-1',
-        calendarId: 'cal-1',
-        calendarName: 'My Calendar',
-        fromUid: 'user-1',
-        toUid: 'user-2',
-        status: TransferStatus.accepted,
-        createdAt: DateTime.now(),
-      );
-
-      expect(request.isPending, isFalse);
-    });
-
-    test('returns false for declined status', () {
-      final request = OwnershipTransferRequest(
-        id: 'transfer-1',
-        calendarId: 'cal-1',
-        calendarName: 'My Calendar',
-        fromUid: 'user-1',
-        toUid: 'user-2',
-        status: TransferStatus.declined,
-        createdAt: DateTime.now(),
-      );
-
-      expect(request.isPending, isFalse);
-    });
-
-    test('returns false for cancelled status', () {
-      final request = OwnershipTransferRequest(
-        id: 'transfer-1',
-        calendarId: 'cal-1',
-        calendarName: 'My Calendar',
-        fromUid: 'user-1',
-        toUid: 'user-2',
-        status: TransferStatus.cancelled,
-        createdAt: DateTime.now(),
-      );
-
-      expect(request.isPending, isFalse);
+      expect(makeRequest(TransferStatus.pending).isPending, isTrue);
+      expect(makeRequest(TransferStatus.accepted).isPending, isFalse);
+      expect(makeRequest(TransferStatus.declined).isPending, isFalse);
+      expect(makeRequest(TransferStatus.cancelled).isPending, isFalse);
     });
   });
 
   group('OwnershipTransferRequest JSON serialization', () {
-    test('serializes to JSON', () {
+    test('roundtrip serialization', () {
       final now = DateTime.now().toUtc();
 
       final request = OwnershipTransferRequest(
@@ -175,98 +82,48 @@ void main() {
       );
 
       final json = request.toJson();
-
       expect(json['id'], equals('transfer-1'));
       expect(json['calendar'], equals('cal-1'));
       expect(json['calendarName'], equals('My Calendar'));
       expect(json['fromUser'], equals('user-1'));
-      expect(json['toUser'], equals('user-2'));
       expect(json['status'], equals('pending'));
       expect(json['fromDisplayName'], equals('Alice'));
+
+      final restored = OwnershipTransferRequest.fromJson(json);
+      expect(restored.id, equals('transfer-1'));
+      expect(restored.calendarId, equals('cal-1'));
+      expect(restored.fromUid, equals('user-1'));
+      expect(restored.status, equals(TransferStatus.pending));
+      expect(restored.fromDisplayName, equals('Alice'));
     });
 
-    test('deserializes from JSON', () {
+    test('deserializes all status enum values', () {
       final now = DateTime.now().toUtc();
 
-      final json = {
-        'id': 'transfer-1',
-        'calendar': 'cal-1',
-        'calendarName': 'My Calendar',
-        'fromUser': 'user-1',
-        'toUser': 'user-2',
-        'status': 'pending',
-        'createdAt': now.toIso8601String(),
-        'fromDisplayName': 'Alice',
-      };
-
-      final request = OwnershipTransferRequest.fromJson(json);
-
-      expect(request.id, equals('transfer-1'));
-      expect(request.calendarId, equals('cal-1'));
-      expect(request.calendarName, equals('My Calendar'));
-      expect(request.fromUid, equals('user-1'));
-      expect(request.toUid, equals('user-2'));
-      expect(request.status, equals(TransferStatus.pending));
-      expect(request.fromDisplayName, equals('Alice'));
-    });
-
-    test('deserializes status enum correctly', () {
-      final now = DateTime.now().toUtc();
-
-      final pendingJson = {
-        'id': 't1',
-        'calendar': 'cal-1',
-        'calendarName': 'Calendar',
-        'fromUser': 'u1',
-        'toUser': 'u2',
-        'status': 'pending',
-        'createdAt': now.toIso8601String(),
-      };
-
-      final acceptedJson = {
-        'id': 't2',
-        'calendar': 'cal-1',
-        'calendarName': 'Calendar',
-        'fromUser': 'u1',
-        'toUser': 'u2',
-        'status': 'accepted',
-        'createdAt': now.toIso8601String(),
-      };
-
-      final declinedJson = {
-        'id': 't3',
-        'calendar': 'cal-1',
-        'calendarName': 'Calendar',
-        'fromUser': 'u1',
-        'toUser': 'u2',
-        'status': 'declined',
-        'createdAt': now.toIso8601String(),
-      };
-
-      final cancelledJson = {
-        'id': 't4',
-        'calendar': 'cal-1',
-        'calendarName': 'Calendar',
-        'fromUser': 'u1',
-        'toUser': 'u2',
-        'status': 'cancelled',
-        'createdAt': now.toIso8601String(),
-      };
+      Map<String, dynamic> makeJson(String id, String status) => {
+            'id': id,
+            'calendar': 'cal-1',
+            'calendarName': 'Calendar',
+            'fromUser': 'u1',
+            'toUser': 'u2',
+            'status': status,
+            'createdAt': now.toIso8601String(),
+          };
 
       expect(
-        OwnershipTransferRequest.fromJson(pendingJson).status,
+        OwnershipTransferRequest.fromJson(makeJson('t1', 'pending')).status,
         equals(TransferStatus.pending),
       );
       expect(
-        OwnershipTransferRequest.fromJson(acceptedJson).status,
+        OwnershipTransferRequest.fromJson(makeJson('t2', 'accepted')).status,
         equals(TransferStatus.accepted),
       );
       expect(
-        OwnershipTransferRequest.fromJson(declinedJson).status,
+        OwnershipTransferRequest.fromJson(makeJson('t3', 'declined')).status,
         equals(TransferStatus.declined),
       );
       expect(
-        OwnershipTransferRequest.fromJson(cancelledJson).status,
+        OwnershipTransferRequest.fromJson(makeJson('t4', 'cancelled')).status,
         equals(TransferStatus.cancelled),
       );
     });

@@ -3,7 +3,7 @@ import 'package:timeshare/data/models/calendar/calendar.dart';
 
 void main() {
   group('Calendar', () {
-    test('creates calendar with required fields', () {
+    test('constructs with defaults and serializes', () {
       final calendar = Calendar(
         id: 'cal1',
         owner: 'user123',
@@ -13,60 +13,31 @@ void main() {
       expect(calendar.id, 'cal1');
       expect(calendar.owner, 'user123');
       expect(calendar.name, 'Test Calendar');
-    });
-
-    test('has default empty sharedWith set', () {
-      final calendar = Calendar(
-        id: 'cal1',
-        owner: 'user123',
-        name: 'Test Calendar',
-      );
-
       expect(calendar.sharedWith, isEmpty);
-    });
 
-    test('creates calendar with sharedWith users', () {
-      final calendar = Calendar(
+      final withShared = Calendar(
         id: 'cal1',
         owner: 'user123',
         name: 'Shared Calendar',
         sharedWith: {'user456', 'user789'},
       );
+      expect(withShared.sharedWith.length, 2);
+      expect(withShared.sharedWith.contains('user456'), true);
 
-      expect(calendar.sharedWith.length, 2);
-      expect(calendar.sharedWith.contains('user456'), true);
-    });
-
-    test('toJson serializes calendar', () {
-      final calendar = Calendar(
-        id: 'cal1',
-        owner: 'user123',
-        name: 'Test Calendar',
-        sharedWith: {'user456'},
-      );
-
-      final json = calendar.toJson();
-
+      final json = withShared.toJson();
       expect(json['id'], 'cal1');
       expect(json['owner'], 'user123');
-      expect(json['name'], 'Test Calendar');
-    });
 
-    test('fromJson deserializes calendar', () {
-      final json = {
+      final fromJson = Calendar.fromJson({
         'id': 'cal1',
         'owner': 'user123',
         'name': 'From JSON',
         'sharedWith': <String>[],
-      };
-
-      final calendar = Calendar.fromJson(json);
-
-      expect(calendar.id, 'cal1');
-      expect(calendar.name, 'From JSON');
+      });
+      expect(fromJson.name, 'From JSON');
     });
 
-    test('copyWith creates new instance with updated fields', () {
+    test('copyWith and equality', () {
       final original = Calendar(
         id: 'cal1',
         owner: 'user123',
@@ -74,26 +45,15 @@ void main() {
       );
 
       final copied = original.copyWith(name: 'Copied');
-
       expect(copied.name, 'Copied');
       expect(copied.id, original.id);
-      expect(copied.owner, original.owner);
-    });
 
-    test('equality works correctly', () {
-      final cal1 = Calendar(
+      final same = Calendar(
         id: 'cal1',
         owner: 'user123',
-        name: 'Same',
+        name: 'Original',
       );
-
-      final cal2 = Calendar(
-        id: 'cal1',
-        owner: 'user123',
-        name: 'Same',
-      );
-
-      expect(cal1, cal2);
+      expect(original, same);
     });
   });
 

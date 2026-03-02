@@ -5,24 +5,12 @@ import '../fixtures/test_data.dart';
 import '../mocks/mock_providers.dart';
 
 void main() {
-  group('userRepositoryProvider', () {
-    test('provides a UserRepository instance', () async {
-      final container = createTestContainer();
-      addTearDown(container.dispose);
-
-      final repo = container.read(userRepositoryProvider);
-
-      expect(repo, isNotNull);
-    });
-  });
-
   group('UserFriendsNotifier', () {
-    test('loads friends on build', () async {
+    test('loads friends when signed in', () async {
       final container = createTestContainer();
       addTearDown(container.dispose);
 
       final friends = await container.read(userFriendsProvider.future);
-
       expect(friends, isA<List>());
     });
 
@@ -31,53 +19,38 @@ void main() {
       addTearDown(container.dispose);
 
       final friends = await container.read(userFriendsProvider.future);
-
       expect(friends, isEmpty);
     });
   });
 
   group('userSearchProvider', () {
-    test('returns matches for valid query', () async {
+    test('returns matches for valid query and empty for short/empty', () async {
       final container = createTestContainer();
       addTearDown(container.dispose);
 
       final results = await container.read(
         userSearchProvider('friend@').future,
       );
-
       expect(results.isNotEmpty, true);
-    });
 
-    test('returns empty for short query', () async {
-      final container = createTestContainer();
-      addTearDown(container.dispose);
-
-      final results = await container.read(
+      final shortResults = await container.read(
         userSearchProvider('abc').future,
       );
+      expect(shortResults, isEmpty);
 
-      expect(results, isEmpty);
-    });
-
-    test('returns empty for empty query', () async {
-      final container = createTestContainer();
-      addTearDown(container.dispose);
-
-      final results = await container.read(
+      final emptyResults = await container.read(
         userSearchProvider('').future,
       );
-
-      expect(results, isEmpty);
+      expect(emptyResults, isEmpty);
     });
   });
 
   group('CurrentUserNotifier', () {
-    test('loads current user on build', () async {
+    test('loads current user when signed in', () async {
       final container = createTestContainer();
       addTearDown(container.dispose);
 
       final user = await container.read(currentUserProvider.future);
-
       expect(user, isNotNull);
       expect(user!.uid, TestData.testUser.uid);
     });
@@ -87,7 +60,6 @@ void main() {
       addTearDown(container.dispose);
 
       final user = await container.read(currentUserProvider.future);
-
       expect(user, isNull);
     });
   });

@@ -7,19 +7,7 @@ import 'package:timeshare/data/models/event/event.dart';
 
 void main() {
   group('ConflictException', () {
-    test('stores local and server versions', () {
-      final exception = ConflictException(
-        message: 'Event was modified',
-        localVersion: 1,
-        serverVersion: 3,
-      );
-
-      expect(exception.localVersion, equals(1));
-      expect(exception.serverVersion, equals(3));
-      expect(exception.message, contains('modified'));
-    });
-
-    test('stores server data for retry', () {
+    test('stores versions and server data for retry', () {
       final serverEvent = Event(
         id: 'event-1',
         name: 'Updated Event',
@@ -34,6 +22,9 @@ void main() {
         serverData: serverEvent,
       );
 
+      expect(exception.localVersion, equals(1));
+      expect(exception.serverVersion, equals(3));
+      expect(exception.message, contains('modified'));
       expect(exception.serverData, isA<Event>());
       expect((exception.serverData as Event).name, equals('Updated Event'));
       expect((exception.serverData as Event).version, equals(3));
@@ -52,100 +43,62 @@ void main() {
     });
   });
 
-  group('Version field', () {
-    test('Calendar has default version of 1', () {
+  group('Version field serialization', () {
+    test('Calendar version defaults, serializes, and round-trips', () {
       final calendar = Calendar(
         id: 'cal-1',
         owner: 'user-1',
         name: 'Test Calendar',
       );
-
       expect(calendar.version, equals(1));
-    });
 
-    test('Calendar can be created with custom version', () {
-      final calendar = Calendar(
+      final withVersion = Calendar(
         id: 'cal-1',
         owner: 'user-1',
         name: 'Test Calendar',
         version: 5,
       );
+      expect(withVersion.version, equals(5));
+      expect(withVersion.toJson()['version'], equals(5));
 
-      expect(calendar.version, equals(5));
-    });
-
-    test('Calendar version is included in JSON', () {
-      final calendar = Calendar(
-        id: 'cal-1',
-        owner: 'user-1',
-        name: 'Test Calendar',
-        version: 3,
-      );
-
-      final json = calendar.toJson();
-      expect(json['version'], equals(3));
-    });
-
-    test('Calendar version is parsed from JSON', () {
-      final json = {
+      final fromJson = Calendar.fromJson({
         'id': 'cal-1',
         'owner': 'user-1',
         'name': 'Test Calendar',
         'version': 5,
-      };
-
-      final calendar = Calendar.fromJson(json);
-      expect(calendar.version, equals(5));
+      });
+      expect(fromJson.version, equals(5));
     });
 
-    test('Event has default version of 1', () {
+    test('Event version defaults, serializes, and round-trips', () {
       final event = Event(
         id: 'event-1',
         name: 'Test Event',
         time: DateTime.now(),
       );
-
       expect(event.version, equals(1));
-    });
 
-    test('Event can be created with custom version', () {
-      final event = Event(
+      final withVersion = Event(
         id: 'event-1',
         name: 'Test Event',
         time: DateTime.now(),
         version: 7,
       );
+      expect(withVersion.version, equals(7));
+      expect(withVersion.toJson()['version'], equals(7));
 
-      expect(event.version, equals(7));
-    });
-
-    test('Event version is included in JSON', () {
-      final event = Event(
-        id: 'event-1',
-        name: 'Test Event',
-        time: DateTime.now(),
-        version: 4,
-      );
-
-      final json = event.toJson();
-      expect(json['version'], equals(4));
-    });
-
-    test('Event version is parsed from JSON', () {
-      final json = {
+      final fromJson = Event.fromJson({
         'id': 'event-1',
         'name': 'Test Event',
         'time': DateTime.now().toIso8601String(),
         'version': 6,
-      };
-
-      final event = Event.fromJson(json);
-      expect(event.version, equals(6));
+      });
+      expect(fromJson.version, equals(6));
     });
   });
 
   group('Version copyWith', () {
-    test('Calendar copyWith preserves version', () {
+    test('Calendar copyWith preserves and updates version', () {
       final calendar = Calendar(
         id: 'cal-1',
         owner: 'user-1',
@@ -153,23 +106,11 @@ void main() {
         version: 5,
       );
 
-      final updated = calendar.copyWith(name: 'New Name');
-      expect(updated.version, equals(5));
+      expect(calendar.copyWith(name: 'New Name').version, equals(5));
+      expect(calendar.copyWith(version: 6).version, equals(6));
     });
 
-    test('Calendar copyWith can update version', () {
-      final calendar = Calendar(
-        id: 'cal-1',
-        owner: 'user-1',
-        name: 'Test Calendar',
-        version: 5,
-      );
-
-      final updated = calendar.copyWith(version: 6);
-      expect(updated.version, equals(6));
-    });
-
-    test('Event copyWith preserves version', () {
+    test('Event copyWith preserves and updates version', () {
       final event = Event(
         id: 'event-1',
         name: 'Test Event',
@@ -177,20 +118,8 @@ void main() {
         version: 3,
       );
 
-      final updated = event.copyWith(name: 'New Event Name');
-      expect(updated.version, equals(3));
-    });
-
-    test('Event copyWith can update version', () {
-      final event = Event(
-        id: 'event-1',
-        name: 'Test Event',
-        time: DateTime.now(),
-        version: 3,
-      );
-
-      final updated = event.copyWith(version: 4);
-      expect(updated.version, equals(4));
+      expect(event.copyWith(name: 'New Event Name').version, equals(3));
+      expect(event.copyWith(version: 4).version, equals(4));
     });
   });
 }

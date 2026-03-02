@@ -5,7 +5,7 @@ import 'package:timeshare/data/models/friend_request/friend_request.dart';
 
 void main() {
   group('FriendRequest', () {
-    test('creates with required fields', () {
+    test('constructs with required fields and defaults', () {
       final now = DateTime.now();
       final expires = now.add(const Duration(days: 30));
 
@@ -21,44 +21,6 @@ void main() {
       expect(request.fromUid, equals('user-1'));
       expect(request.toUid, equals('user-2'));
       expect(request.status, equals(FriendRequestStatus.pending));
-    });
-
-    test('defaults to pending status', () {
-      final request = FriendRequest(
-        id: 'req-1',
-        fromUid: 'user-1',
-        toUid: 'user-2',
-        createdAt: DateTime.now(),
-        expiresAt: DateTime.now().add(const Duration(days: 30)),
-      );
-
-      expect(request.status, equals(FriendRequestStatus.pending));
-    });
-
-    test('can have accepted status', () {
-      final request = FriendRequest(
-        id: 'req-1',
-        fromUid: 'user-1',
-        toUid: 'user-2',
-        status: FriendRequestStatus.accepted,
-        createdAt: DateTime.now(),
-        expiresAt: DateTime.now().add(const Duration(days: 30)),
-      );
-
-      expect(request.status, equals(FriendRequestStatus.accepted));
-    });
-
-    test('can have declined status', () {
-      final request = FriendRequest(
-        id: 'req-1',
-        fromUid: 'user-1',
-        toUid: 'user-2',
-        status: FriendRequestStatus.declined,
-        createdAt: DateTime.now(),
-        expiresAt: DateTime.now().add(const Duration(days: 30)),
-      );
-
-      expect(request.status, equals(FriendRequestStatus.declined));
     });
 
     test('includes denormalized display fields', () {
@@ -82,8 +44,8 @@ void main() {
   });
 
   group('FriendRequest expiration', () {
-    test('isExpired returns false for future expiry', () {
-      final request = FriendRequest(
+    test('isExpired returns correct values', () {
+      final valid = FriendRequest(
         id: 'req-1',
         fromUid: 'user-1',
         toUid: 'user-2',
@@ -91,19 +53,18 @@ void main() {
         expiresAt: DateTime.now().add(const Duration(days: 30)),
       );
 
-      expect(request.isExpired, isFalse);
-    });
+      expect(valid.isExpired, isFalse);
+      expect(valid.timeUntilExpiry.isNegative, isFalse);
 
-    test('isExpired returns true for past expiry', () {
-      final request = FriendRequest(
-        id: 'req-1',
+      final expired = FriendRequest(
+        id: 'req-2',
         fromUid: 'user-1',
         toUid: 'user-2',
         createdAt: DateTime.now().subtract(const Duration(days: 31)),
         expiresAt: DateTime.now().subtract(const Duration(days: 1)),
       );
 
-      expect(request.isExpired, isTrue);
+      expect(expired.isExpired, isTrue);
     });
 
     test('daysUntilExpiry calculates correctly', () {
@@ -117,24 +78,11 @@ void main() {
 
       expect(request.daysUntilExpiry, inInclusiveRange(14, 15));
     });
-
-    test('timeUntilExpiry returns Duration', () {
-      final request = FriendRequest(
-        id: 'req-1',
-        fromUid: 'user-1',
-        toUid: 'user-2',
-        createdAt: DateTime.now(),
-        expiresAt: DateTime.now().add(const Duration(days: 30)),
-      );
-
-      expect(request.timeUntilExpiry, isA<Duration>());
-      expect(request.timeUntilExpiry.isNegative, isFalse);
-    });
   });
 
   group('FriendRequest isPendingAndValid', () {
-    test('returns true for pending non-expired request', () {
-      final request = FriendRequest(
+    test('returns true only for pending non-expired request', () {
+      final valid = FriendRequest(
         id: 'req-1',
         fromUid: 'user-1',
         toUid: 'user-2',
@@ -142,34 +90,13 @@ void main() {
         createdAt: DateTime.now(),
         expiresAt: DateTime.now().add(const Duration(days: 30)),
       );
+      expect(valid.isPendingAndValid, isTrue);
 
-      expect(request.isPendingAndValid, isTrue);
-    });
+      final accepted = valid.copyWith(status: FriendRequestStatus.accepted);
+      expect(accepted.isPendingAndValid, isFalse);
 
-    test('returns false for accepted request', () {
-      final request = FriendRequest(
-        id: 'req-1',
-        fromUid: 'user-1',
-        toUid: 'user-2',
-        status: FriendRequestStatus.accepted,
-        createdAt: DateTime.now(),
-        expiresAt: DateTime.now().add(const Duration(days: 30)),
-      );
-
-      expect(request.isPendingAndValid, isFalse);
-    });
-
-    test('returns false for declined request', () {
-      final request = FriendRequest(
-        id: 'req-1',
-        fromUid: 'user-1',
-        toUid: 'user-2',
-        status: FriendRequestStatus.declined,
-        createdAt: DateTime.now(),
-        expiresAt: DateTime.now().add(const Duration(days: 30)),
-      );
-
-      expect(request.isPendingAndValid, isFalse);
+      final declined = valid.copyWith(status: FriendRequestStatus.declined);
+      expect(declined.isPendingAndValid, isFalse);
     });
 
     test('returns false for expired pending request', () {
@@ -187,7 +114,7 @@ void main() {
   });
 
   group('FriendRequest JSON serialization', () {
-    test('serializes to JSON', () {
+    test('roundtrip serialization', () {
       final now = DateTime.now().toUtc();
       final expires = now.add(const Duration(days: 30));
 
@@ -202,78 +129,42 @@ void main() {
       );
 
       final json = request.toJson();
-
       expect(json['id'], equals('req-1'));
       expect(json['fromUser'], equals('user-1'));
       expect(json['toUser'], equals('user-2'));
       expect(json['status'], equals('pending'));
       expect(json['fromDisplayName'], equals('Alice'));
+
+      final restored = FriendRequest.fromJson(json);
+      expect(restored.id, equals('req-1'));
+      expect(restored.fromUid, equals('user-1'));
+      expect(restored.status, equals(FriendRequestStatus.pending));
+      expect(restored.fromDisplayName, equals('Alice'));
     });
 
-    test('deserializes from JSON', () {
+    test('deserializes all status enum values', () {
       final now = DateTime.now().toUtc();
       final expires = now.add(const Duration(days: 30));
 
-      final json = {
-        'id': 'req-1',
-        'fromUser': 'user-1',
-        'toUser': 'user-2',
-        'status': 'pending',
-        'createdAt': now.toIso8601String(),
-        'expiresAt': expires.toIso8601String(),
-        'fromDisplayName': 'Alice',
-      };
-
-      final request = FriendRequest.fromJson(json);
-
-      expect(request.id, equals('req-1'));
-      expect(request.fromUid, equals('user-1'));
-      expect(request.toUid, equals('user-2'));
-      expect(request.status, equals(FriendRequestStatus.pending));
-      expect(request.fromDisplayName, equals('Alice'));
-    });
-
-    test('deserializes status enum correctly', () {
-      final now = DateTime.now().toUtc();
-      final expires = now.add(const Duration(days: 30));
-
-      final pendingJson = {
-        'id': 'req-1',
-        'fromUser': 'user-1',
-        'toUser': 'user-2',
-        'status': 'pending',
-        'createdAt': now.toIso8601String(),
-        'expiresAt': expires.toIso8601String(),
-      };
-
-      final acceptedJson = {
-        'id': 'req-2',
-        'fromUser': 'user-1',
-        'toUser': 'user-2',
-        'status': 'accepted',
-        'createdAt': now.toIso8601String(),
-        'expiresAt': expires.toIso8601String(),
-      };
-
-      final declinedJson = {
-        'id': 'req-3',
-        'fromUser': 'user-1',
-        'toUser': 'user-2',
-        'status': 'declined',
-        'createdAt': now.toIso8601String(),
-        'expiresAt': expires.toIso8601String(),
-      };
+      Map<String, dynamic> makeJson(String id, String status) => {
+            'id': id,
+            'fromUser': 'user-1',
+            'toUser': 'user-2',
+            'status': status,
+            'createdAt': now.toIso8601String(),
+            'expiresAt': expires.toIso8601String(),
+          };
 
       expect(
-        FriendRequest.fromJson(pendingJson).status,
+        FriendRequest.fromJson(makeJson('r1', 'pending')).status,
         equals(FriendRequestStatus.pending),
       );
       expect(
-        FriendRequest.fromJson(acceptedJson).status,
+        FriendRequest.fromJson(makeJson('r2', 'accepted')).status,
         equals(FriendRequestStatus.accepted),
       );
       expect(
-        FriendRequest.fromJson(declinedJson).status,
+        FriendRequest.fromJson(makeJson('r3', 'declined')).status,
         equals(FriendRequestStatus.declined),
       );
     });

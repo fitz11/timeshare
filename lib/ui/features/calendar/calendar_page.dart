@@ -20,8 +20,8 @@ class CalendarPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final calendars = ref.watch(calendarsProvider);
-    // Use full events map for calendar markers (not filtered by selection)
-    final allEventsMap = ref.watch(expandedEventsMapProvider);
+    // Use marker-filtered events map (respects afterToday toggle, not day selection)
+    final markerEvents = ref.watch(markerEventsMapProvider);
 
     return calendars.when(
       data: (_) {
@@ -47,7 +47,7 @@ class CalendarPage extends ConsumerWidget {
                   width: calendarWidth,
                   height: availableHeight,
                   child: SingleChildScrollView(
-                    child: CalendarWidget(eventsMap: allEventsMap),
+                    child: CalendarWidget(eventsMap: markerEvents),
                   ),
                 ),
                 const VerticalDivider(width: dividerWidth),
@@ -63,7 +63,7 @@ class CalendarPage extends ConsumerWidget {
           // Mobile: vertical stack layout
           return Column(
             children: [
-              CalendarWidget(eventsMap: allEventsMap),
+              CalendarWidget(eventsMap: markerEvents),
               const Divider(),
               const EventList(),
             ],

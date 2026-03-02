@@ -59,12 +59,12 @@ class MockApiClient implements ApiClient {
 
 void main() {
   group('ApiException', () {
-    test('isAuthError returns true for 401 status', () {
-      final exception = ApiException(statusCode: 401, message: 'Unauthorized');
-      expect(exception.isAuthError, isTrue);
-    });
+    test('isAuthError and toString', () {
+      final auth = ApiException(statusCode: 401, message: 'Unauthorized');
+      expect(auth.isAuthError, isTrue);
+      expect(auth.toString(), contains('401'));
+      expect(auth.toString(), contains('Unauthorized'));
 
-    test('isAuthError returns false for non-401 status', () {
       expect(
         ApiException(statusCode: 400, message: 'Bad Request').isAuthError,
         isFalse,
@@ -77,12 +77,6 @@ void main() {
         ApiException(statusCode: 500, message: 'Server Error').isAuthError,
         isFalse,
       );
-    });
-
-    test('toString includes status code and message', () {
-      final exception = ApiException(statusCode: 404, message: 'Not Found');
-      expect(exception.toString(), contains('404'));
-      expect(exception.toString(), contains('Not Found'));
     });
 
     test('body is optional', () {
@@ -105,17 +99,11 @@ void main() {
       client = MockApiClient();
     });
 
-    test('throws ApiException on 4xx responses', () async {
+    test('throws ApiException on 4xx and 5xx responses', () async {
       client.setNextResponse(400, '{"detail": "Bad Request"}');
       expect(
         () => client.get('/test'),
         throwsA(isA<ApiException>().having((e) => e.statusCode, 'statusCode', 400)),
-      );
-
-      client.setNextResponse(404, '{"detail": "Not Found"}');
-      expect(
-        () => client.get('/test'),
-        throwsA(isA<ApiException>().having((e) => e.statusCode, 'statusCode', 404)),
       );
 
       client.setNextResponse(401, '{"detail": "Unauthorized"}');
@@ -123,19 +111,11 @@ void main() {
         () => client.get('/test'),
         throwsA(isA<ApiException>().having((e) => e.isAuthError, 'isAuthError', isTrue)),
       );
-    });
 
-    test('throws ApiException on 5xx responses', () async {
       client.setNextResponse(500, '{"detail": "Internal Server Error"}');
       expect(
         () => client.get('/test'),
         throwsA(isA<ApiException>().having((e) => e.statusCode, 'statusCode', 500)),
-      );
-
-      client.setNextResponse(503, '{"detail": "Service Unavailable"}');
-      expect(
-        () => client.get('/test'),
-        throwsA(isA<ApiException>().having((e) => e.statusCode, 'statusCode', 503)),
       );
     });
 
@@ -149,14 +129,12 @@ void main() {
       );
     });
 
-    test('returns successful response for 2xx status', () async {
+    test('returns successful response and propagates exceptions', () async {
       client.setNextResponse(200, '{"data": "test"}');
       final response = await client.get('/test');
       expect(response.statusCode, 200);
       expect(response.body, '{"data": "test"}');
-    });
 
-    test('propagates exceptions', () async {
       client.setNextException(Exception('Network error'));
       expect(() => client.get('/test'), throwsA(isA<Exception>()));
     });

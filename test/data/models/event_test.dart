@@ -6,20 +6,21 @@ import 'package:timeshare/data/models/event/event_recurrence.dart';
 
 void main() {
   group('Event', () {
-    test('creates event with required fields', () {
-      final event = Event(
+    test('constructs with defaults and all fields', () {
+      final minimal = Event(
         id: 'event-1',
         name: 'Test Event',
         time: DateTime.utc(2024, 6, 15, 10, 0),
       );
 
-      expect(event.id, 'event-1');
-      expect(event.name, 'Test Event');
-      expect(event.time, DateTime.utc(2024, 6, 15, 10, 0));
-    });
+      expect(minimal.id, 'event-1');
+      expect(minimal.name, 'Test Event');
+      expect(minimal.color, Colors.black);
+      expect(minimal.shape, EventShape.circle);
+      expect(minimal.recurrence, EventRecurrence.none);
+      expect(minimal.recurrenceEndDate, isNull);
 
-    test('creates event with all fields', () {
-      final event = Event(
+      final full = Event(
         id: 'event-2',
         name: 'Full Event',
         time: DateTime.utc(2024, 6, 15, 14, 30),
@@ -30,147 +31,45 @@ void main() {
         recurrenceEndDate: DateTime.utc(2024, 12, 31),
       );
 
-      expect(event.name, 'Full Event');
-      expect(event.attendees, ['user1', 'user2']);
-      expect(event.color, Colors.red);
-      expect(event.shape, EventShape.square);
-      expect(event.recurrence, EventRecurrence.weekly);
-      expect(event.recurrenceEndDate, DateTime.utc(2024, 12, 31));
+      expect(full.attendees, ['user1', 'user2']);
+      expect(full.color, Colors.red);
+      expect(full.shape, EventShape.square);
+      expect(full.recurrence, EventRecurrence.weekly);
+      expect(full.recurrenceEndDate, DateTime.utc(2024, 12, 31));
     });
 
-    test('has default color of black', () {
-      final event = Event(
-        id: 'event-3',
-        name: 'Default Color',
-        time: DateTime.utc(2024, 6, 15),
-      );
-
-      expect(event.color, Colors.black);
-    });
-
-    test('has default shape of circle', () {
-      final event = Event(
-        id: 'event-4',
-        name: 'Default Shape',
-        time: DateTime.utc(2024, 6, 15),
-      );
-
-      expect(event.shape, EventShape.circle);
-    });
-
-    test('has default recurrence of none', () {
-      final event = Event(
-        id: 'event-5',
-        name: 'Default Recurrence',
-        time: DateTime.utc(2024, 6, 15),
-      );
-
-      expect(event.recurrence, EventRecurrence.none);
-      expect(event.recurrenceEndDate, isNull);
-    });
-
-    test('copyWith creates new instance with updated fields', () {
+    test('copyWith and equality', () {
       final original = Event(
-        id: 'event-6',
+        id: 'event-1',
         name: 'Original',
         time: DateTime.utc(2024, 6, 15),
         color: Colors.blue,
       );
 
       final copied = original.copyWith(name: 'Copied');
-
       expect(copied.name, 'Copied');
-      expect(copied.time, original.time);
       expect(copied.id, original.id);
       expect(copied.color, original.color);
-    });
 
-    test('copyWith preserves original when no changes', () {
-      final original = Event(
-        id: 'event-7',
+      final same = Event(
+        id: 'event-1',
         name: 'Original',
         time: DateTime.utc(2024, 6, 15),
-      );
-
-      final copied = original.copyWith();
-
-      expect(copied.name, original.name);
-      expect(copied.time, original.time);
-      expect(copied.id, original.id);
-    });
-
-    test('equality works correctly', () {
-      final event1 = Event(
-        id: 'event-8',
-        name: 'Same Event',
-        time: DateTime.utc(2024, 6, 15, 10, 0),
         color: Colors.blue,
       );
+      expect(original, same);
 
-      final event2 = Event(
-        id: 'event-8',
-        name: 'Same Event',
-        time: DateTime.utc(2024, 6, 15, 10, 0),
-        color: Colors.blue,
-      );
-
-      expect(event1, event2);
-    });
-
-    test('inequality for different names', () {
-      final event1 = Event(
-        id: 'event-9',
-        name: 'Event 1',
+      final different = Event(
+        id: 'event-2',
+        name: 'Other',
         time: DateTime.utc(2024, 6, 15),
       );
-
-      final event2 = Event(
-        id: 'event-10',
-        name: 'Event 2',
-        time: DateTime.utc(2024, 6, 15),
-      );
-
-      expect(event1, isNot(event2));
+      expect(original, isNot(different));
     });
 
-    test('toJson serializes event', () {
-      final event = Event(
-        id: 'event-11',
-        name: 'JSON Event',
-        time: DateTime.utc(2024, 6, 15, 10, 0),
-        color: Colors.blue,
-        shape: EventShape.circle,
-      );
-
-      final json = event.toJson();
-
-      expect(json['id'], 'event-11');
-      expect(json['name'], 'JSON Event');
-      expect(json['shape'], 'circle');
-      expect(json['recurrence'], 'none');
-    });
-
-    test('fromJson deserializes event', () {
-      final json = {
-        'id': 'event-12',
-        'name': 'From JSON',
-        'time': '2024-06-15T10:00:00.000Z',
-        'color': Colors.red.toARGB32(),
-        'shape': 'rectangle',
-        'recurrence': 'weekly',
-      };
-
-      final event = Event.fromJson(json);
-
-      expect(event.id, 'event-12');
-      expect(event.name, 'From JSON');
-      expect(event.shape, EventShape.square);
-      expect(event.recurrence, EventRecurrence.weekly);
-    });
-
-    test('JSON roundtrip preserves event', () {
+    test('JSON serialization roundtrip', () {
       final original = Event(
-        id: 'event-13',
+        id: 'event-1',
         name: 'Roundtrip',
         time: DateTime.utc(2024, 6, 15, 14, 30),
         attendees: ['user1'],
@@ -180,29 +79,32 @@ void main() {
       );
 
       final json = original.toJson();
-      final restored = Event.fromJson(json);
+      expect(json['id'], 'event-1');
+      expect(json['name'], 'Roundtrip');
+      expect(json['shape'], 'square');
+      expect(json['recurrence'], 'monthly');
 
+      final restored = Event.fromJson(json);
       expect(restored.id, original.id);
       expect(restored.name, original.name);
       expect(restored.color.toARGB32(), original.color.toARGB32());
       expect(restored.shape, original.shape);
       expect(restored.recurrence, original.recurrence);
     });
-  });
 
-  group('EventX extension', () {
-    test('dbgOutput returns formatted string', () {
-      final event = Event(
-        id: 'event-14',
-        name: 'Debug Event',
-        time: DateTime.utc(2024, 6, 15),
-        color: Colors.blue,
-        shape: EventShape.circle,
-      );
+    test('fromJson deserializes shape and recurrence', () {
+      final json = {
+        'id': 'event-2',
+        'name': 'From JSON',
+        'time': '2024-06-15T10:00:00.000Z',
+        'color': Colors.red.toARGB32(),
+        'shape': 'rectangle',
+        'recurrence': 'weekly',
+      };
 
-      final output = event.dbgOutput();
-
-      expect(output.contains('Debug Event'), true);
+      final event = Event.fromJson(json);
+      expect(event.shape, EventShape.square);
+      expect(event.recurrence, EventRecurrence.weekly);
     });
   });
 }

@@ -14,7 +14,6 @@ void main() {
       addTearDown(container.dispose);
 
       final repo = container.read(calendarRepositoryProvider);
-
       expect(repo, isNotNull);
     });
   });
@@ -25,182 +24,81 @@ void main() {
       addTearDown(container.dispose);
 
       final calendarsAsync = container.read(calendarsProvider);
-
-      // Stream provider starts with loading
       expect(calendarsAsync.isLoading || calendarsAsync.hasValue, true);
     });
   });
 
-  group('SelectedCalendarIds', () {
-    test('SelectedCalendarIds is an async notifier provider', () {
-      // Verify the provider type
-      expect(selectedCalendarIdsProvider, isNotNull);
-    });
-  });
-
   group('SelectedDay', () {
-    test('initializes to null', () {
+    test('select and clear', () {
       final container = ProviderContainer();
       addTearDown(container.dispose);
 
-      final day = container.read(selectedDayProvider);
-
-      expect(day, isNull);
-    });
-
-    test('select sets the day', () {
-      final container = ProviderContainer();
-      addTearDown(container.dispose);
+      expect(container.read(selectedDayProvider), isNull);
 
       final targetDay = DateTime.utc(2024, 6, 15);
       container.read(selectedDayProvider.notifier).select(targetDay);
+      expect(container.read(selectedDayProvider), targetDay);
 
-      final day = container.read(selectedDayProvider);
-
-      expect(day, targetDay);
-    });
-
-    test('clear sets day to null', () {
-      final container = ProviderContainer();
-      addTearDown(container.dispose);
-
-      container.read(selectedDayProvider.notifier).select(DateTime.utc(2024, 6, 15));
       container.read(selectedDayProvider.notifier).clear();
-
-      final day = container.read(selectedDayProvider);
-
-      expect(day, isNull);
+      expect(container.read(selectedDayProvider), isNull);
     });
   });
 
   group('AfterTodayFilter', () {
-    test('initializes to true', () {
+    test('initializes to true and supports toggle and set', () {
       final container = ProviderContainer();
       addTearDown(container.dispose);
 
-      final filter = container.read(afterTodayFilterProvider);
-
-      expect(filter, true);
-    });
-
-    test('toggle changes value', () {
-      final container = ProviderContainer();
-      addTearDown(container.dispose);
+      expect(container.read(afterTodayFilterProvider), true);
 
       container.read(afterTodayFilterProvider.notifier).toggle();
-
-      final filter = container.read(afterTodayFilterProvider);
-
-      expect(filter, false);
-    });
-
-    test('set changes value directly', () {
-      final container = ProviderContainer();
-      addTearDown(container.dispose);
-
-      container.read(afterTodayFilterProvider.notifier).set(false);
-
       expect(container.read(afterTodayFilterProvider), false);
 
       container.read(afterTodayFilterProvider.notifier).set(true);
-
       expect(container.read(afterTodayFilterProvider), true);
     });
   });
 
   group('InteractionModeState', () {
-    test('initializes to normal', () {
+    test('initializes to normal and supports mode changes', () {
       final container = ProviderContainer();
       addTearDown(container.dispose);
 
-      final mode = container.read(interactionModeStateProvider);
-
-      expect(mode, InteractionMode.normal);
-    });
-
-    test('setMode changes mode', () {
-      final container = ProviderContainer();
-      addTearDown(container.dispose);
-
-      container.read(interactionModeStateProvider.notifier).setMode(InteractionMode.copy);
-
-      final mode = container.read(interactionModeStateProvider);
-
-      expect(mode, InteractionMode.copy);
-    });
-
-    test('setNormal sets to normal', () {
-      final container = ProviderContainer();
-      addTearDown(container.dispose);
+      expect(container.read(interactionModeStateProvider), InteractionMode.normal);
 
       container.read(interactionModeStateProvider.notifier).setCopy();
+      expect(container.read(interactionModeStateProvider), InteractionMode.copy);
+
       container.read(interactionModeStateProvider.notifier).setNormal();
-
-      final mode = container.read(interactionModeStateProvider);
-
-      expect(mode, InteractionMode.normal);
-    });
-
-    test('setCopy sets to copy', () {
-      final container = ProviderContainer();
-      addTearDown(container.dispose);
-
-      container.read(interactionModeStateProvider.notifier).setCopy();
-
-      final mode = container.read(interactionModeStateProvider);
-
-      expect(mode, InteractionMode.copy);
-    });
-
-    test('setDelete sets to delete', () {
-      final container = ProviderContainer();
-      addTearDown(container.dispose);
+      expect(container.read(interactionModeStateProvider), InteractionMode.normal);
 
       container.read(interactionModeStateProvider.notifier).setDelete();
+      expect(container.read(interactionModeStateProvider), InteractionMode.delete);
 
-      final mode = container.read(interactionModeStateProvider);
-
-      expect(mode, InteractionMode.delete);
+      container.read(interactionModeStateProvider.notifier).setMode(InteractionMode.copy);
+      expect(container.read(interactionModeStateProvider), InteractionMode.copy);
     });
   });
 
   group('CopyEventState', () {
-    test('initializes to null', () {
+    test('stores and clears event', () {
       final container = ProviderContainer();
       addTearDown(container.dispose);
 
-      final event = container.read(copyEventStateProvider);
-
-      expect(event, isNull);
-    });
-
-    test('set stores event', () {
-      final container = ProviderContainer();
-      addTearDown(container.dispose);
+      expect(container.read(copyEventStateProvider), isNull);
 
       container.read(copyEventStateProvider.notifier).set(TestData.testEvent);
-
       final event = container.read(copyEventStateProvider);
-
       expect(event, isNotNull);
       expect(event!.name, TestData.testEvent.name);
-    });
 
-    test('clear sets to null', () {
-      final container = ProviderContainer();
-      addTearDown(container.dispose);
-
-      container.read(copyEventStateProvider.notifier).set(TestData.testEvent);
       container.read(copyEventStateProvider.notifier).clear();
-
-      final event = container.read(copyEventStateProvider);
-
-      expect(event, isNull);
+      expect(container.read(copyEventStateProvider), isNull);
     });
   });
 
   group('visibleEventsProvider', () {
-    test('VisibleEvents stores map and list', () {
+    test('VisibleEvents equality and construction', () {
       final event = Event(
         id: 'test-event-1',
         name: 'Test',
@@ -213,16 +111,89 @@ void main() {
         list: [event],
       );
 
-      expect(visible, isA<VisibleEvents>());
       expect(visible.map, isA<Map<DateTime, List<Event>>>());
       expect(visible.list, isA<List<Event>>());
+      expect(visible.map.length, 1);
+      expect(visible.list.length, 1);
+
+      // Equality
+      final same = VisibleEvents(
+        map: {DateTime.utc(2024, 6, 15): [event]},
+        list: [event],
+      );
+      expect(visible, same);
+
+      const empty = VisibleEvents(map: {}, list: []);
+      expect(empty.map, isEmpty);
+      expect(empty.list, isEmpty);
+    });
+  });
+
+  group('markerEventsMapProvider', () {
+    test('returns all events when afterToday is off', () {
+      final pastEvent = Event(
+        id: 'past',
+        name: 'Past',
+        time: DateTime.utc(2020, 1, 1),
+        calendarId: 'cal1',
+      );
+      final futureEvent = Event(
+        id: 'future',
+        name: 'Future',
+        time: DateTime.utc(2099, 1, 1),
+        calendarId: 'cal1',
+      );
+
+      final eventMap = {
+        DateTime.utc(2020, 1, 1): [pastEvent],
+        DateTime.utc(2099, 1, 1): [futureEvent],
+      };
+
+      final container = ProviderContainer(
+        overrides: [
+          expandedEventsMapProvider.overrideWithValue(eventMap),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      // Turn off afterToday filter
+      container.read(afterTodayFilterProvider.notifier).set(false);
+
+      final markers = container.read(markerEventsMapProvider);
+      expect(markers.length, 2);
     });
 
-    test('returns empty map and list for empty data', () {
-      final visible = const VisibleEvents(map: {}, list: []);
+    test('filters past events when afterToday is on', () {
+      final pastEvent = Event(
+        id: 'past',
+        name: 'Past',
+        time: DateTime.utc(2020, 1, 1),
+        calendarId: 'cal1',
+      );
+      final futureEvent = Event(
+        id: 'future',
+        name: 'Future',
+        time: DateTime.utc(2099, 1, 1),
+        calendarId: 'cal1',
+      );
 
-      expect(visible.map, isEmpty);
-      expect(visible.list, isEmpty);
+      final eventMap = {
+        DateTime.utc(2020, 1, 1): [pastEvent],
+        DateTime.utc(2099, 1, 1): [futureEvent],
+      };
+
+      final container = ProviderContainer(
+        overrides: [
+          expandedEventsMapProvider.overrideWithValue(eventMap),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      // afterToday defaults to true
+      final markers = container.read(markerEventsMapProvider);
+      expect(markers.length, 1);
+      expect(markers.containsKey(DateTime.utc(2099, 1, 1)), true);
+      expect(markers.containsKey(DateTime.utc(2020, 1, 1)), false);
     });
   });
 }
