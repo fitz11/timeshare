@@ -42,36 +42,27 @@ Content-Type: application/json
 
 ## Authentication
 
-### Methods
+### Method
 
-The API supports three authentication methods:
+The API uses **OAuth2 Bearer token** authentication:
 
-1. **API Key** (Primary for mobile/service clients)
-   ```
-   Authorization: Api-Key tshr_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-   ```
+```
+Authorization: Bearer <access-token>
+```
 
-2. **Session** (For web browser clients)
-   - Django session cookie authentication
-   - Sessions stored in Redis
-
-3. **JWT** (Alternative token auth)
-   ```
-   Authorization: Bearer <jwt-token>
-   ```
-
-### API Key Format
-
-- Prefix: `tshr_`
-- Total length: 36 characters
-- Example: `tshr_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx`
-
-### Obtaining an API Key
+### Token Flow
 
 1. Register a new account (`POST /auth/register/`)
 2. Verify email via link or `POST /auth/verify-email/`
-3. API key returned upon successful verification
-4. Subsequent logins (`POST /auth/login/`) issue new API keys
+3. Access token and refresh token returned upon successful verification
+4. Subsequent logins (`POST /auth/login/`) issue new token pairs
+
+### Token Refresh
+
+- Access tokens are short-lived
+- When an access token expires, use the refresh token to obtain a new token pair
+- The server uses **refresh token rotation**: each refresh issues a new refresh token and invalidates the old one
+- Store both tokens in platform secure storage
 
 ---
 
@@ -194,7 +185,7 @@ Register a new user account. Sends verification email.
 
 ### POST /auth/verify-email/
 
-Verify email address and receive API key.
+Verify email address and receive access and refresh tokens.
 
 **Authentication:** None
 
@@ -212,7 +203,8 @@ Verify email address and receive API key.
 **Response 200 (Success):**
 ```json
 {
-  "apiKey": "tshr_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "accessToken": "<access-token>",
+  "refreshToken": "<refresh-token>",
   "user": {
     "uid": "550e8400-e29b-41d4-a716-446655440000",
     "email": "user@example.com",
@@ -273,7 +265,7 @@ Resend verification email.
 
 ### POST /auth/login/
 
-Login and receive a new API key.
+Login and receive access and refresh tokens.
 
 **Authentication:** None
 
@@ -288,7 +280,8 @@ Login and receive a new API key.
 **Response 200 (Success):**
 ```json
 {
-  "apiKey": "tshr_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "accessToken": "<access-token>",
+  "refreshToken": "<refresh-token>",
   "user": {
     "uid": "550e8400-e29b-41d4-a716-446655440000",
     "email": "user@example.com",
@@ -315,15 +308,15 @@ Login and receive a new API key.
 ```
 
 **Notes:**
-- Generates a new API key on each login
-- Previous API keys remain valid until explicitly revoked
+- Issues a new access/refresh token pair on each login
+- Uses refresh token rotation: each refresh invalidates the previous refresh token
 - Returns 401 for both non-existent email and wrong password (security measure)
 
 ---
 
 ### POST /auth/logout/
 
-Revoke the current API key.
+Revoke the current tokens.
 
 **Authentication:** Required
 
@@ -337,8 +330,8 @@ Revoke the current API key.
 ```
 
 **Notes:**
-- Only revokes the API key used for this request
-- User can login again to get a new API key
+- Revokes the current access and refresh tokens
+- User can login again to get new tokens
 
 ---
 
@@ -555,7 +548,7 @@ Delete user account. Users can only delete their own account.
 **Response 204:** No content
 
 **Notes:**
-- Cascading delete: all owned calendars, events, API keys
+- Cascading delete: all owned calendars, events, tokens
 - Removes user from shared calendars
 - Removes from all friends lists
 - Atomic transaction
@@ -1219,7 +1212,7 @@ Or for field validation errors:
   "detail": "Invalid credentials"
 }
 ```
-**Action:** Re-authenticate or check API key validity
+**Action:** Re-authenticate or refresh the access token
 
 #### 403 Forbidden - Email Not Verified
 ```json

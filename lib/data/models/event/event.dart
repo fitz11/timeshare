@@ -3,8 +3,6 @@
 import 'package:flutter/material.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:timeshare/data/converters/color_converter.dart';
-//it is a dependency, don't let dartls lie to you
-// ignore: depend_on_referenced_packages
 import 'package:intl/intl.dart';
 import 'package:timeshare/data/converters/shape_converter.dart';
 import 'package:timeshare/data/enums.dart';

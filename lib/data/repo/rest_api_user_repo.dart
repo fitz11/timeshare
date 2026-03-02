@@ -3,7 +3,6 @@
 import 'dart:convert';
 
 import 'package:timeshare/data/models/user/app_user.dart';
-import 'package:timeshare/data/repo/calendar_repo.dart';
 import 'package:timeshare/data/repo/user_repo_interface.dart';
 import 'package:timeshare/data/services/api_client.dart';
 import 'package:timeshare/data/services/auth_service.dart';
@@ -15,16 +14,12 @@ import 'package:timeshare/utils/json_utils.dart';
 class RestApiUserRepository implements UserRepositoryInterface {
   final ApiClient _client;
   final AuthService _authService;
-  // ignore: unused_field
-  final CalendarRepository _calendarRepo;
 
   RestApiUserRepository({
     required ApiClient client,
     required AuthService authService,
-    required CalendarRepository calendarRepo,
   })  : _client = client,
-        _authService = authService,
-        _calendarRepo = calendarRepo;
+        _authService = authService;
 
   @override
   String? get currentUserId => _authService.currentUserId;

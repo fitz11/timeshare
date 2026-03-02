@@ -14,7 +14,6 @@ import 'package:timeshare/services/logging/app_logger.dart';
 final userRepositoryProvider = Provider<LoggedUserRepository>((ref) {
   final config = ref.watch(appConfigProvider);
   final authService = ref.watch(authServiceProvider);
-  final calendarRepo = ref.watch(calendarRepositoryProvider);
   final logger = ref.watch(appLoggerProvider);
 
   final apiClient = HttpApiClient(
@@ -26,7 +25,6 @@ final userRepositoryProvider = Provider<LoggedUserRepository>((ref) {
     RestApiUserRepository(
       client: apiClient,
       authService: authService,
-      calendarRepo: calendarRepo,
     ),
     logger,
   );

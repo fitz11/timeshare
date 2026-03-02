@@ -8,7 +8,6 @@ import 'package:timeshare/data/models/event/event_recurrence.dart';
 import 'package:timeshare/data/enums.dart';
 import 'package:timeshare/ui/core/widgets/event_marker.dart';
 
-// ignore: depend_on_referenced_packages
 import 'package:intl/intl.dart';
 import 'package:timeshare/providers/cal/cal_providers.dart';
 import 'package:timeshare/ui/features/calendar/dialogs/edit_event_dialog.dart';

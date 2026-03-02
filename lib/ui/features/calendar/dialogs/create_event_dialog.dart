@@ -6,7 +6,6 @@ import 'package:table_calendar/table_calendar.dart';
 import 'package:timeshare/constants/constants.dart';
 import 'package:timeshare/data/models/event/event.dart';
 import 'package:timeshare/data/models/event/event_recurrence.dart';
-// ignore: depend_on_referenced_packages
 import 'package:intl/intl.dart';
 import 'package:timeshare/data/enums.dart';
 import 'package:timeshare/providers/cal/cal_providers.dart';

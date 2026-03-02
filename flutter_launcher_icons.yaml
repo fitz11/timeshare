@@ -16,10 +16,10 @@ flutter_launcher_icons:
   # background_color_ios: "#ffffff"
 
   web:
-    generate: false
-    image_path: "path/to/image.png"
-    background_color: "#hexcode"
-    theme_color: "#hexcode"
+    generate: true
+    image_path: "assets/timeshareimg.png"
+    background_color: "#FF8A65"
+    theme_color: "#0175C2"
 
   windows:
     generate: false

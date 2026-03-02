@@ -42,7 +42,6 @@ ProviderContainer createTestContainer({
   final userRepo = RestApiUserRepository(
     client: mockApiClient,
     authService: mockAuth,
-    calendarRepo: calendarRepo,
   );
 
   return ProviderContainer(
@@ -67,7 +66,6 @@ ProviderContainer createTestContainerWithMocks({
   final userRepo = RestApiUserRepository(
     client: mockApiClient,
     authService: mockAuth,
-    calendarRepo: calendarRepo,
   );
 
   return ProviderContainer(
@@ -109,7 +107,6 @@ ProviderScope createTestProviderScope({
   final userRepo = RestApiUserRepository(
     client: mockApiClient,
     authService: mockAuth,
-    calendarRepo: calendarRepo,
   );
 
   return ProviderScope(
@@ -136,7 +133,6 @@ ProviderScope createTestProviderScopeWithMocks({
   final userRepo = RestApiUserRepository(
     client: mockApiClient,
     authService: mockAuth,
-    calendarRepo: calendarRepo,
   );
 
   return ProviderScope(

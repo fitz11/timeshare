@@ -76,7 +76,6 @@ void main() async {
   final userRepo = RestApiUserRepository(
     client: mockApiClient,
     authService: mockAuth,
-    calendarRepo: calendarRepo,
   );
   print('[main_mock] RestApiUserRepository created');
 

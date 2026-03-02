@@ -18,8 +18,9 @@ TARGET_DIR="$SQUISHYGOOSE_DIR/timeshare-web"
 
 cd "$PROJECT_DIR"
 
-echo "Building web release..."
-flutter build web --release --dart-define=ENV=prod
+VERSION=$(grep '^version:' pubspec.yaml | head -1 | awk '{print $2}')
+echo "Building web release (v$VERSION)..."
+flutter build web --release --dart-define=ENV=prod --dart-define=APP_VERSION="$VERSION"
 
 if [ ! -d "$SQUISHYGOOSE_DIR" ]; then
     echo ""
