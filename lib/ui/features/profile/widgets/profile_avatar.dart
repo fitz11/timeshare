@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:flutter/material.dart';
+import 'package:timeshare/ui/core/theme/semantic_colors.dart';
 
 /// Avatar widget with online status indicator for the profile page.
 ///
@@ -110,7 +111,7 @@ class _OnlineIndicator extends StatelessWidget {
       width: _size,
       height: _size,
       decoration: BoxDecoration(
-        color: Colors.green,
+        color: context.semanticColors.success,
         shape: BoxShape.circle,
         border: Border.all(
           color: surfaceColor,

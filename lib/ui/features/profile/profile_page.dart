@@ -12,6 +12,7 @@ import 'package:timeshare/providers/config/app_info_provider.dart';
 import 'package:timeshare/providers/nav/nav_providers.dart';
 import 'package:timeshare/providers/user/user_providers.dart';
 import 'package:timeshare/ui/core/responsive/responsive.dart';
+import 'package:timeshare/ui/core/theme/semantic_colors.dart';
 import 'package:timeshare/ui/features/profile/widgets/profile_avatar.dart';
 import 'package:timeshare/ui/features/profile/widgets/profile_dialogs.dart';
 import 'package:timeshare/ui/features/profile/widgets/stat_card.dart';
@@ -109,37 +110,40 @@ class ProfilePage extends ConsumerWidget {
                     const SizedBox(height: 8),
 
                     // Active status chip
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.green.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            width: 8,
-                            height: 8,
-                            decoration: const BoxDecoration(
-                              color: Colors.green,
-                              shape: BoxShape.circle,
+                    Builder(builder: (context) {
+                      final semantic = context.semanticColors;
+                      return Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: semantic.success.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 8,
+                              height: 8,
+                              decoration: BoxDecoration(
+                                color: semantic.success,
+                                shape: BoxShape.circle,
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            'Active now',
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              color: Colors.green.shade700,
-                              fontWeight: FontWeight.w500,
+                            const SizedBox(width: 6),
+                            Text(
+                              'Active now',
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: semantic.onSuccessContainer,
+                                fontWeight: FontWeight.w500,
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
-                    ),
+                          ],
+                        ),
+                      );
+                    }),
                   ],
                 ),
               ),

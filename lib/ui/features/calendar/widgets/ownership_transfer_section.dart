@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:timeshare/constants/constants.dart';
 import 'package:timeshare/data/models/ownership_transfer/ownership_transfer_request.dart';
+import 'package:timeshare/ui/core/theme/semantic_colors.dart';
 import 'package:timeshare/providers/ownership_transfer/ownership_transfer_providers.dart';
 
 /// Displays incoming ownership transfer requests.
@@ -76,13 +77,13 @@ class _OwnershipTransferCard extends ConsumerWidget {
           children: [
             IconButton(
               icon: const Icon(Icons.check),
-              color: Colors.green,
+              color: context.semanticColors.success,
               tooltip: 'Accept ownership',
               onPressed: () => _acceptTransfer(context, ref),
             ),
             IconButton(
               icon: const Icon(Icons.close),
-              color: Colors.red,
+              color: Theme.of(context).colorScheme.error,
               tooltip: 'Decline',
               onPressed: () => _declineTransfer(context, ref),
             ),

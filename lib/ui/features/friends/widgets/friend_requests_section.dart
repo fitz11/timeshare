@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:timeshare/constants/constants.dart';
 import 'package:timeshare/data/models/friend_request/friend_request.dart';
+import 'package:timeshare/ui/core/theme/semantic_colors.dart';
 import 'package:timeshare/providers/friend_request/friend_request_providers.dart';
 import 'package:timeshare/utils/string_utils.dart';
 
@@ -103,13 +104,13 @@ class _FriendRequestCard extends ConsumerWidget {
           children: [
             IconButton(
               icon: const Icon(Icons.check),
-              color: Colors.green,
+              color: context.semanticColors.success,
               tooltip: 'Accept',
               onPressed: () => _acceptRequest(context, ref),
             ),
             IconButton(
               icon: const Icon(Icons.close),
-              color: Colors.red,
+              color: Theme.of(context).colorScheme.error,
               tooltip: 'Decline',
               onPressed: () => _declineRequest(context, ref),
             ),

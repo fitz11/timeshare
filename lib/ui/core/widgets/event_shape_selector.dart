@@ -52,7 +52,7 @@ class EventShapeSelector extends StatelessWidget {
                     shape: shape,
                     color: isSelected
                         ? Theme.of(context).colorScheme.primary
-                        : Colors.grey,
+                        : Theme.of(context).colorScheme.outline,
                     size: 14,
                   ),
                 ),

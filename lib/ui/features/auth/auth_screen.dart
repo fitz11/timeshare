@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:timeshare/data/exceptions/email_not_verified_exception.dart';
 import 'package:timeshare/data/services/rest_api_auth_service.dart';
+import 'package:timeshare/ui/core/theme/semantic_colors.dart';
 import 'package:timeshare/providers/auth/auth_providers.dart';
 import 'package:timeshare/ui/features/auth/widgets/auth_info_message.dart';
 import 'package:timeshare/ui/features/auth/widgets/auth_logo.dart';
@@ -332,12 +333,12 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       padding: const EdgeInsets.symmetric(vertical: 16),
                     ),
                     child: _isLoading
-                        ? const SizedBox(
+                        ? SizedBox(
                             height: 20,
                             width: 20,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              color: Colors.white,
+                              color: theme.colorScheme.onPrimary,
                             ),
                           )
                         : Text(_isLogin ? 'Sign In' : 'Create Account'),
@@ -452,10 +453,10 @@ class _ForgotPasswordDialogState extends State<_ForgotPasswordDialog> {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
+            Icon(
               Icons.mark_email_read_outlined,
               size: 48,
-              color: Colors.green,
+              color: context.semanticColors.success,
             ),
             const SizedBox(height: 16),
             Text(
@@ -594,11 +595,14 @@ class _EmailNotVerifiedDialogState extends State<_EmailNotVerifiedDialog> {
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            _resentAgain ? Icons.mark_email_read_outlined : Icons.email_outlined,
-            size: 48,
-            color: _resentAgain ? Colors.green : Colors.orange,
-          ),
+          Builder(builder: (context) {
+            final semantic = context.semanticColors;
+            return Icon(
+              _resentAgain ? Icons.mark_email_read_outlined : Icons.email_outlined,
+              size: 48,
+              color: _resentAgain ? semantic.success : semantic.warning,
+            );
+          }),
           const SizedBox(height: 16),
           Text(
             _resentAgain

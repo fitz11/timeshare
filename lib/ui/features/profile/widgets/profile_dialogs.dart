@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:timeshare/constants/constants.dart';
 import 'package:timeshare/data/models/user/app_user.dart';
+import 'package:timeshare/ui/core/theme/semantic_colors.dart';
 import 'package:timeshare/providers/auth/auth_providers.dart';
 import 'package:timeshare/providers/user/user_providers.dart';
 import 'package:timeshare/utils/error_utils.dart';
@@ -468,15 +469,16 @@ class _PasswordStrengthIndicator extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final label = getPasswordStrengthLabel(strength);
 
+    final semantic = context.semanticColors;
     Color color;
     if (strength < ValidationConstants.strengthWeak) {
       color = colorScheme.error;
     } else if (strength < ValidationConstants.strengthFair) {
-      color = Colors.orange;
+      color = semantic.warning;
     } else if (strength < ValidationConstants.strengthGood) {
-      color = Colors.amber;
+      color = NordColors.nord13;
     } else {
-      color = Colors.green;
+      color = semantic.success;
     }
 
     return Column(

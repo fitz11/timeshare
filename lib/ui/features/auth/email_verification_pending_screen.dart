@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:timeshare/constants/constants.dart';
 import 'package:timeshare/providers/auth/auth_providers.dart';
+import 'package:timeshare/ui/core/theme/semantic_colors.dart';
 
 /// Screen shown after registration while waiting for email verification.
 class EmailVerificationPendingScreen extends ConsumerStatefulWidget {
@@ -140,24 +141,27 @@ class _EmailVerificationPendingScreenState
 
                 // Success message
                 if (_resendSuccess) ...[
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: Colors.green.shade50,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.check_circle, color: Colors.green.shade700),
-                        const SizedBox(width: 8),
-                        Text(
-                          'Verification email sent!',
-                          style: TextStyle(color: Colors.green.shade700),
-                        ),
-                      ],
-                    ),
-                  ),
+                  Builder(builder: (context) {
+                    final semantic = context.semanticColors;
+                    return Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: semantic.successContainer,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.check_circle, color: semantic.onSuccessContainer),
+                          const SizedBox(width: 8),
+                          Text(
+                            'Verification email sent!',
+                            style: TextStyle(color: semantic.onSuccessContainer),
+                          ),
+                        ],
+                      ),
+                    );
+                  }),
                   const SizedBox(height: 16),
                 ],
 
