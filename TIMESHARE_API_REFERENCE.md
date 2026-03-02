@@ -855,7 +855,7 @@ Create a new event.
 | time | ISO 8601 | Yes | - | Event datetime |
 | attendees | UUID[] | No | [] | List of attendee UIDs |
 | color | integer | No | 4278190080 | ARGB color (32-bit integer) |
-| shape | string | No | "circle" | "circle" or "rectangle" |
+| shape | string | No | "circle" | "circle", "square", "diamond", or "triangle" |
 | recurrence | string | No | "none" | See recurrence values |
 | recurrenceEndDate | ISO 8601 | No* | null | Required if recurrence != "none" |
 
@@ -1326,7 +1326,9 @@ Examples:
 
 ### Event Shape
 - `"circle"` - Circular event marker
-- `"rectangle"` - Rectangular event marker
+- `"square"` - Square event marker
+- `"diamond"` - Diamond event marker
+- `"triangle"` - Triangle event marker
 
 ### Recurrence
 - `"none"` - No recurrence

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:timeshare/constants/constants.dart';
 import 'package:timeshare/providers/cal/cal_providers.dart';
+import 'package:timeshare/ui/core/widgets/event_marker.dart';
 
 class DeleteEventDialog extends ConsumerWidget {
   const DeleteEventDialog({super.key});
@@ -30,13 +31,9 @@ class DeleteEventDialog extends ConsumerWidget {
               child: ListTile(
                 title: Text(events[index].name),
                 subtitle: Text(DateFormat.yMMMd().format(events[index].time)),
-                trailing: Container(
-                  width: 8,
-                  height: 8,
-                  decoration: BoxDecoration(
-                    color: events[index].color,
-                    shape: events[index].shape,
-                  ),
+                trailing: EventMarker(
+                  shape: events[index].shape,
+                  color: events[index].color,
                 ),
                 onTap: () {
                   final event = events[index];

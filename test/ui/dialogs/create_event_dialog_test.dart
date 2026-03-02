@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:timeshare/ui/core/widgets/event_shape_selector.dart';
 import 'package:timeshare/ui/features/calendar/dialogs/create_event_dialog.dart';
 
 import '../../mocks/mock_providers.dart';
@@ -75,10 +76,8 @@ void main() {
 
       expect(find.text('Color'), findsOneWidget);
       expect(find.text('Black'), findsOneWidget);
-      expect(find.text('Red'), findsOneWidget);
-      expect(find.text('Blue'), findsOneWidget);
-      expect(find.text('Green'), findsOneWidget);
-      expect(find.byType(ChoiceChip), findsNWidgets(4));
+      // 12 color chips + 4 shape chips = 16 ChoiceChips
+      expect(find.byType(ChoiceChip), findsNWidgets(16));
     });
 
     testWidgets('has shape selector', (tester) async {
@@ -98,7 +97,7 @@ void main() {
       expect(find.text('Shape'), findsOneWidget);
       expect(find.text('Circle'), findsOneWidget);
       expect(find.text('Square'), findsOneWidget);
-      expect(find.byType(SegmentedButton<BoxShape>), findsOneWidget);
+      expect(find.byType(EventShapeSelector), findsOneWidget);
     });
 
     testWidgets('Add Event button is disabled when event name is empty',
@@ -291,24 +290,30 @@ void main() {
 
       await tester.pumpWidget(scope);
 
-      // Find the SegmentedButton for shape selection
-      expect(find.byType(SegmentedButton<BoxShape>), findsOneWidget);
+      // Find the EventShapeSelector
+      expect(find.byType(EventShapeSelector), findsOneWidget);
 
       // Circle should be selected by default
-      final segmentedButton = tester.widget<SegmentedButton<BoxShape>>(
-        find.byType(SegmentedButton<BoxShape>),
+      final circleChip = tester.widget<ChoiceChip>(
+        find.widgetWithText(ChoiceChip, 'Circle'),
       );
-      expect(segmentedButton.selected, {BoxShape.circle});
+      expect(circleChip.selected, true);
 
-      // Tap the Square segment
-      await tester.tap(find.text('Square'));
+      // Tap the Square chip
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Square'));
       await tester.pumpAndSettle();
 
       // Square should now be selected
-      final segmentedButtonAfter = tester.widget<SegmentedButton<BoxShape>>(
-        find.byType(SegmentedButton<BoxShape>),
+      final squareChip = tester.widget<ChoiceChip>(
+        find.widgetWithText(ChoiceChip, 'Square'),
       );
-      expect(segmentedButtonAfter.selected, {BoxShape.rectangle});
+      expect(squareChip.selected, true);
+
+      // Circle should no longer be selected
+      final circleChipAfter = tester.widget<ChoiceChip>(
+        find.widgetWithText(ChoiceChip, 'Circle'),
+      );
+      expect(circleChipAfter.selected, false);
     });
   });
 }

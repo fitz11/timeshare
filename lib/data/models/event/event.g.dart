@@ -17,7 +17,7 @@ _Event _$EventFromJson(Map<String, dynamic> json) => _Event(
       ? Colors.black
       : const ColorConverter().fromJson((json['color'] as num).toInt()),
   shape: json['shape'] == null
-      ? BoxShape.circle
+      ? EventShape.circle
       : const ShapeConverter().fromJson(json['shape'] as String),
   recurrence:
       $enumDecodeNullable(_$EventRecurrenceEnumMap, json['recurrence']) ??

@@ -6,4 +6,5 @@ export 'colors.dart';
 export 'dates.dart';
 export 'durations.dart';
 export 'layout.dart';
+export 'shapes.dart';
 export 'validation.dart';

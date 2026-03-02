@@ -8,9 +8,11 @@ import 'package:timeshare/data/models/event/event.dart';
 import 'package:timeshare/data/models/event/event_recurrence.dart';
 // ignore: depend_on_referenced_packages
 import 'package:intl/intl.dart';
+import 'package:timeshare/data/enums.dart';
 import 'package:timeshare/providers/cal/cal_providers.dart';
 import 'package:timeshare/services/logging/app_logger.dart';
 import 'package:timeshare/ui/core/widgets/event_color_selector.dart';
+import 'package:timeshare/ui/core/widgets/event_shape_selector.dart';
 
 final _logger = AppLogger();
 const _tag = 'EditEventDialog';
@@ -30,7 +32,7 @@ class EditEventDialog extends ConsumerStatefulWidget {
 
 class _EditEventDialogState extends ConsumerState<EditEventDialog> {
   bool _canSubmit = false;
-  late BoxShape _selectedShape;
+  late EventShape _selectedShape;
   late Color _selectedColor;
   late EventRecurrence _selectedRecurrence;
   DateTime? _recurrenceEndDate;
@@ -435,28 +437,11 @@ class _EditEventDialogState extends ConsumerState<EditEventDialog> {
                     const SizedBox(height: 16),
 
                     // Shape selector
-                    Text(
-                      'Shape',
-                      style: Theme.of(context).textTheme.labelLarge,
-                    ),
-                    const SizedBox(height: 8),
-                    SegmentedButton<BoxShape>(
-                      segments: const [
-                        ButtonSegment(
-                          value: BoxShape.circle,
-                          icon: Icon(Icons.circle_outlined),
-                          label: Text('Circle'),
-                        ),
-                        ButtonSegment(
-                          value: BoxShape.rectangle,
-                          icon: Icon(Icons.square_outlined),
-                          label: Text('Square'),
-                        ),
-                      ],
-                      selected: {_selectedShape},
-                      onSelectionChanged: (selected) {
+                    EventShapeSelector(
+                      selectedShape: _selectedShape,
+                      onShapeSelected: (shape) {
                         setState(() {
-                          _selectedShape = selected.first;
+                          _selectedShape = shape;
                         });
                       },
                     ),

@@ -7,6 +7,7 @@ import 'package:timeshare/constants/constants.dart';
 import 'package:timeshare/data/models/event/event.dart';
 import 'package:timeshare/providers/cal/cal_providers.dart';
 import 'package:timeshare/data/enums.dart';
+import 'package:timeshare/ui/core/widgets/event_marker.dart';
 
 DateTime today = normalizeDate(DateTime.now());
 DateTime start = today.subtract(AppDurations.eventHorizon);
@@ -99,13 +100,11 @@ class CalendarWidget extends ConsumerWidget {
           return Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: typedEvents.take(4).map((event) {
-              return Container(
-                margin: const EdgeInsets.symmetric(horizontal: 0.5),
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(
-                  color: event.color,
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 0.5),
+                child: EventMarker(
                   shape: event.shape,
+                  color: event.color,
                 ),
               );
             }).toList(),

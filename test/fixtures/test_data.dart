@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:timeshare/data/enums.dart';
 import 'package:timeshare/data/models/calendar/calendar.dart';
 import 'package:timeshare/data/models/event/event.dart';
 import 'package:timeshare/data/models/user/app_user.dart';
@@ -41,7 +42,7 @@ class TestData {
     name: 'Test Event',
     time: DateTime.utc(2024, 6, 15, 10, 0),
     color: Colors.blue,
-    shape: BoxShape.circle,
+    shape: EventShape.circle,
   );
 
   static final testEvent2 = Event(
@@ -49,7 +50,7 @@ class TestData {
     name: 'Second Event',
     time: DateTime.utc(2024, 6, 15, 14, 0),
     color: Colors.red,
-    shape: BoxShape.rectangle,
+    shape: EventShape.square,
   );
 
   static final testEvent3 = Event(
@@ -57,7 +58,7 @@ class TestData {
     name: 'Future Event',
     time: DateTime.utc(2024, 7, 20, 9, 0),
     color: Colors.green,
-    shape: BoxShape.circle,
+    shape: EventShape.circle,
   );
 
   // Test calendars (events are now in subcollections, not embedded)

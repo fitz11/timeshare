@@ -7,6 +7,7 @@ import 'package:timeshare/data/converters/color_converter.dart';
 // ignore: depend_on_referenced_packages
 import 'package:intl/intl.dart';
 import 'package:timeshare/data/converters/shape_converter.dart';
+import 'package:timeshare/data/enums.dart';
 import 'package:timeshare/data/models/event/event_recurrence.dart';
 
 part 'event.freezed.dart';
@@ -22,7 +23,7 @@ abstract class Event with _$Event {
     required DateTime time,
     @Default([]) List<String> attendees,
     @ColorConverter() @Default(Colors.black) Color color,
-    @ShapeConverter() @Default(BoxShape.circle) BoxShape shape,
+    @ShapeConverter() @Default(EventShape.circle) EventShape shape,
     @Default(EventRecurrence.none) EventRecurrence recurrence,
     DateTime? recurrenceEndDate,
     // calendarId is populated at runtime from the subcollection path, not stored in backend
@@ -35,6 +36,6 @@ abstract class Event with _$Event {
 
 extension EventX on Event {
   String dbgOutput() {
-    return '$name: ${DateFormat.yMMMd().format(time)} : ${color.toARGB32()} : ${shape.toString()} : $recurrence\n';
+    return '$name: ${DateFormat.yMMMd().format(time)} : ${color.toARGB32()} : ${shape.name} : $recurrence\n';
   }
 }

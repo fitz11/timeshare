@@ -1,53 +1,59 @@
-import 'package:flutter/painting.dart';
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:timeshare/data/converters/shape_converter.dart';
+import 'package:timeshare/data/enums.dart';
 
 void main() {
   const converter = ShapeConverter();
 
   group('ShapeConverter', () {
-    test('fromJson converts "circle" to BoxShape.circle', () {
-      final shape = converter.fromJson('circle');
-      expect(shape, BoxShape.circle);
+    test('fromJson converts "circle" to EventShape.circle', () {
+      expect(converter.fromJson('circle'), EventShape.circle);
     });
 
-    test('fromJson converts "rectangle" to BoxShape.rectangle', () {
-      final shape = converter.fromJson('rectangle');
-      expect(shape, BoxShape.rectangle);
+    test('fromJson converts "square" to EventShape.square', () {
+      expect(converter.fromJson('square'), EventShape.square);
     });
 
-    test('fromJson converts unknown string to BoxShape.rectangle', () {
-      final shape = converter.fromJson('unknown');
-      expect(shape, BoxShape.rectangle);
+    test('fromJson converts "diamond" to EventShape.diamond', () {
+      expect(converter.fromJson('diamond'), EventShape.diamond);
     });
 
-    test('fromJson converts empty string to BoxShape.rectangle', () {
-      final shape = converter.fromJson('');
-      expect(shape, BoxShape.rectangle);
+    test('fromJson converts "triangle" to EventShape.triangle', () {
+      expect(converter.fromJson('triangle'), EventShape.triangle);
     });
 
-    test('toJson converts BoxShape.circle to "circle"', () {
-      final json = converter.toJson(BoxShape.circle);
-      expect(json, 'circle');
+    test('fromJson falls back to circle for unknown string', () {
+      expect(converter.fromJson('unknown'), EventShape.circle);
     });
 
-    test('toJson converts BoxShape.rectangle to "rectangle"', () {
-      final json = converter.toJson(BoxShape.rectangle);
-      expect(json, 'rectangle');
+    test('fromJson falls back to circle for empty string', () {
+      expect(converter.fromJson(''), EventShape.circle);
     });
 
-    test('roundtrip preserves circle', () {
-      const original = BoxShape.circle;
-      final json = converter.toJson(original);
-      final restored = converter.fromJson(json);
-      expect(restored, original);
+    test('toJson converts EventShape.circle to "circle"', () {
+      expect(converter.toJson(EventShape.circle), 'circle');
     });
 
-    test('roundtrip preserves rectangle', () {
-      const original = BoxShape.rectangle;
-      final json = converter.toJson(original);
-      final restored = converter.fromJson(json);
-      expect(restored, original);
+    test('toJson converts EventShape.square to "square"', () {
+      expect(converter.toJson(EventShape.square), 'square');
+    });
+
+    test('toJson converts EventShape.diamond to "diamond"', () {
+      expect(converter.toJson(EventShape.diamond), 'diamond');
+    });
+
+    test('toJson converts EventShape.triangle to "triangle"', () {
+      expect(converter.toJson(EventShape.triangle), 'triangle');
+    });
+
+    test('roundtrip preserves all shapes', () {
+      for (final shape in EventShape.values) {
+        final json = converter.toJson(shape);
+        final restored = converter.fromJson(json);
+        expect(restored, shape, reason: '${shape.name} roundtrip failed');
+      }
     });
   });
 }

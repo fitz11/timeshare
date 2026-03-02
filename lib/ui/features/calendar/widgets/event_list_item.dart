@@ -6,6 +6,7 @@ import 'package:timeshare/constants/constants.dart';
 import 'package:timeshare/data/models/event/event.dart';
 import 'package:timeshare/data/models/event/event_recurrence.dart';
 import 'package:timeshare/data/enums.dart';
+import 'package:timeshare/ui/core/widgets/event_marker.dart';
 
 // ignore: depend_on_referenced_packages
 import 'package:intl/intl.dart';
@@ -127,13 +128,10 @@ class _EventListItemState extends ConsumerState<EventListItem> {
           borderRadius: BorderRadius.circular(8),
         ),
         child: Center(
-          child: Container(
-            width: 16,
-            height: 16,
-            decoration: BoxDecoration(
-              color: event.color,
-              shape: event.shape,
-            ),
+          child: EventMarker(
+            shape: event.shape,
+            color: event.color,
+            size: 16,
           ),
         ),
       ),

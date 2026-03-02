@@ -13,3 +13,11 @@ enum InteractionMode {
   /// Delete mode - allows deleting events
   delete,
 }
+
+/// Shapes available for event markers.
+enum EventShape {
+  circle,
+  square,
+  diamond,
+  triangle,
+}

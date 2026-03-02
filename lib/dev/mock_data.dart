@@ -2,6 +2,7 @@
 
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:timeshare/data/enums.dart';
 import 'package:timeshare/data/models/calendar/calendar.dart';
 import 'package:timeshare/data/models/event/event.dart';
 import 'package:timeshare/data/models/user/app_user.dart';
@@ -64,42 +65,42 @@ class MockData {
         name: 'Team Meeting',
         time: today.add(const Duration(hours: 10)),
         color: Colors.blue,
-        shape: BoxShape.circle,
+        shape: EventShape.circle,
       ),
       Event(
         id: 'event-2',
         name: 'Lunch with Alex',
         time: today.add(const Duration(hours: 12, minutes: 30)),
         color: Colors.green,
-        shape: BoxShape.rectangle,
+        shape: EventShape.square,
       ),
       Event(
         id: 'event-3',
         name: 'Project Review',
         time: today.add(const Duration(days: 1, hours: 14)),
         color: Colors.orange,
-        shape: BoxShape.circle,
+        shape: EventShape.diamond,
       ),
       Event(
         id: 'event-4',
         name: 'Doctor Appointment',
         time: today.add(const Duration(days: 2, hours: 9)),
         color: Colors.red,
-        shape: BoxShape.rectangle,
+        shape: EventShape.triangle,
       ),
       Event(
         id: 'event-5',
         name: 'Coffee Chat',
         time: today.add(const Duration(days: 3, hours: 15)),
         color: Colors.purple,
-        shape: BoxShape.circle,
+        shape: EventShape.diamond,
       ),
       Event(
         id: 'event-6',
         name: 'Birthday Party',
         time: today.add(const Duration(days: 7, hours: 18)),
         color: Colors.pink,
-        shape: BoxShape.circle,
+        shape: EventShape.circle,
       ),
     ];
   }
@@ -114,14 +115,14 @@ class MockData {
         name: 'Sprint Planning',
         time: today.add(const Duration(days: 1, hours: 10)),
         color: Colors.indigo,
-        shape: BoxShape.rectangle,
+        shape: EventShape.square,
       ),
       Event(
         id: 'work-event-2',
         name: 'Code Review',
         time: today.add(const Duration(days: 2, hours: 11)),
         color: Colors.teal,
-        shape: BoxShape.circle,
+        shape: EventShape.triangle,
       ),
     ];
   }
@@ -136,7 +137,7 @@ class MockData {
         name: 'Game Night',
         time: today.add(const Duration(days: 5, hours: 19)),
         color: Colors.amber,
-        shape: BoxShape.circle,
+        shape: EventShape.diamond,
       ),
     ];
   }
@@ -258,7 +259,7 @@ Map<String, dynamic> _eventToJson(Event event) {
     'time': event.time.toIso8601String(),
     'attendees': event.attendees,
     'color': event.color.toARGB32(),
-    'shape': event.shape == BoxShape.circle ? 'circle' : 'rectangle',
+    'shape': event.shape.name,
     'recurrence': event.recurrence.name,
     'recurrenceEndDate': event.recurrenceEndDate?.toIso8601String(),
     'version': event.version,

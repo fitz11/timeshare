@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:timeshare/data/enums.dart';
 import 'package:timeshare/data/models/event/event.dart';
 import 'package:timeshare/data/models/event/event_recurrence.dart';
 
@@ -24,7 +25,7 @@ void main() {
         time: DateTime.utc(2024, 6, 15, 14, 30),
         attendees: ['user1', 'user2'],
         color: Colors.red,
-        shape: BoxShape.rectangle,
+        shape: EventShape.square,
         recurrence: EventRecurrence.weekly,
         recurrenceEndDate: DateTime.utc(2024, 12, 31),
       );
@@ -32,7 +33,7 @@ void main() {
       expect(event.name, 'Full Event');
       expect(event.attendees, ['user1', 'user2']);
       expect(event.color, Colors.red);
-      expect(event.shape, BoxShape.rectangle);
+      expect(event.shape, EventShape.square);
       expect(event.recurrence, EventRecurrence.weekly);
       expect(event.recurrenceEndDate, DateTime.utc(2024, 12, 31));
     });
@@ -54,7 +55,7 @@ void main() {
         time: DateTime.utc(2024, 6, 15),
       );
 
-      expect(event.shape, BoxShape.circle);
+      expect(event.shape, EventShape.circle);
     });
 
     test('has default recurrence of none', () {
@@ -138,7 +139,7 @@ void main() {
         name: 'JSON Event',
         time: DateTime.utc(2024, 6, 15, 10, 0),
         color: Colors.blue,
-        shape: BoxShape.circle,
+        shape: EventShape.circle,
       );
 
       final json = event.toJson();
@@ -163,7 +164,7 @@ void main() {
 
       expect(event.id, 'event-12');
       expect(event.name, 'From JSON');
-      expect(event.shape, BoxShape.rectangle);
+      expect(event.shape, EventShape.square);
       expect(event.recurrence, EventRecurrence.weekly);
     });
 
@@ -174,7 +175,7 @@ void main() {
         time: DateTime.utc(2024, 6, 15, 14, 30),
         attendees: ['user1'],
         color: Colors.green,
-        shape: BoxShape.rectangle,
+        shape: EventShape.square,
         recurrence: EventRecurrence.monthly,
       );
 
@@ -196,7 +197,7 @@ void main() {
         name: 'Debug Event',
         time: DateTime.utc(2024, 6, 15),
         color: Colors.blue,
-        shape: BoxShape.circle,
+        shape: EventShape.circle,
       );
 
       final output = event.dbgOutput();

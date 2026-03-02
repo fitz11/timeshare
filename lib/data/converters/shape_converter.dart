@@ -1,16 +1,22 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import 'package:flutter/material.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:timeshare/data/enums.dart';
 
-class ShapeConverter implements JsonConverter<BoxShape, String> {
+class ShapeConverter implements JsonConverter<EventShape, String> {
   const ShapeConverter();
 
-  @override
-  BoxShape fromJson(String json) =>
-      json == 'circle' ? BoxShape.circle : BoxShape.rectangle;
+  static const _fromMap = {
+    'circle': EventShape.circle,
+    'square': EventShape.square,
+    'rectangle': EventShape.square, // backward compatibility
+    'diamond': EventShape.diamond,
+    'triangle': EventShape.triangle,
+  };
 
   @override
-  String toJson(BoxShape shape) =>
-      shape == BoxShape.circle ? 'circle' : 'rectangle';
+  EventShape fromJson(String json) => _fromMap[json] ?? EventShape.circle;
+
+  @override
+  String toJson(EventShape shape) => shape.name;
 }
