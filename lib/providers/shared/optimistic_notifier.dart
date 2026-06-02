@@ -1,7 +1,28 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:timeshare/providers/cal/optimistic_providers.dart';
+
+/// Generic state for optimistic updates: items awaiting server confirmation
+/// ([pending], created or updated) and items being deleted ([deleting], by id).
+class OptimisticState<T> {
+  final List<T> pending;
+  final Set<String> deleting;
+
+  const OptimisticState({
+    this.pending = const [],
+    this.deleting = const {},
+  });
+
+  OptimisticState<T> copyWith({
+    List<T>? pending,
+    Set<String>? deleting,
+  }) {
+    return OptimisticState(
+      pending: pending ?? this.pending,
+      deleting: deleting ?? this.deleting,
+    );
+  }
+}
 
 /// Generic base class for optimistic update notifiers.
 ///

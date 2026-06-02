@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import 'package:timeshare/providers/cal/optimistic_providers.dart';
+import 'package:timeshare/providers/shared/optimistic_notifier.dart';
 
 /// Merges server data with optimistic state into the list the UI should show:
 /// 1. hide items currently being deleted,

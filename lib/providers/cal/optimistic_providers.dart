@@ -9,31 +9,6 @@ import 'package:timeshare/providers/shared/optimistic_merger.dart';
 import 'package:timeshare/providers/shared/optimistic_notifier.dart';
 
 // ============================================================================
-// OPTIMISTIC STATE
-// ============================================================================
-
-/// Generic state for optimistic updates.
-class OptimisticState<T> {
-  final List<T> pending;
-  final Set<String> deleting;
-
-  const OptimisticState({
-    this.pending = const [],
-    this.deleting = const {},
-  });
-
-  OptimisticState<T> copyWith({
-    List<T>? pending,
-    Set<String>? deleting,
-  }) {
-    return OptimisticState(
-      pending: pending ?? this.pending,
-      deleting: deleting ?? this.deleting,
-    );
-  }
-}
-
-// ============================================================================
 // OPTIMISTIC CALENDARS
 // ============================================================================
 

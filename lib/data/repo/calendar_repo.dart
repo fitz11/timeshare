@@ -18,7 +18,6 @@ abstract class CalendarRepository {
   Future<void> deleteCalendar(String calendarId);
 
   // Event operations (subcollection-based)
-  Stream<List<Event>> watchEventsForCalendar(String calendarId);
   Stream<List<Event>> watchEventsForCalendars(List<String> calendarIds);
   Future<List<Event>> getEventsForCalendar(String calendarId);
 
@@ -30,5 +29,4 @@ abstract class CalendarRepository {
   Future<Event> updateEvent(String calendarId, Event event);
 
   Future<void> deleteEvent(String calendarId, String eventId);
-  Future<void> deleteAllEventsForCalendar(String calendarId);
 }

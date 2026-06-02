@@ -110,14 +110,6 @@ class RestApiRepository with PollingMixin implements CalendarRepository {
   // ============ Event Operations ============
 
   @override
-  Stream<List<Event>> watchEventsForCalendar(String calendarId) {
-    return createListPollingStream(
-      fetchData: () => getEventsForCalendar(calendarId),
-      errorLogMessage: 'Event polling error for calendar $calendarId (continuing)',
-    );
-  }
-
-  @override
   Stream<List<Event>> watchEventsForCalendars(List<String> calendarIds) async* {
     if (calendarIds.isEmpty) {
       yield [];
@@ -189,10 +181,5 @@ class RestApiRepository with PollingMixin implements CalendarRepository {
   @override
   Future<void> deleteEvent(String calendarId, String eventId) async {
     await _client.delete('/api/v1/timeshare/calendars/${Uri.encodeComponent(calendarId)}/events/${Uri.encodeComponent(eventId)}/');
-  }
-
-  @override
-  Future<void> deleteAllEventsForCalendar(String calendarId) async {
-    await _client.delete('/api/v1/timeshare/calendars/${Uri.encodeComponent(calendarId)}/events/clear/');
   }
 }

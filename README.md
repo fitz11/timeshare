@@ -76,6 +76,14 @@ The app uses OAuth2 Bearer token authentication with automatic token refresh. Cr
 
 For complete security and privacy details, see [SECURITY.md](SECURITY.md) and [PRIVACY_POLICY.md](PRIVACY_POLICY.md).
 
+### Account Management
+
+- The Profile page lets you update your display name, email, and password.
+
+- You can permanently delete your account from the Profile page (a typed
+confirmation is required). This deletes your account and the calendars you
+own, and cannot be undone.
+
 ### Making a Calendar
 
 - The UI is pretty expressive, and making a calendar should be pretty self
@@ -162,13 +170,14 @@ REST API ↔ Repositories ↔ Riverpod Providers ↔ UI (ConsumerWidgets)
 ### Layers
 
 - **REST API Backend**: Django backend with OAuth2 token authentication over HTTPS
+- **Services** (`lib/data/services/`): Auth and the HTTP client. The HTTP client is the single choke point for all API calls — it injects the bearer token, refreshes and retries once on a 401, and records API timing/rate metrics.
 - **Repositories** (`lib/data/repo/`): Stateless data access layer with interface/implementation pattern. Uses jitter-based polling for stream simulation.
 - **Providers** (`lib/providers/`): [Riverpod](https://riverpod.dev/) providers for state management, caching, and optimistic updates
 - **UI** (`lib/ui/`): ConsumerWidgets that react to provider state changes. Adaptive (cross-platform) and responsive layout system.
 
 ### Key Models
 
-- **Calendar**: Contains events, owner, shared users, and version for conflict detection
+- **Calendar**: Owner, shared users, name, and version for conflict detection (events are stored and fetched per-calendar, not embedded)
 - **Event**: Name, date/time, color, shape, recurrence settings
 - **AppUser**: User profile with friends list
 - **FriendRequest**: Request with 30-day expiration

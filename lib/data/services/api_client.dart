@@ -108,8 +108,11 @@ class HttpApiClient implements ApiClient {
     String path, {
     String? body,
   }) {
+    // Drop the query string from the tracking label so search-as-you-type
+    // (?email=…) collapses to one entry instead of one per keystroke.
+    final label = '$method ${path.split('?').first}';
     return _logger.logApiCall(
-      '$method $path',
+      label,
       () => _requestInner(method, path, body: body),
     );
   }
