@@ -128,7 +128,7 @@ class CalendarWidget extends ConsumerWidget {
     }
   }
 
-  void _copyEvent(BuildContext context, WidgetRef ref, DateTime targetDate, Event sourceEvent) {
+  Future<void> _copyEvent(BuildContext context, WidgetRef ref, DateTime targetDate, Event sourceEvent) async {
     // Preserve source event's time when copying to a new date
     final targetDateTime = DateTime(
       targetDate.year,
@@ -141,25 +141,26 @@ class CalendarWidget extends ConsumerWidget {
       id: '', // New ID will be generated
       time: targetDateTime,
     );
-    if (copied.calendarId != null) {
-      // Use optimistic mutation for instant feedback
-      ref
-          .read(calendarMutationsProvider.notifier)
-          .addEventOptimistic(calendarId: copied.calendarId!, event: copied)
-          .then((result) {
-        if (!context.mounted) return;
-        if (result.isFailure) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(result.error!),
-              backgroundColor: Theme.of(context).colorScheme.error,
-              duration: AppDurations.snackbar,
-            ),
-          );
-        }
-      });
-    }
     // Keep the source event selected for additional copies
     ref.read(copyEventStateProvider.notifier).set(sourceEvent);
+
+    if (copied.calendarId == null) return;
+
+    // Use optimistic mutation for instant feedback
+    try {
+      await ref
+          .read(calendarMutationsProvider.notifier)
+          .addEventOptimistic(calendarId: copied.calendarId!, event: copied);
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to copy event: $e'),
+            backgroundColor: Theme.of(context).colorScheme.error,
+            duration: AppDurations.snackbar,
+          ),
+        );
+      }
+    }
   }
 }

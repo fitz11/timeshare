@@ -23,7 +23,7 @@ void showCreateCalendarDialog(BuildContext context, WidgetRef ref) {
           child: const Text('Cancel'),
         ),
         ElevatedButton(
-          onPressed: () {
+          onPressed: () async {
             final name = nameController.text.trim();
             if (name.isEmpty) return;
 
@@ -38,25 +38,24 @@ void showCreateCalendarDialog(BuildContext context, WidgetRef ref) {
               return;
             }
 
-            // Close dialog immediately (optimistic)
+            // Close dialog immediately (optimistic), then run the mutation.
             Navigator.pop(context);
 
-            // Fire mutation in background
-            ref
-                .read(calendarMutationsProvider.notifier)
-                .addCalendarOptimistic(ownerUid: uid, name: name)
-                .then((result) {
-              if (!context.mounted) return;
-              if (result.isFailure) {
+            try {
+              await ref
+                  .read(calendarMutationsProvider.notifier)
+                  .addCalendarOptimistic(ownerUid: uid, name: name);
+            } catch (e) {
+              if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text(result.error!),
+                    content: Text('Failed to create calendar: $e'),
                     backgroundColor: Theme.of(context).colorScheme.error,
                     duration: const Duration(seconds: 5),
                   ),
                 );
               }
-            });
+            }
           },
           child: const Text('Create'),
         ),

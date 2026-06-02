@@ -50,6 +50,30 @@ abstract class OptimisticNotifier<T> extends Notifier<OptimisticState<T>> {
     );
   }
 
+  /// Runs an optimistic create-or-update through its full lifecycle:
+  /// show [optimistic] immediately, await [commit], swap in the server result,
+  /// and roll the optimistic entry back if [commit] throws.
+  ///
+  /// Rethrows the original error so callers can surface or special-case it
+  /// (e.g. [ConflictException]). This is the shared add/update path — each
+  /// mutation method becomes a couple of lines instead of repeating the
+  /// pending/replace/rollback dance with its own subtly-different bugs.
+  Future<T> mutate({
+    required T optimistic,
+    required Future<T> Function() commit,
+  }) async {
+    final id = getId(optimistic);
+    updatePending(optimistic);
+    try {
+      final server = await commit();
+      replacePending(id, server);
+      return server;
+    } catch (_) {
+      removePending(id);
+      rethrow;
+    }
+  }
+
   /// Marks an item as being deleted.
   void addDeleting(String id) {
     state = state.copyWith(deleting: {...state.deleting, id});

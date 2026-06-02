@@ -55,27 +55,25 @@ class _EventListItemState extends ConsumerState<EventListItem> {
     );
   }
 
-  void _onDelete(BuildContext context) {
+  Future<void> _onDelete(BuildContext context) async {
     if (event.calendarId == null) return;
 
-    ref
-        .read(calendarMutationsProvider.notifier)
-        .deleteEventOptimistic(
-          calendarId: event.calendarId!,
-          eventId: event.id,
-        )
-        .then((result) {
-      if (!context.mounted) return;
-      if (result.isFailure) {
+    try {
+      await ref.read(calendarMutationsProvider.notifier).deleteEventOptimistic(
+            calendarId: event.calendarId!,
+            eventId: event.id,
+          );
+    } catch (e) {
+      if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(result.error!),
+            content: Text('Failed to delete event: $e'),
             backgroundColor: Theme.of(context).colorScheme.error,
             duration: AppDurations.snackbar,
           ),
         );
       }
-    });
+    }
   }
 
   String _recurrenceToShortLabel(EventRecurrence recurrence) {

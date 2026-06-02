@@ -15,119 +15,106 @@ import 'package:timeshare/providers/cal/selection_providers.dart';
 
 const _uuid = Uuid();
 
-/// Result of an optimistic mutation operation.
-class MutationResult<T> {
-  final T? data;
-  final String? error;
-
-  const MutationResult.success(this.data) : error = null;
-  const MutationResult.failure(this.error) : data = null;
-
-  bool get isSuccess => error == null;
-  bool get isFailure => error != null;
-}
-
 /// Calendar mutations with optimistic update support.
-/// Includes conflict detection and retry mechanisms for concurrent edit handling.
+///
+/// Every method applies an optimistic change immediately and **throws** on
+/// failure (after rolling the optimistic state back), so callers handle errors
+/// with a single try/catch. Create/update flows delegate the pending →
+/// commit → reconcile/rollback dance to [OptimisticNotifier.mutate]; delete
+/// flows manage the `deleting` marker directly since there is no server result
+/// to swap in.
 class CalendarMutations extends Notifier<void> {
   CalendarRepository get _repo => ref.read(calendarRepositoryProvider);
+
+  OptimisticCalendars get _calendars =>
+      ref.read(optimisticCalendarsProvider.notifier);
+  OptimisticEvents get _events => ref.read(optimisticEventsProvider.notifier);
 
   @override
   void build() {
     ref.keepAlive();
   }
 
-  /// Add calendar with optimistic UI update.
-  Future<MutationResult<Calendar>> addCalendarOptimistic({
+  /// Add calendar with optimistic UI update. Throws on failure.
+  ///
+  /// Bespoke (not via [OptimisticNotifier.mutate]) because the create API
+  /// returns void — there is no server entity to swap in — and it also drives
+  /// the visible-calendar selection.
+  Future<Calendar> addCalendarOptimistic({
     required String ownerUid,
     required String name,
   }) async {
-    final calendar = Calendar(
-      id: '${ownerUid}_$name',
-      owner: ownerUid,
-      name: name,
-    );
+    final calendar = Calendar(id: '${ownerUid}_$name', owner: ownerUid, name: name);
+    final selection = ref.read(selectedCalendarIdsProvider.notifier);
 
-    ref.read(optimisticCalendarsProvider.notifier).addPending(calendar);
-    ref.read(selectedCalendarIdsProvider.notifier).toggle(calendar.id);
+    _calendars.addPending(calendar);
+    selection.toggle(calendar.id);
 
     try {
       await _repo.createCalendar(calendar);
-      // Calendar API returns void, and calendarsWithOptimisticProvider lacks auto-cleanup,
-      // so we must invalidate to prevent the calendar from disappearing
-      ref.read(optimisticCalendarsProvider.notifier).removePending(calendar.id);
+      // Create returns void, so drop the optimistic entry and re-fetch the
+      // real (server-id'd) calendar rather than leaving the placeholder.
+      _calendars.removePending(calendar.id);
       ref.invalidate(calendarsProvider);
-      return MutationResult.success(calendar);
-    } catch (e) {
-      ref.read(optimisticCalendarsProvider.notifier).removePending(calendar.id);
-      ref.read(selectedCalendarIdsProvider.notifier).toggle(calendar.id);
-      return MutationResult.failure('Failed to create calendar: $e');
+      return calendar;
+    } catch (_) {
+      _calendars.removePending(calendar.id);
+      selection.toggle(calendar.id);
+      rethrow;
     }
   }
 
-  /// Add event with optimistic UI update.
-  Future<MutationResult<Event>> addEventOptimistic({
+  /// Add event with optimistic UI update. Throws on failure.
+  Future<Event> addEventOptimistic({
     required String calendarId,
     required Event event,
-  }) async {
+  }) {
     final eventToAdd = event.copyWith(
       id: event.id.isEmpty ? _uuid.v4() : event.id,
       calendarId: calendarId,
     );
-
-    ref.read(optimisticEventsProvider.notifier).addPending(eventToAdd);
-
-    try {
-      final created = await _repo.addEvent(calendarId, eventToAdd);
-      // Replace pending with server response (handles different ID assignment)
-      ref.read(optimisticEventsProvider.notifier).replacePending(eventToAdd.id, created);
-      return MutationResult.success(created);
-    } catch (e) {
-      ref.read(optimisticEventsProvider.notifier).removePending(eventToAdd.id);
-      return MutationResult.failure('Failed to create event: $e');
-    }
+    return _events.mutate(
+      optimistic: eventToAdd,
+      commit: () => _repo.addEvent(calendarId, eventToAdd),
+    );
   }
 
-  /// Delete calendar with optimistic UI update.
-  Future<MutationResult<void>> deleteCalendarOptimistic(String calendarId) async {
-    ref.read(optimisticCalendarsProvider.notifier).addDeleting(calendarId);
+  /// Delete calendar with optimistic UI update. Throws on failure.
+  Future<void> deleteCalendarOptimistic(String calendarId) async {
+    final selection = ref.read(selectedCalendarIdsProvider.notifier);
     final wasSelected = ref.read(selectedCalendarIdsProvider).contains(calendarId);
-    if (wasSelected) {
-      ref.read(selectedCalendarIdsProvider.notifier).toggle(calendarId);
-    }
+
+    _calendars.addDeleting(calendarId);
+    if (wasSelected) selection.toggle(calendarId);
 
     try {
       await _repo.deleteCalendar(calendarId);
-      ref.read(optimisticCalendarsProvider.notifier).removeDeleting(calendarId);
+      _calendars.removeDeleting(calendarId);
       ref.invalidate(calendarsProvider);
-      return const MutationResult.success(null);
-    } catch (e) {
-      ref.read(optimisticCalendarsProvider.notifier).removeDeleting(calendarId);
-      if (wasSelected) {
-        ref.read(selectedCalendarIdsProvider.notifier).toggle(calendarId);
-      }
-      return MutationResult.failure('Failed to delete calendar: $e');
+    } catch (_) {
+      _calendars.removeDeleting(calendarId);
+      if (wasSelected) selection.toggle(calendarId);
+      rethrow;
     }
   }
 
-  /// Delete event with optimistic UI update.
-  Future<MutationResult<void>> deleteEventOptimistic({
+  /// Delete event with optimistic UI update. Throws on failure.
+  Future<void> deleteEventOptimistic({
     required String calendarId,
     required String eventId,
   }) async {
-    ref.read(optimisticEventsProvider.notifier).addDeleting(eventId);
-    // Force rebuild of events provider chain to ensure UI updates immediately
+    _events.addDeleting(eventId);
+    // Force rebuild of the events chain so the row hides immediately.
     ref.invalidate(eventsWithOptimisticProvider);
 
     try {
       await _repo.deleteEvent(calendarId, eventId);
-      // Don't removeDeleting or invalidate - let polling + cleanup handle it
-      // Event stays hidden via deleting set until cleanup removes it
-      return const MutationResult.success(null);
-    } catch (e) {
-      ref.read(optimisticEventsProvider.notifier).removeDeleting(eventId);
+      // Leave the `deleting` marker in place; polling + cleanup remove it once
+      // the server stops returning the event.
+    } catch (_) {
+      _events.removeDeleting(eventId);
       ref.invalidate(eventsWithOptimisticProvider);
-      return MutationResult.failure('Failed to delete event: $e');
+      rethrow;
     }
   }
 
@@ -137,20 +124,14 @@ class CalendarMutations extends Notifier<void> {
     required Event event,
     void Function(ConflictException)? onConflict,
   }) async {
-    ref.read(optimisticEventsProvider.notifier).updatePending(event);
-
     try {
-      final updatedEvent = await _repo.updateEvent(calendarId, event);
-      // Replace pending with server response
-      ref.read(optimisticEventsProvider.notifier).replacePending(event.id, updatedEvent);
-      return updatedEvent;
+      return await _events.mutate(
+        optimistic: event,
+        commit: () => _repo.updateEvent(calendarId, event),
+      );
     } on ConflictException catch (e) {
-      ref.read(optimisticEventsProvider.notifier).removePending(event.id);
       onConflict?.call(e);
       ref.invalidate(eventsForSelectedCalendarsProvider);
-      rethrow;
-    } catch (e) {
-      ref.read(optimisticEventsProvider.notifier).removePending(event.id);
       rethrow;
     }
   }
@@ -160,19 +141,14 @@ class CalendarMutations extends Notifier<void> {
     required Calendar calendar,
     void Function(ConflictException)? onConflict,
   }) async {
-    ref.read(optimisticCalendarsProvider.notifier).updatePending(calendar);
-
     try {
-      final updatedCalendar = await _repo.updateCalendar(calendar);
-      ref.read(optimisticCalendarsProvider.notifier).replacePending(calendar.id, updatedCalendar);
-      return updatedCalendar;
+      return await _calendars.mutate(
+        optimistic: calendar,
+        commit: () => _repo.updateCalendar(calendar),
+      );
     } on ConflictException catch (e) {
-      ref.read(optimisticCalendarsProvider.notifier).removePending(calendar.id);
       onConflict?.call(e);
       ref.invalidate(calendarsProvider);
-      rethrow;
-    } catch (e) {
-      ref.read(optimisticCalendarsProvider.notifier).removePending(calendar.id);
       rethrow;
     }
   }

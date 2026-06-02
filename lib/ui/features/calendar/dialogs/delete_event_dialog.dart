@@ -34,31 +34,31 @@ class DeleteEventDialog extends ConsumerWidget {
                   shape: events[index].shape,
                   color: events[index].color,
                 ),
-                onTap: () {
+                onTap: () async {
                   final event = events[index];
                   // Close dialog immediately (optimistic)
                   Navigator.pop(context);
 
-                  if (event.calendarId != null) {
-                    // Fire delete in background
-                    ref
+                  if (event.calendarId == null) return;
+
+                  // Fire delete in background
+                  try {
+                    await ref
                         .read(calendarMutationsProvider.notifier)
                         .deleteEventOptimistic(
                           calendarId: event.calendarId!,
                           eventId: event.id,
-                        )
-                        .then((result) {
-                      if (!context.mounted) return;
-                      if (result.isFailure) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(result.error!),
-                            backgroundColor: Theme.of(context).colorScheme.error,
-                            duration: AppDurations.snackbar,
-                          ),
                         );
-                      }
-                    });
+                  } catch (e) {
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text('Failed to delete event: $e'),
+                          backgroundColor: Theme.of(context).colorScheme.error,
+                          duration: AppDurations.snackbar,
+                        ),
+                      );
+                    }
                   }
                 },
               ),

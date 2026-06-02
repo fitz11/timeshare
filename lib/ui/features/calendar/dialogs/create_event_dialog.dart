@@ -120,21 +120,26 @@ class _CreateEventDialogState extends ConsumerState<CreateEventDialog> {
     Navigator.pop(context);
 
     // Fire mutation in background
-    ref
-        .read(calendarMutationsProvider.notifier)
-        .addEventOptimistic(calendarId: widget.calendarId, event: newEvent)
-        .then((result) {
-      if (result.isFailure && mounted) {
-        _logger.error('Failed to create event', error: result.error, tag: _tag);
+    _addEventAsync(newEvent);
+  }
+
+  Future<void> _addEventAsync(Event newEvent) async {
+    try {
+      await ref
+          .read(calendarMutationsProvider.notifier)
+          .addEventOptimistic(calendarId: widget.calendarId, event: newEvent);
+    } catch (e) {
+      if (mounted) {
+        _logger.error('Failed to create event', error: e, tag: _tag);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(result.error!),
+            content: Text('Failed to create event: $e'),
             backgroundColor: Theme.of(context).colorScheme.error,
             duration: AppDurations.snackbar,
           ),
         );
       }
-    });
+    }
   }
 
   Future<void> _pickDate(BuildContext context) async {

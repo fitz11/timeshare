@@ -169,24 +169,27 @@ class _EditEventDialogState extends ConsumerState<EditEventDialog> {
     Navigator.pop(context);
 
     // Fire delete in background
-    ref
-        .read(calendarMutationsProvider.notifier)
-        .deleteEventOptimistic(
-          calendarId: widget.event.calendarId!,
-          eventId: widget.event.id,
-        )
-        .then((result) {
-      if (result.isFailure && mounted) {
-        _logger.error('Failed to delete event', error: result.error, tag: _tag);
+    _deleteEventAsync();
+  }
+
+  Future<void> _deleteEventAsync() async {
+    try {
+      await ref.read(calendarMutationsProvider.notifier).deleteEventOptimistic(
+            calendarId: widget.event.calendarId!,
+            eventId: widget.event.id,
+          );
+    } catch (e) {
+      if (mounted) {
+        _logger.error('Failed to delete event', error: e, tag: _tag);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(result.error!),
+            content: Text('Failed to delete event: $e'),
             backgroundColor: Theme.of(context).colorScheme.error,
             duration: AppDurations.snackbar,
           ),
         );
       }
-    });
+    }
   }
 
   Future<void> _pickDate(BuildContext context) async {

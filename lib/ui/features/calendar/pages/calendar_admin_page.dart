@@ -248,24 +248,29 @@ class CalendarAdminPage extends ConsumerWidget {
           FilledButton(
             onPressed: () async {
               Navigator.pop(ctx);
-              final result = await ref
-                  .read(calendarMutationsProvider.notifier)
-                  .deleteCalendarOptimistic(calendar.id);
-              if (context.mounted) {
-                Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      result.isSuccess
-                          ? 'Calendar "${calendar.name}" deleted'
-                          : result.error ?? 'Failed to delete calendar',
+              try {
+                await ref
+                    .read(calendarMutationsProvider.notifier)
+                    .deleteCalendarOptimistic(calendar.id);
+                if (context.mounted) {
+                  Navigator.pop(context);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('Calendar "${calendar.name}" deleted'),
+                      duration: AppDurations.snackbar,
                     ),
-                    backgroundColor: result.isFailure
-                        ? Theme.of(context).colorScheme.error
-                        : null,
-                    duration: AppDurations.snackbar,
-                  ),
-                );
+                  );
+                }
+              } catch (e) {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('Failed to delete calendar: $e'),
+                      backgroundColor: Theme.of(context).colorScheme.error,
+                      duration: AppDurations.snackbar,
+                    ),
+                  );
+                }
               }
             },
             style: FilledButton.styleFrom(

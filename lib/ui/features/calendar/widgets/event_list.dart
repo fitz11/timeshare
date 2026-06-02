@@ -193,26 +193,25 @@ class EventList extends ConsumerWidget {
             ),
           );
         },
-        onDismissed: (_) {
-          if (event.calendarId != null) {
-            ref
+        onDismissed: (_) async {
+          if (event.calendarId == null) return;
+          try {
+            await ref
                 .read(calendarMutationsProvider.notifier)
                 .deleteEventOptimistic(
                   calendarId: event.calendarId!,
                   eventId: event.id,
-                )
-                .then((result) {
-              if (!context.mounted) return;
-              if (result.isFailure) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(result.error ?? 'Failed to delete event'),
-                    backgroundColor: colorScheme.error,
-                    duration: AppDurations.snackbar,
-                  ),
                 );
-              }
-            });
+          } catch (e) {
+            if (context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text('Failed to delete event: $e'),
+                  backgroundColor: colorScheme.error,
+                  duration: AppDurations.snackbar,
+                ),
+              );
+            }
           }
         },
         child: item,
