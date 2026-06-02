@@ -26,6 +26,7 @@ class RestApiAuthService implements AuthService {
   String? _refreshToken;
   String? _userId;
   String? _pendingVerificationEmail;
+  Future<bool>? _refreshInFlight;
   final _authStateController = StreamController<AuthState>.broadcast();
 
   RestApiAuthService({
@@ -222,7 +223,7 @@ class RestApiAuthService implements AuthService {
 
         // Access token expired/invalid - try refreshing
         if (_refreshToken != null) {
-          final refreshed = await _tryRefreshToken();
+          final refreshed = await refreshAccessToken();
           if (refreshed) {
             _authStateController.add(AuthState.authenticated);
             return true;
@@ -258,6 +259,15 @@ class RestApiAuthService implements AuthService {
       // Timeout, network error, or invalid token - treat as invalid
       return false;
     }
+  }
+
+  @override
+  Future<bool> refreshAccessToken() {
+    // Single-flight: concurrent callers (e.g. a burst of API requests all
+    // hitting 401 at once) share one refresh attempt instead of each firing
+    // their own and racing to rotate the refresh token.
+    return _refreshInFlight ??=
+        _tryRefreshToken().whenComplete(() => _refreshInFlight = null);
   }
 
   /// Attempt to refresh the access token using the refresh token.

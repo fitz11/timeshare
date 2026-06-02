@@ -20,6 +20,7 @@ final friendRequestRepositoryProvider = Provider<FriendRequestRepository>((ref) 
   final apiClient = HttpApiClient(
     baseUrl: config.apiBaseUrl,
     getAccessToken: () => authService.accessToken,
+    onRefresh: authService.refreshAccessToken,
   );
 
   return LoggedFriendRequestRepository(

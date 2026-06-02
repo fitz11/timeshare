@@ -39,6 +39,9 @@ class MockAuthService implements AuthService {
   String? get currentUserId => _userId;
 
   @override
+  Future<bool> refreshAccessToken() async => _accessToken != null;
+
+  @override
   Stream<AuthState> get authStateStream => _authStateController.stream;
 
   @override

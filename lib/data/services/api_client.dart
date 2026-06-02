@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:http/http.dart' as http;
+import 'package:timeshare/constants/constants.dart';
 import 'package:timeshare/utils/error_utils.dart';
 
 /// Exception thrown when an API request fails.
@@ -53,6 +54,10 @@ abstract class ApiClient {
 /// Callback type for retrieving the current access token.
 typedef AccessTokenProvider = String? Function();
 
+/// Callback type for refreshing an expired access token.
+/// Returns true if a new access token was obtained.
+typedef TokenRefresher = Future<bool> Function();
+
 /// HTTP implementation of [ApiClient] using package:http.
 ///
 /// Handles:
@@ -66,12 +71,15 @@ class HttpApiClient implements ApiClient {
   final String baseUrl;
   final http.Client _httpClient;
   final AccessTokenProvider _getAccessToken;
+  final TokenRefresher? _onRefresh;
 
   HttpApiClient({
     required this.baseUrl,
     required AccessTokenProvider getAccessToken,
+    TokenRefresher? onRefresh,
     http.Client? httpClient,
   })  : _getAccessToken = getAccessToken,
+        _onRefresh = onRefresh,
         _httpClient = httpClient ?? http.Client();
 
   Map<String, String> get _defaultHeaders => {
@@ -92,24 +100,22 @@ class HttpApiClient implements ApiClient {
     String method,
     String path, {
     String? body,
+    bool isRetry = false,
   }) async {
     final uri = Uri.parse('$baseUrl$path');
-    final headers = _buildHeaders();
+    var response = await _send(method, uri, body);
 
-    final http.Response response;
-    switch (method) {
-      case 'GET':
-        response = await _httpClient.get(uri, headers: headers);
-      case 'POST':
-        response = await _httpClient.post(uri, headers: headers, body: body);
-      case 'PUT':
-        response = await _httpClient.put(uri, headers: headers, body: body);
-      case 'PATCH':
-        response = await _httpClient.patch(uri, headers: headers, body: body);
-      case 'DELETE':
-        response = await _httpClient.delete(uri, headers: headers);
-      default:
-        throw ArgumentError('Unsupported HTTP method: $method');
+    // If the access token expired mid-session, transparently refresh it once
+    // and replay the request. Without this, an expired token leaves the app
+    // stuck on 401s (reads silently stall, writes fail) until a restart.
+    if (response.statusCode == ApiConstants.statusUnauthorized &&
+        !isRetry &&
+        _onRefresh != null &&
+        _getAccessToken() != null) {
+      final refreshed = await _onRefresh();
+      if (refreshed) {
+        return _request(method, path, body: body, isRetry: true);
+      }
     }
 
     final responseBody = response.body;
@@ -129,6 +135,24 @@ class HttpApiClient implements ApiClient {
       body: responseBody,
       headers: responseHeaders,
     );
+  }
+
+  Future<http.Response> _send(String method, Uri uri, String? body) async {
+    final headers = _buildHeaders();
+    switch (method) {
+      case 'GET':
+        return _httpClient.get(uri, headers: headers);
+      case 'POST':
+        return _httpClient.post(uri, headers: headers, body: body);
+      case 'PUT':
+        return _httpClient.put(uri, headers: headers, body: body);
+      case 'PATCH':
+        return _httpClient.patch(uri, headers: headers, body: body);
+      case 'DELETE':
+        return _httpClient.delete(uri, headers: headers);
+      default:
+        throw ArgumentError('Unsupported HTTP method: $method');
+    }
   }
 
   String _extractErrorMessage(String body, int statusCode) {

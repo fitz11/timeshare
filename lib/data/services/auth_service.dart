@@ -12,6 +12,13 @@ abstract class AuthService {
   /// Used for Authorization header in API requests.
   String? get accessToken;
 
+  /// Attempt to refresh the access token using the stored refresh token.
+  ///
+  /// Returns true if a new access token was obtained. Implementations should
+  /// be safe to call concurrently — overlapping calls share a single refresh
+  /// attempt so a burst of 401s doesn't trigger a refresh storm.
+  Future<bool> refreshAccessToken();
+
   /// Stream of authentication state changes.
   Stream<AuthState> get authStateStream;
 

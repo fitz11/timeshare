@@ -19,6 +19,7 @@ final userRepositoryProvider = Provider<LoggedUserRepository>((ref) {
   final apiClient = HttpApiClient(
     baseUrl: config.apiBaseUrl,
     getAccessToken: () => authService.accessToken,
+    onRefresh: authService.refreshAccessToken,
   );
 
   return LoggedUserRepository(
@@ -147,6 +148,9 @@ class CurrentUserNotifier extends AsyncNotifier<AppUser?> {
       await repo.deleteUserAccount();
     } catch (e, st) {
       state = AsyncValue.error(e, st);
+      // Rethrow so the caller (UI) can surface the failure; on success the
+      // repository signs out, which AuthGate observes to navigate away.
+      rethrow;
     }
   }
 }

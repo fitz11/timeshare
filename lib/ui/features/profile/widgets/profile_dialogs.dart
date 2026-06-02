@@ -512,6 +512,122 @@ class _PasswordStrengthIndicator extends StatelessWidget {
   }
 }
 
+/// Shows a confirmation dialog for permanently deleting the user's account.
+///
+/// Requires the user to type a confirmation word before the destructive
+/// action is enabled. On success the account is deleted server-side and the
+/// session is cleared; [AuthGate] then routes back to the login screen.
+void showDeleteAccountDialog(BuildContext context, WidgetRef ref) {
+  showDialog(
+    context: context,
+    builder: (context) => _DeleteAccountDialog(ref: ref),
+  );
+}
+
+class _DeleteAccountDialog extends StatefulWidget {
+  final WidgetRef ref;
+
+  const _DeleteAccountDialog({required this.ref});
+
+  @override
+  State<_DeleteAccountDialog> createState() => _DeleteAccountDialogState();
+}
+
+class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
+  static const _confirmationWord = 'DELETE';
+
+  final _controller = TextEditingController();
+  bool _isLoading = false;
+
+  bool get _canDelete =>
+      _controller.text.trim().toUpperCase() == _confirmationWord;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    setState(() => _isLoading = true);
+
+    try {
+      await widget.ref.read(currentUserProvider.notifier).deleteAccount();
+      // On success the auth state flips to unauthenticated and AuthGate
+      // navigates away; just close the dialog here.
+      if (mounted) Navigator.pop(context);
+    } catch (e) {
+      if (mounted) {
+        setState(() => _isLoading = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to delete account: ${formatError(e)}'),
+            backgroundColor: Theme.of(context).colorScheme.error,
+            duration: AppDurations.snackbar,
+          ),
+        );
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return AlertDialog(
+      title: const Text('Delete Account'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'This permanently deletes your account, the calendars you own, '
+            'and all of their events. Calendars shared with you will no longer '
+            'appear. This action cannot be undone.',
+          ),
+          const SizedBox(height: 16),
+          Text(
+            'Type "$_confirmationWord" to confirm.',
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: colorScheme.error,
+                ),
+          ),
+          const SizedBox(height: 8),
+          TextField(
+            controller: _controller,
+            autofocus: true,
+            enabled: !_isLoading,
+            textCapitalization: TextCapitalization.characters,
+            decoration: const InputDecoration(
+              hintText: _confirmationWord,
+            ),
+            onChanged: (_) => setState(() {}),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: _isLoading ? null : () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: (_canDelete && !_isLoading) ? _submit : null,
+          style: FilledButton.styleFrom(
+            backgroundColor: colorScheme.error,
+          ),
+          child: _isLoading
+              ? const SizedBox(
+                  height: 16,
+                  width: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Text('Delete Account'),
+        ),
+      ],
+    );
+  }
+}
+
 /// Shows a dialog to change the user's email address.
 void showChangeEmailDialog(
   BuildContext context,

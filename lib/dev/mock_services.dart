@@ -58,6 +58,13 @@ class MockAuthService implements AuthService {
   }
 
   @override
+  Future<bool> refreshAccessToken() async {
+    // Mock tokens never expire; a "refresh" succeeds as long as we're signed in.
+    print('[MockAuthService] refreshAccessToken() called');
+    return _accessToken != null;
+  }
+
+  @override
   Stream<AuthState> get authStateStream {
     print('[MockAuthService] authStateStream getter called - returning stream');
     return _authStateController.stream;

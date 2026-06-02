@@ -366,6 +366,27 @@ class ProfilePage extends ConsumerWidget {
               ),
             ),
 
+            const SizedBox(height: 12),
+
+            // Delete Account Button
+            Card(
+              child: ListTile(
+                leading: Icon(
+                  Icons.delete_forever_outlined,
+                  color: colorScheme.error,
+                ),
+                title: Text(
+                  'Delete Account',
+                  style: TextStyle(
+                    color: colorScheme.error,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                subtitle: const Text('Permanently delete your account and data'),
+                onTap: () => showDeleteAccountDialog(context, ref),
+              ),
+            ),
+
             const SizedBox(height: 32),
 
             // Version Info

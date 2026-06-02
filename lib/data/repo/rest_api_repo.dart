@@ -131,11 +131,10 @@ class RestApiRepository with PollingMixin implements CalendarRepository {
   }
 
   Future<List<Event>> _fetchEventsForMultipleCalendars(List<String> calendarIds) async {
-    final events = <Event>[];
-    for (final id in calendarIds) {
-      events.addAll(await getEventsForCalendar(id));
-    }
-    return events;
+    // Fetch all calendars' events concurrently rather than serially so total
+    // latency is one round-trip, not the sum across every selected calendar.
+    final results = await Future.wait(calendarIds.map(getEventsForCalendar));
+    return results.expand((events) => events).toList();
   }
 
   @override
