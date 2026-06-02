@@ -5,7 +5,7 @@ import 'package:timeshare/data/models/ownership_transfer/ownership_transfer_requ
 /// Abstract interface for calendar ownership transfer operations.
 ///
 /// This abstraction allows swapping between different backend implementations
-/// (Firebase, REST API, etc.) without changing the consuming code.
+/// without changing the consuming code.
 abstract class OwnershipTransferRepository {
   /// Get all pending transfer requests sent TO the current user.
   Future<List<OwnershipTransferRequest>> getIncomingTransfers();

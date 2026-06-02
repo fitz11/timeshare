@@ -5,7 +5,7 @@ import 'package:timeshare/data/models/friend_request/friend_request.dart';
 /// Abstract interface for friend request operations.
 ///
 /// This abstraction allows swapping between different backend implementations
-/// (Firebase, REST API, etc.) without changing the consuming code.
+/// without changing the consuming code.
 abstract class FriendRequestRepository {
   /// Get all pending friend requests sent TO the current user.
   Future<List<FriendRequest>> getIncomingRequests();

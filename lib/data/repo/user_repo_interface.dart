@@ -5,7 +5,7 @@ import 'package:timeshare/data/models/user/app_user.dart';
 /// Abstract interface for user data operations.
 ///
 /// This abstraction allows swapping between different backend implementations
-/// (Firebase, REST API, etc.) without changing the consuming code.
+/// without changing the consuming code.
 abstract class UserRepositoryInterface {
   /// The currently authenticated user's ID, or null if not authenticated.
   String? get currentUserId;

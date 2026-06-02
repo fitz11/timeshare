@@ -3,7 +3,7 @@
 /// Abstract interface for authentication services.
 ///
 /// This abstraction allows swapping between different auth implementations
-/// (Firebase Auth, REST API with OAuth2, etc.) without changing the consuming code.
+/// without changing the consuming code.
 abstract class AuthService {
   /// The currently authenticated user's ID, or null if not authenticated.
   String? get currentUserId;
