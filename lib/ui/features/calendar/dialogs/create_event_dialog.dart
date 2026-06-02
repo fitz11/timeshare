@@ -2,21 +2,16 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:table_calendar/table_calendar.dart';
 import 'package:timeshare/constants/constants.dart';
 import 'package:timeshare/data/models/event/event.dart';
-import 'package:timeshare/data/models/event/event_recurrence.dart';
-import 'package:intl/intl.dart';
-import 'package:timeshare/data/enums.dart';
 import 'package:timeshare/providers/cal/cal_providers.dart';
 import 'package:timeshare/services/logging/app_logger.dart';
-import 'package:timeshare/ui/core/widgets/event_color_selector.dart';
-import 'package:timeshare/ui/core/widgets/event_shape_selector.dart';
+import 'package:timeshare/ui/features/calendar/widgets/event_form.dart';
 
 final _logger = AppLogger();
 const _tag = 'CreateEventDialog';
 
-/// Dialog for creating a new event
+/// Dialog for creating a new event.
 class CreateEventDialog extends ConsumerStatefulWidget {
   final String calendarId;
   final String calendarName;
@@ -32,94 +27,27 @@ class CreateEventDialog extends ConsumerStatefulWidget {
 }
 
 class _CreateEventDialogState extends ConsumerState<CreateEventDialog> {
+  final _formKey = GlobalKey<EventFormState>();
   bool _canSubmit = false;
-  EventShape _selectedShape = EventShape.circle;
-  Color _selectedColor = Colors.black;
-  EventRecurrence _selectedRecurrence = EventRecurrence.none;
-  DateTime? _recurrenceEndDate;
-  bool _repeatIndefinitely = false;
-
-  late TextEditingController _eventNameController;
-  late TextEditingController _dateController;
-  late TextEditingController _timeController;
-  DateTime? _selectedDate;
-  TimeOfDay? _selectedTime;
-
-  @override
-  void initState() {
-    super.initState();
-    _eventNameController = TextEditingController();
-    _selectedDate = normalizeDate(DateTime.now());
-    _selectedTime = TimeOfDay.now();
-    _dateController = TextEditingController(
-      text: DateFormat.yMMMd().format(_selectedDate!),
-    );
-    _timeController = TextEditingController();
-    // Initialize time controller after context is available
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        _timeController.text = _selectedTime!.format(context);
-      }
-    });
-  }
-
-  @override
-  void dispose() {
-    _eventNameController.dispose();
-    _dateController.dispose();
-    _timeController.dispose();
-    super.dispose();
-  }
-
-  void _updateCanSubmit() {
-    setState(() {
-      _canSubmit =
-          _selectedDate != null && _eventNameController.text.isNotEmpty;
-    });
-  }
 
   void _onSubmitted() {
-    String selectedName = _eventNameController.text.trim();
-    if (selectedName.isEmpty || _selectedDate == null) return;
+    final values = _formKey.currentState?.currentValues();
+    if (values == null || values.name.isEmpty) return;
 
-    // Combine date and time
-    DateTime eventDateTime = _selectedDate!;
-    if (_selectedTime != null) {
-      eventDateTime = DateTime(
-        _selectedDate!.year,
-        _selectedDate!.month,
-        _selectedDate!.day,
-        _selectedTime!.hour,
-        _selectedTime!.minute,
-      );
-    }
-
-    // Determine end date
-    DateTime? endDate;
-    if (_selectedRecurrence != EventRecurrence.none) {
-      if (_repeatIndefinitely) {
-        endDate = DateConstants.indefiniteRecurrenceDate;
-      } else {
-        endDate = _recurrenceEndDate;
-      }
-    }
-
-    Event newEvent = Event(
+    final newEvent = Event(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
-      name: selectedName,
-      time: eventDateTime,
-      color: _selectedColor,
-      shape: _selectedShape,
-      recurrence: _selectedRecurrence,
-      recurrenceEndDate: endDate,
+      name: values.name,
+      time: values.time,
+      color: values.color,
+      shape: values.shape,
+      recurrence: values.recurrence,
+      recurrenceEndDate: values.recurrenceEndDate,
     );
 
     _logger.info('Creating event: ${newEvent.name}', tag: _tag);
 
-    // Close dialog immediately (optimistic)
+    // Close dialog immediately (optimistic), then run the mutation.
     Navigator.pop(context);
-
-    // Fire mutation in background
     _addEventAsync(newEvent);
   }
 
@@ -142,71 +70,12 @@ class _CreateEventDialogState extends ConsumerState<CreateEventDialog> {
     }
   }
 
-  Future<void> _pickDate(BuildContext context) async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _selectedDate ?? DateTime.now(),
-      firstDate: DateTime.now(),
-      lastDate: DateTime(DateConstants.datePickerMaxYear),
-    );
-    if (picked != null) {
-      setState(() {
-        _selectedDate = normalizeDate(picked);
-        _dateController.text = DateFormat.yMMMd().format(_selectedDate!);
-        _updateCanSubmit();
-      });
-    }
-  }
-
-  Future<void> _pickTime(BuildContext context) async {
-    final picked = await showTimePicker(
-      context: context,
-      initialTime: _selectedTime ?? TimeOfDay.now(),
-    );
-    if (picked != null) {
-      setState(() {
-        _selectedTime = picked;
-        _timeController.text = picked.format(context);
-      });
-    }
-  }
-
-  Future<void> _pickRecurrenceEndDate(BuildContext context) async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _recurrenceEndDate ?? _selectedDate?.add(AppDurations.defaultRecurrenceOffset) ?? DateTime.now().add(AppDurations.defaultRecurrenceOffset),
-      firstDate: _selectedDate ?? DateTime.now(),
-      lastDate: DateTime(DateConstants.datePickerMaxYear),
-    );
-    if (picked != null) {
-      setState(() {
-        _recurrenceEndDate = normalizeDate(picked);
-      });
-    }
-  }
-
-
-  String _recurrenceToLabel(EventRecurrence recurrence) {
-    switch (recurrence) {
-      case EventRecurrence.none:
-        return 'Does not repeat';
-      case EventRecurrence.daily:
-        return 'Daily';
-      case EventRecurrence.weekly:
-        return 'Weekly';
-      case EventRecurrence.monthly:
-        return 'Monthly';
-      case EventRecurrence.yearly:
-        return 'Yearly';
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return Dialog(
       child: ConstrainedBox(
         constraints: BoxConstraints(
-          maxWidth: 500,
+          maxWidth: LayoutConstants.dialogMaxWidth,
           maxHeight: MediaQuery.of(context).size.height * 0.9,
         ),
         child: Column(
@@ -232,167 +101,14 @@ class _CreateEventDialogState extends ConsumerState<CreateEventDialog> {
             ),
             const Divider(height: 1),
 
-            // Content
+            // Form
             Flexible(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(16.0),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    // Event name field
-                    TextField(
-                      decoration: const InputDecoration(
-                        labelText: 'Event Name',
-                        border: OutlineInputBorder(),
-                        prefixIcon: Icon(Icons.event),
-                      ),
-                      controller: _eventNameController,
-                      onChanged: (_) => _updateCanSubmit(),
-                      textCapitalization: TextCapitalization.words,
-                    ),
-                    const SizedBox(height: 16),
-
-                    // Date and Time row
-                    Row(
-                      children: [
-                        // Date picker field
-                        Expanded(
-                          flex: 3,
-                          child: TextField(
-                            controller: _dateController,
-                            readOnly: true,
-                            decoration: const InputDecoration(
-                              labelText: 'Date',
-                              border: OutlineInputBorder(),
-                              prefixIcon: Icon(Icons.calendar_today),
-                            ),
-                            onTap: () => _pickDate(context),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        // Time picker field
-                        Expanded(
-                          flex: 2,
-                          child: TextField(
-                            controller: _timeController,
-                            readOnly: true,
-                            decoration: const InputDecoration(
-                              labelText: 'Time',
-                              border: OutlineInputBorder(),
-                              prefixIcon: Icon(Icons.access_time),
-                            ),
-                            onTap: () => _pickTime(context),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-
-                    // Recurrence dropdown
-                    DropdownMenu<EventRecurrence>(
-                      initialSelection: _selectedRecurrence,
-                      expandedInsets: EdgeInsets.zero,
-                      leadingIcon: const Icon(Icons.repeat),
-                      label: const Text('Repeat'),
-                      dropdownMenuEntries: EventRecurrence.values.map((recurrence) {
-                        return DropdownMenuEntry(
-                          value: recurrence,
-                          label: _recurrenceToLabel(recurrence),
-                        );
-                      }).toList(),
-                      onSelected: (value) {
-                        setState(() {
-                          _selectedRecurrence = value ?? EventRecurrence.none;
-                          if (_selectedRecurrence == EventRecurrence.none) {
-                            _recurrenceEndDate = null;
-                            _repeatIndefinitely = false;
-                          }
-                        });
-                      },
-                    ),
-
-                    // Recurrence end date (only show if recurrence is set)
-                    if (_selectedRecurrence != EventRecurrence.none) ...[
-                      const SizedBox(height: 12),
-                      // Repeat indefinitely checkbox
-                      CheckboxListTile(
-                        title: const Text('Repeat indefinitely'),
-                        value: _repeatIndefinitely,
-                        onChanged: (value) {
-                          setState(() {
-                            _repeatIndefinitely = value ?? false;
-                            if (_repeatIndefinitely) {
-                              _recurrenceEndDate = null;
-                            }
-                          });
-                        },
-                        contentPadding: EdgeInsets.zero,
-                        controlAffinity: ListTileControlAffinity.leading,
-                      ),
-                      if (!_repeatIndefinitely) ...[
-                        const SizedBox(height: 8),
-                        InkWell(
-                          onTap: () => _pickRecurrenceEndDate(context),
-                          child: InputDecorator(
-                            decoration: const InputDecoration(
-                              labelText: 'End Date',
-                              border: OutlineInputBorder(),
-                              prefixIcon: Icon(Icons.event_busy),
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(
-                                  _recurrenceEndDate != null
-                                      ? DateFormat.yMMMd().format(_recurrenceEndDate!)
-                                      : 'No end date',
-                                  style: TextStyle(
-                                    color: _recurrenceEndDate != null
-                                        ? null
-                                        : Theme.of(context).hintColor,
-                                  ),
-                                ),
-                                if (_recurrenceEndDate != null)
-                                  IconButton(
-                                    icon: const Icon(Icons.clear, size: 18),
-                                    onPressed: () {
-                                      setState(() {
-                                        _recurrenceEndDate = null;
-                                      });
-                                    },
-                                    padding: EdgeInsets.zero,
-                                    constraints: const BoxConstraints(),
-                                  ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ],
-                    const SizedBox(height: 16),
-
-                    // Shape selector
-                    EventShapeSelector(
-                      selectedShape: _selectedShape,
-                      onShapeSelected: (shape) {
-                        setState(() {
-                          _selectedShape = shape;
-                        });
-                      },
-                    ),
-                    const SizedBox(height: 16),
-
-                    // Color selector
-                    EventColorSelector(
-                      selectedColor: _selectedColor,
-                      onColorSelected: (color) {
-                        setState(() {
-                          _selectedColor = color;
-                        });
-                      },
-                    ),
-                  ],
+                child: EventForm(
+                  key: _formKey,
+                  onValidityChanged: (valid) =>
+                      setState(() => _canSubmit = valid),
                 ),
               ),
             ),
