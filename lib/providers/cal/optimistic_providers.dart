@@ -6,7 +6,6 @@ import 'package:timeshare/data/models/event/event.dart';
 import 'package:timeshare/providers/cal/calendar_stream_providers.dart';
 import 'package:timeshare/providers/shared/optimistic_merger.dart';
 import 'package:timeshare/providers/shared/optimistic_notifier.dart';
-import 'package:timeshare/services/logging/app_logger.dart';
 
 // ============================================================================
 // OPTIMISTIC STATE
@@ -55,38 +54,8 @@ final optimisticCalendarsProvider =
 
 /// Pending event operations for optimistic UI updates.
 class OptimisticEvents extends OptimisticNotifier<Event> {
-  static const _tag = 'OptimisticEvents';
-
   @override
   String getId(Event item) => item.id;
-
-  @override
-  OptimisticState<Event> build() {
-    ref.keepAlive();
-    AppLogger().debug('build() called', tag: _tag);
-    return const OptimisticState();
-  }
-
-  @override
-  void addPending(Event item) {
-    AppLogger().debug('addPending: ${item.name} (id: ${item.id})', tag: _tag);
-    super.addPending(item);
-    AppLogger().debug('pending count after add: ${state.pending.length}', tag: _tag);
-  }
-
-  @override
-  void addDeleting(String id) {
-    AppLogger().debug('addDeleting: $id', tag: _tag);
-    super.addDeleting(id);
-    AppLogger().debug('deleting count after add: ${state.deleting.length}', tag: _tag);
-  }
-
-  @override
-  void removeDeleting(String id) {
-    AppLogger().debug('removeDeleting: $id', tag: _tag);
-    super.removeDeleting(id);
-    AppLogger().debug('deleting count after remove: ${state.deleting.length}', tag: _tag);
-  }
 }
 
 final optimisticEventsProvider =

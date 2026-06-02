@@ -9,7 +9,6 @@ import 'package:timeshare/providers/cal/events_stream_providers.dart';
 import 'package:timeshare/providers/cal/optimistic_providers.dart';
 import 'package:timeshare/providers/cal/ui_state_providers.dart';
 import 'package:timeshare/providers/shared/optimistic_merger.dart';
-import 'package:timeshare/services/logging/app_logger.dart';
 
 // ============================================================================
 // EVENTS WITH OPTIMISTIC
@@ -18,24 +17,15 @@ import 'package:timeshare/services/logging/app_logger.dart';
 /// Events with optimistic updates merged in.
 /// Use this instead of eventsForSelectedCalendarsProvider for UI that should show optimistic state.
 final eventsWithOptimisticProvider = Provider<AsyncValue<List<Event>>>((ref) {
-  const tag = 'EventsWithOptimistic';
   ref.keepAlive();
   final eventsAsync = ref.watch(eventsForSelectedCalendarsProvider);
   final optimistic = ref.watch(optimisticEventsProvider);
 
-  AppLogger().debug(
-    'rebuild - pending: ${optimistic.pending.length}, deleting: ${optimistic.deleting.length}, eventsAsync: ${eventsAsync.runtimeType}',
-    tag: tag,
-  );
-
   return eventsAsync.when(
-    data: (events) => _mergeEventsWithOptimistic(ref, events, optimistic, tag),
-    loading: () {
-      AppLogger().debug('loading - showing ${optimistic.pending.length} pending events', tag: tag);
-      return optimistic.pending.isNotEmpty
-          ? AsyncData(optimistic.pending)
-          : const AsyncLoading();
-    },
+    data: (events) => _mergeEventsWithOptimistic(ref, events, optimistic),
+    loading: () => optimistic.pending.isNotEmpty
+        ? AsyncData(optimistic.pending)
+        : const AsyncLoading(),
     error: (e, st) => AsyncError(e, st),
   );
 });
@@ -45,16 +35,7 @@ AsyncValue<List<Event>> _mergeEventsWithOptimistic(
   Ref ref,
   List<Event> events,
   OptimisticState<Event> optimistic,
-  String tag,
 ) {
-  final deletedCount = events.where((e) => optimistic.deleting.contains(e.id)).length;
-  if (deletedCount > 0) {
-    AppLogger().debug(
-      'filtering out $deletedCount events with IDs in deleting set: ${optimistic.deleting}',
-      tag: tag,
-    );
-  }
-
   final result = mergeOptimisticState(
     serverData: events,
     optimistic: optimistic,
@@ -62,21 +43,13 @@ AsyncValue<List<Event>> _mergeEventsWithOptimistic(
     trackCleanup: true,
   );
 
-  _scheduleOptimisticCleanup(ref, result, tag);
+  _scheduleOptimisticCleanup(ref, result);
 
-  AppLogger().debug(
-    'data: server=${events.length}, merged=${result.merged.length}',
-    tag: tag,
-  );
   return AsyncData(result.merged);
 }
 
 /// Schedules cleanup of resolved optimistic entries.
-void _scheduleOptimisticCleanup(
-  Ref ref,
-  MergeResult<Event> result,
-  String tag,
-) {
+void _scheduleOptimisticCleanup(Ref ref, MergeResult<Event> result) {
   if (result.resolvedPendingIds.isEmpty && result.staleDeletingIds.isEmpty) {
     return;
   }
@@ -89,18 +62,6 @@ void _scheduleOptimisticCleanup(
     for (final id in result.staleDeletingIds) {
       notifier.removeDeleting(id);
       notifier.removePending(id);
-    }
-    if (result.resolvedPendingIds.isNotEmpty) {
-      AppLogger().debug(
-        'cleaned up ${result.resolvedPendingIds.length} resolved pending events',
-        tag: tag,
-      );
-    }
-    if (result.staleDeletingIds.isNotEmpty) {
-      AppLogger().debug(
-        'cleaned up ${result.staleDeletingIds.length} confirmed deletions',
-        tag: tag,
-      );
     }
   });
 }
@@ -151,11 +112,9 @@ class VisibleEvents {
 /// Expanded events map - memoized recurrence expansion.
 /// Only recomputes when events actually change, not on filter/day changes.
 final expandedEventsMapProvider = Provider<Map<DateTime, List<Event>>>((ref) {
-  const tag = 'ExpandedEventsMap';
   ref.keepAlive();
   final eventsAsync = ref.watch(eventsWithOptimisticProvider);
   final events = eventsAsync.value ?? [];
-  AppLogger().debug('rebuild - input events: ${events.length}', tag: tag);
 
   final horizon = DateTime.now().add(AppDurations.eventHorizon);
   final eventMap = <DateTime, List<Event>>{};
