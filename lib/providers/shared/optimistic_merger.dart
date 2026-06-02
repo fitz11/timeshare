@@ -2,71 +2,33 @@
 
 import 'package:timeshare/providers/cal/optimistic_providers.dart';
 
-/// Result of merging server data with optimistic state.
-class MergeResult<T> {
-  final List<T> merged;
-  final Set<String> resolvedPendingIds;
-  final Set<String> staleDeletingIds;
-
-  const MergeResult({
-    required this.merged,
-    this.resolvedPendingIds = const {},
-    this.staleDeletingIds = const {},
-  });
-}
-
-/// Merges server data with optimistic state.
+/// Merges server data with optimistic state into the list the UI should show:
+/// 1. hide items currently being deleted,
+/// 2. replace items that have a pending (created/updated) version,
+/// 3. append pending items the server hasn't returned yet.
 ///
-/// This function handles the common pattern of:
-/// 1. Filtering out items being deleted
-/// 2. Replacing items with pending updates
-/// 3. Adding new pending items
-/// 4. Identifying resolved/stale optimistic entries for cleanup
-///
-/// [serverData] - List of items from the server
-/// [optimistic] - Current optimistic state
-/// [getId] - Function to extract ID from an item
-/// [trackCleanup] - Whether to track IDs that need cleanup (for events)
-MergeResult<T> mergeOptimisticState<T>({
+/// This is a pure function. Retiring resolved-pending and confirmed-deleted
+/// entries from the optimistic state is the owning [OptimisticNotifier]'s job,
+/// driven by incoming server data — not a side effect of merging.
+List<T> mergeOptimisticState<T>({
   required List<T> serverData,
   required OptimisticState<T> optimistic,
   required String Function(T) getId,
-  bool trackCleanup = false,
 }) {
-  // Filter out items being deleted
-  var filtered = serverData
-      .where((item) => !optimistic.deleting.contains(getId(item)))
-      .toList();
+  final pendingById = {for (final p in optimistic.pending) getId(p): p};
 
-  // Get IDs of pending items (both new and updates)
-  final pendingIds = optimistic.pending.map(getId).toSet();
+  // Server items, with deletions hidden and pending versions swapped in.
+  final merged = <T>[
+    for (final item in serverData)
+      if (!optimistic.deleting.contains(getId(item)))
+        pendingById[getId(item)] ?? item,
+  ];
 
-  // Track cleanup IDs if requested
-  Set<String> resolvedPendingIds = const {};
-  Set<String> staleDeletingIds = const {};
-
-  if (trackCleanup) {
-    final serverIds = serverData.map(getId).toSet();
-    resolvedPendingIds = pendingIds.intersection(serverIds);
-    staleDeletingIds = optimistic.deleting.difference(serverIds);
-  }
-
-  // Replace items that have pending updates
-  filtered = filtered.map((item) {
-    final id = getId(item);
-    if (pendingIds.contains(id)) {
-      return optimistic.pending.firstWhere((p) => getId(p) == id);
-    }
-    return item;
-  }).toList();
-
-  // Add truly new pending items (not updates to existing items)
-  final existingIds = filtered.map(getId).toSet();
-  final newPending = optimistic.pending.where((item) => !existingIds.contains(getId(item)));
-
-  return MergeResult(
-    merged: [...filtered, ...newPending],
-    resolvedPendingIds: resolvedPendingIds,
-    staleDeletingIds: staleDeletingIds,
+  // Append pending items the server hasn't surfaced yet (e.g. just-created).
+  final existingIds = merged.map(getId).toSet();
+  merged.addAll(
+    optimistic.pending.where((p) => !existingIds.contains(getId(p))),
   );
+
+  return merged;
 }

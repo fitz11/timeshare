@@ -22,49 +22,17 @@ final eventsWithOptimisticProvider = Provider<AsyncValue<List<Event>>>((ref) {
   final optimistic = ref.watch(optimisticEventsProvider);
 
   return eventsAsync.when(
-    data: (events) => _mergeEventsWithOptimistic(ref, events, optimistic),
+    data: (events) => AsyncData(mergeOptimisticState(
+      serverData: events,
+      optimistic: optimistic,
+      getId: (e) => e.id,
+    )),
     loading: () => optimistic.pending.isNotEmpty
         ? AsyncData(optimistic.pending)
         : const AsyncLoading(),
     error: (e, st) => AsyncError(e, st),
   );
 });
-
-/// Merges server events with optimistic state and schedules cleanup.
-AsyncValue<List<Event>> _mergeEventsWithOptimistic(
-  Ref ref,
-  List<Event> events,
-  OptimisticState<Event> optimistic,
-) {
-  final result = mergeOptimisticState(
-    serverData: events,
-    optimistic: optimistic,
-    getId: (e) => e.id,
-    trackCleanup: true,
-  );
-
-  _scheduleOptimisticCleanup(ref, result);
-
-  return AsyncData(result.merged);
-}
-
-/// Schedules cleanup of resolved optimistic entries.
-void _scheduleOptimisticCleanup(Ref ref, MergeResult<Event> result) {
-  if (result.resolvedPendingIds.isEmpty && result.staleDeletingIds.isEmpty) {
-    return;
-  }
-
-  Future.microtask(() {
-    final notifier = ref.read(optimisticEventsProvider.notifier);
-    for (final id in result.resolvedPendingIds) {
-      notifier.removePending(id);
-    }
-    for (final id in result.staleDeletingIds) {
-      notifier.removeDeleting(id);
-      notifier.removePending(id);
-    }
-  });
-}
 
 // ============================================================================
 // VISIBLE EVENTS
