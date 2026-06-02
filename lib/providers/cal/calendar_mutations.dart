@@ -131,35 +131,6 @@ class CalendarMutations extends Notifier<void> {
     }
   }
 
-  // Legacy methods kept for compatibility
-  Future<void> addCalendar({
-    required String ownerUid,
-    required String name,
-  }) async {
-    final calendar = Calendar(
-      id: _uuid.v4(),
-      owner: ownerUid,
-      name: name,
-    );
-    await _repo.createCalendar(calendar);
-  }
-
-  Future<Event> addEvent({
-    required String calendarId,
-    required Event event,
-  }) async {
-    final eventToAdd = event.id.isEmpty
-        ? event.copyWith(id: _uuid.v4())
-        : event;
-    return await _repo.addEvent(calendarId, eventToAdd);
-  }
-
-  Future<Event> updateEvent({
-    required String calendarId,
-    required Event event,
-  }) =>
-      _repo.updateEvent(calendarId, event);
-
   /// Update event with optimistic update and conflict handling.
   Future<Event> updateEventOptimistic({
     required String calendarId,
@@ -184,17 +155,6 @@ class CalendarMutations extends Notifier<void> {
     }
   }
 
-  /// Retry an event update with server data as the base.
-  Future<Event> retryEventUpdateWithMerge({
-    required String calendarId,
-    required Event localEvent,
-    required Event serverEvent,
-    required Event Function(Event local, Event server) mergeStrategy,
-  }) async {
-    final mergedEvent = mergeStrategy(localEvent, serverEvent);
-    return await _repo.updateEvent(calendarId, mergedEvent);
-  }
-
   /// Update calendar with optimistic update and conflict handling.
   Future<Calendar> updateCalendar({
     required Calendar calendar,
@@ -216,15 +176,6 @@ class CalendarMutations extends Notifier<void> {
       rethrow;
     }
   }
-
-  Future<void> deleteEvent({
-    required String calendarId,
-    required String eventId,
-  }) =>
-      _repo.deleteEvent(calendarId, eventId);
-
-  Future<void> deleteCalendar(String calendarId) =>
-      _repo.deleteCalendar(calendarId);
 
   Future<void> shareCalendar(
     String calendarId,
