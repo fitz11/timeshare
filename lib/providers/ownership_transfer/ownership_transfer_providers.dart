@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:timeshare/data/models/ownership_transfer/ownership_transfer_request.dart';
 import 'package:timeshare/data/repo/ownership_transfer_repo.dart';
 import 'package:timeshare/data/repo/rest_api_ownership_transfer_repo.dart';
-import 'package:timeshare/data/repo/logged_ownership_transfer_repo.dart';
 import 'package:timeshare/data/services/api_client.dart';
 import 'package:timeshare/providers/auth/auth_providers.dart';
 import 'package:timeshare/providers/cal/cal_providers.dart';
@@ -15,7 +14,6 @@ final ownershipTransferRepositoryProvider =
     Provider<OwnershipTransferRepository>((ref) {
   final config = ref.watch(appConfigProvider);
   final authService = ref.watch(authServiceProvider);
-  final logger = ref.watch(appLoggerProvider);
 
   final apiClient = HttpApiClient(
     baseUrl: config.apiBaseUrl,
@@ -23,10 +21,7 @@ final ownershipTransferRepositoryProvider =
     onRefresh: authService.refreshAccessToken,
   );
 
-  return LoggedOwnershipTransferRepository(
-    RestApiOwnershipTransferRepository(client: apiClient),
-    logger,
-  );
+  return RestApiOwnershipTransferRepository(client: apiClient);
 });
 
 /// Stream of incoming ownership transfer requests (polling-based).

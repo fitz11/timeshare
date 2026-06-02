@@ -6,12 +6,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:timeshare/data/repo/rest_api_repo.dart';
 import 'package:timeshare/data/repo/rest_api_user_repo.dart';
-import 'package:timeshare/data/repo/logged_calendar_repo.dart';
-import 'package:timeshare/data/repo/logged_user_repo.dart';
 import 'package:timeshare/providers/auth/auth_providers.dart';
 import 'package:timeshare/providers/cal/cal_providers.dart';
 import 'package:timeshare/providers/user/user_providers.dart';
-import 'package:timeshare/services/logging/app_logger.dart';
 
 import '../fixtures/mock_rest_services.dart';
 import '../fixtures/test_data.dart';
@@ -48,10 +45,10 @@ ProviderContainer createTestContainer({
     overrides: [
       authServiceProvider.overrideWithValue(mockAuth),
       calendarRepositoryProvider.overrideWithValue(
-        LoggedCalendarRepository(calendarRepo, AppLogger()),
+        calendarRepo,
       ),
       userRepositoryProvider.overrideWithValue(
-        LoggedUserRepository(userRepo, AppLogger()),
+        userRepo,
       ),
     ],
   );
@@ -72,10 +69,10 @@ ProviderContainer createTestContainerWithMocks({
     overrides: [
       authServiceProvider.overrideWithValue(mockAuth),
       calendarRepositoryProvider.overrideWithValue(
-        LoggedCalendarRepository(calendarRepo, AppLogger()),
+        calendarRepo,
       ),
       userRepositoryProvider.overrideWithValue(
-        LoggedUserRepository(userRepo, AppLogger()),
+        userRepo,
       ),
     ],
   );
@@ -113,10 +110,10 @@ ProviderScope createTestProviderScope({
     overrides: [
       authServiceProvider.overrideWithValue(mockAuth),
       calendarRepositoryProvider.overrideWithValue(
-        LoggedCalendarRepository(calendarRepo, AppLogger()),
+        calendarRepo,
       ),
       userRepositoryProvider.overrideWithValue(
-        LoggedUserRepository(userRepo, AppLogger()),
+        userRepo,
       ),
     ],
     child: child,
@@ -139,10 +136,10 @@ ProviderScope createTestProviderScopeWithMocks({
     overrides: [
       authServiceProvider.overrideWithValue(mockAuth),
       calendarRepositoryProvider.overrideWithValue(
-        LoggedCalendarRepository(calendarRepo, AppLogger()),
+        calendarRepo,
       ),
       userRepositoryProvider.overrideWithValue(
-        LoggedUserRepository(userRepo, AppLogger()),
+        userRepo,
       ),
     ],
     child: child,

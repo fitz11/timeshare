@@ -16,10 +16,6 @@ import 'package:timeshare/data/repo/rest_api_repo.dart';
 import 'package:timeshare/data/repo/rest_api_user_repo.dart';
 import 'package:timeshare/data/repo/rest_api_friend_request_repo.dart';
 import 'package:timeshare/data/repo/rest_api_ownership_transfer_repo.dart';
-import 'package:timeshare/data/repo/logged_calendar_repo.dart';
-import 'package:timeshare/data/repo/logged_user_repo.dart';
-import 'package:timeshare/data/repo/logged_friend_request_repo.dart';
-import 'package:timeshare/data/repo/logged_ownership_transfer_repo.dart';
 import 'package:timeshare/providers/auth/auth_providers.dart';
 import 'package:timeshare/providers/cal/cal_providers.dart';
 import 'package:timeshare/providers/user/user_providers.dart';
@@ -87,8 +83,6 @@ void main() async {
   final ownershipTransferRepo = RestApiOwnershipTransferRepository(client: mockApiClient);
   print('[main_mock] RestApiOwnershipTransferRepository created');
 
-  final logger = AppLogger();
-
   print('[main_mock] Creating ProviderScope with overrides...');
   print('[main_mock] - authServiceProvider override');
   print('[main_mock] - calendarRepositoryProvider override');
@@ -101,18 +95,11 @@ void main() async {
     ProviderScope(
       overrides: [
         authServiceProvider.overrideWithValue(mockAuth),
-        calendarRepositoryProvider.overrideWithValue(
-          LoggedCalendarRepository(calendarRepo, logger),
-        ),
-        userRepositoryProvider.overrideWithValue(
-          LoggedUserRepository(userRepo, logger),
-        ),
-        friendRequestRepositoryProvider.overrideWithValue(
-          LoggedFriendRequestRepository(friendRequestRepo, logger),
-        ),
-        ownershipTransferRepositoryProvider.overrideWithValue(
-          LoggedOwnershipTransferRepository(ownershipTransferRepo, logger),
-        ),
+        calendarRepositoryProvider.overrideWithValue(calendarRepo),
+        userRepositoryProvider.overrideWithValue(userRepo),
+        friendRequestRepositoryProvider.overrideWithValue(friendRequestRepo),
+        ownershipTransferRepositoryProvider
+            .overrideWithValue(ownershipTransferRepo),
       ],
       child: const TimeshareMock(),
     ),

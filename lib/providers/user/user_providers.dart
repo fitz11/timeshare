@@ -2,7 +2,7 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:timeshare/data/repo/rest_api_user_repo.dart';
-import 'package:timeshare/data/repo/logged_user_repo.dart';
+import 'package:timeshare/data/repo/user_repo_interface.dart';
 import 'package:timeshare/data/models/user/app_user.dart';
 import 'package:timeshare/data/services/api_client.dart';
 import 'package:timeshare/providers/auth/auth_providers.dart';
@@ -11,10 +11,9 @@ import 'package:timeshare/providers/config/config_providers.dart';
 import 'package:timeshare/services/logging/app_logger.dart';
 
 /// User repository provider - uses REST API.
-final userRepositoryProvider = Provider<LoggedUserRepository>((ref) {
+final userRepositoryProvider = Provider<UserRepositoryInterface>((ref) {
   final config = ref.watch(appConfigProvider);
   final authService = ref.watch(authServiceProvider);
-  final logger = ref.watch(appLoggerProvider);
 
   final apiClient = HttpApiClient(
     baseUrl: config.apiBaseUrl,
@@ -22,12 +21,9 @@ final userRepositoryProvider = Provider<LoggedUserRepository>((ref) {
     onRefresh: authService.refreshAccessToken,
   );
 
-  return LoggedUserRepository(
-    RestApiUserRepository(
-      client: apiClient,
-      authService: authService,
-    ),
-    logger,
+  return RestApiUserRepository(
+    client: apiClient,
+    authService: authService,
   );
 });
 

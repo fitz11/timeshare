@@ -4,10 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:timeshare/data/models/friend_request/friend_request.dart';
 import 'package:timeshare/data/repo/friend_request_repo.dart';
 import 'package:timeshare/data/repo/rest_api_friend_request_repo.dart';
-import 'package:timeshare/data/repo/logged_friend_request_repo.dart';
 import 'package:timeshare/data/services/api_client.dart';
 import 'package:timeshare/providers/auth/auth_providers.dart';
-import 'package:timeshare/providers/cal/cal_providers.dart';
 import 'package:timeshare/providers/config/config_providers.dart';
 import 'package:timeshare/providers/user/user_providers.dart';
 
@@ -15,7 +13,6 @@ import 'package:timeshare/providers/user/user_providers.dart';
 final friendRequestRepositoryProvider = Provider<FriendRequestRepository>((ref) {
   final config = ref.watch(appConfigProvider);
   final authService = ref.watch(authServiceProvider);
-  final logger = ref.watch(appLoggerProvider);
 
   final apiClient = HttpApiClient(
     baseUrl: config.apiBaseUrl,
@@ -23,10 +20,7 @@ final friendRequestRepositoryProvider = Provider<FriendRequestRepository>((ref) 
     onRefresh: authService.refreshAccessToken,
   );
 
-  return LoggedFriendRequestRepository(
-    RestApiFriendRequestRepository(client: apiClient),
-    logger,
-  );
+  return RestApiFriendRequestRepository(client: apiClient);
 });
 
 /// Stream of incoming friend requests (polling-based).

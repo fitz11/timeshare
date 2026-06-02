@@ -2,6 +2,7 @@
 
 import 'package:http/http.dart' as http;
 import 'package:timeshare/constants/constants.dart';
+import 'package:timeshare/services/logging/app_logger.dart';
 import 'package:timeshare/utils/error_utils.dart';
 
 /// Exception thrown when an API request fails.
@@ -72,15 +73,18 @@ class HttpApiClient implements ApiClient {
   final http.Client _httpClient;
   final AccessTokenProvider _getAccessToken;
   final TokenRefresher? _onRefresh;
+  final AppLogger _logger;
 
   HttpApiClient({
     required this.baseUrl,
     required AccessTokenProvider getAccessToken,
     TokenRefresher? onRefresh,
     http.Client? httpClient,
+    AppLogger? logger,
   })  : _getAccessToken = getAccessToken,
         _onRefresh = onRefresh,
-        _httpClient = httpClient ?? http.Client();
+        _httpClient = httpClient ?? http.Client(),
+        _logger = logger ?? AppLogger();
 
   Map<String, String> get _defaultHeaders => {
         'Content-Type': 'application/json',
@@ -96,7 +100,21 @@ class HttpApiClient implements ApiClient {
     return headers;
   }
 
+  /// Times and rate-tracks every request at this single choke point that all
+  /// repositories funnel through. This replaces the former per-repository
+  /// `Logged*` decorator classes; the label is the endpoint itself.
   Future<ApiResponse> _request(
+    String method,
+    String path, {
+    String? body,
+  }) {
+    return _logger.logApiCall(
+      '$method $path',
+      () => _requestInner(method, path, body: body),
+    );
+  }
+
+  Future<ApiResponse> _requestInner(
     String method,
     String path, {
     String? body,
@@ -114,7 +132,7 @@ class HttpApiClient implements ApiClient {
         _getAccessToken() != null) {
       final refreshed = await _onRefresh();
       if (refreshed) {
-        return _request(method, path, body: body, isRetry: true);
+        return _requestInner(method, path, body: body, isRetry: true);
       }
     }
 
