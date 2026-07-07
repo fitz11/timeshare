@@ -181,8 +181,6 @@ class RestApiAuthService implements AuthService {
     await _storage.delete(key: _accessTokenStorageKey);
     await _storage.delete(key: _refreshTokenStorageKey);
     await _storage.delete(key: _userIdStorageKey);
-    // Clean up legacy storage key from previous API key auth
-    await _storage.delete(key: _legacyApiKeyStorageKey);
 
     _authStateController.add(AuthState.unauthenticated);
   }
@@ -197,12 +195,6 @@ class RestApiAuthService implements AuthService {
         _pendingVerificationEmail = pendingEmail;
         _authStateController.add(AuthState.pendingVerification);
         return false;
-      }
-
-      // Clean up legacy API key storage if present
-      final legacyKey = await _storage.read(key: _legacyApiKeyStorageKey);
-      if (legacyKey != null) {
-        await _storage.delete(key: _legacyApiKeyStorageKey);
       }
 
       final storedAccessToken = await _storage.read(key: _accessTokenStorageKey);
@@ -547,8 +539,6 @@ class RestApiAuthService implements AuthService {
   static const _refreshTokenStorageKey = 'timeshare_refresh_token';
   static const _userIdStorageKey = 'timeshare_user_id';
   static const _pendingEmailStorageKey = 'timeshare_pending_verification_email';
-  // Legacy key for migration cleanup
-  static const _legacyApiKeyStorageKey = 'timeshare_api_key';
 }
 
 /// Exception thrown during authentication.
