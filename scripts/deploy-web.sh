@@ -21,7 +21,7 @@ cd "$PROJECT_DIR/app"
 
 VERSION=$(grep '^version:' pubspec.yaml | head -1 | awk '{print $2}')
 echo "Building web release (v$VERSION)..."
-flutter build web --release --dart-define=ENV=prod --dart-define=APP_VERSION="$VERSION"
+flutter build web --wasm --release --dart-define=ENV=prod --dart-define=APP_VERSION="$VERSION"
 
 if [ ! -d "$SQUISHYGOOSE_DIR" ]; then
     echo ""

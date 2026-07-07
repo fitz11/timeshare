@@ -111,8 +111,13 @@ To build and deploy the web app to the squishygoose server:
 ```
 
 This script:
-1. Builds the web release (`flutter build web --release --dart-define=ENV=prod`)
+1. Builds the web release (`flutter build web --wasm --release --dart-define=ENV=prod`)
 2. Copies files to `../squishygoose/timeshare-web/`
+
+Web builds compile to WebAssembly by default (`--wasm`). The bundled
+`flutter_bootstrap.js` loader runs the WASM runtime in browsers that support it
+and transparently falls back to the JavaScript runtime otherwise, so no server
+or `index.html` changes are required.
 
 **Required directory structure:**
 ```
@@ -129,7 +134,7 @@ The workflow at `.github/workflows/main.yaml` runs CI checks only (no deployment
 
 1. **Analyze**: `flutter analyze`
 2. **Test**: `flutter test`
-3. **Build**: `flutter build web --release`
+3. **Build**: `flutter build web --wasm --release`
 
 The web build artifact is uploaded for download. **Deployment is manual.**
 

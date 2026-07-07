@@ -12,4 +12,4 @@ PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
 # The runnable Flutter app lives in the app/ workspace member.
 cd "$PROJECT_DIR/app"
 
-flutter run -t lib/main_mock.dart -d chrome
+flutter run -t lib/main_mock.dart -d chrome --wasm

@@ -44,7 +44,7 @@ jobs:
 
       # The runnable app lives in the app/ member.
       - name: Build web
-        run: cd app && flutter build web --release
+        run: cd app && flutter build web --wasm --release
 
       - name: Upload web build artifact
         uses: actions/upload-artifact@v4
