@@ -6,7 +6,7 @@ import 'package:timeshare/constants/constants.dart';
 import 'package:timeshare/providers/auth/auth_providers.dart';
 import 'package:timeshare/providers/cal/cal_providers.dart';
 import 'package:timeshare/data/models/user/app_user.dart';
-import 'package:timeshare/utils/error_utils.dart';
+import 'package:timeshare/utils/error_formatter.dart';
 
 void showShareCalendarDialog(
   BuildContext context,

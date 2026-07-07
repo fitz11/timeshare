@@ -15,7 +15,7 @@ import 'package:timeshare/ui/core/theme/semantic_colors.dart';
 import 'package:timeshare/ui/features/profile/widgets/profile_avatar.dart';
 import 'package:timeshare/ui/features/profile/widgets/profile_dialogs.dart';
 import 'package:timeshare/ui/features/profile/widgets/stat_card.dart';
-import 'package:timeshare/utils/error_utils.dart';
+import 'package:timeshare/utils/error_formatter.dart';
 import 'package:timeshare/utils/string_utils.dart';
 
 class ProfilePage extends ConsumerWidget {

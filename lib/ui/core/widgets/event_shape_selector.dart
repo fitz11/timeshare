@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:flutter/material.dart';
-import 'package:timeshare/constants/constants.dart';
 import 'package:timeshare/data/enums.dart';
+import 'package:timeshare/data/event_shapes.dart';
 import 'package:timeshare/ui/core/widgets/event_marker.dart';
 
 /// A reusable shape selector widget for events.

@@ -7,7 +7,7 @@ import 'package:timeshare/data/models/user/app_user.dart';
 import 'package:timeshare/ui/core/theme/semantic_colors.dart';
 import 'package:timeshare/providers/auth/auth_providers.dart';
 import 'package:timeshare/providers/user/user_providers.dart';
-import 'package:timeshare/utils/error_utils.dart';
+import 'package:timeshare/utils/error_formatter.dart';
 import 'package:timeshare/utils/password_utils.dart';
 
 /// Shows a dialog to edit the user's display name.

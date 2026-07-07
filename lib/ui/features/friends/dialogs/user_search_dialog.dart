@@ -9,7 +9,7 @@ import 'package:timeshare/constants/constants.dart';
 import 'package:timeshare/data/services/api_client.dart';
 import 'package:timeshare/providers/friend_request/friend_request_providers.dart';
 import 'package:timeshare/providers/user/user_providers.dart';
-import 'package:timeshare/utils/error_utils.dart';
+import 'package:timeshare/utils/error_formatter.dart';
 
 void showUserSearchDialog(BuildContext context, WidgetRef ref) {
   String searchQuery = '';

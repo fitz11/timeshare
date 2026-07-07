@@ -10,7 +10,7 @@ import 'package:timeshare/ui/features/calendar/dialogs/share_calendar_dialog.dar
 import 'package:timeshare/ui/features/calendar/widgets/ownership_transfer_section.dart';
 import 'package:timeshare/ui/features/friends/widgets/friend_requests_section.dart';
 import 'package:timeshare/ui/features/friends/widgets/outgoing_friend_requests_section.dart';
-import 'package:timeshare/utils/error_utils.dart';
+import 'package:timeshare/utils/error_formatter.dart';
 import 'package:timeshare/utils/string_utils.dart';
 
 class FriendsPage extends ConsumerWidget {

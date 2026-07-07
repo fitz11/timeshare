@@ -3,7 +3,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:timeshare/data/services/api_client.dart';
 import 'package:timeshare/data/services/rest_api_auth_service.dart';
-import 'package:timeshare/utils/error_utils.dart';
+import 'package:timeshare/utils/error_formatter.dart';
 
 void main() {
   group('formatError - AuthException', () {

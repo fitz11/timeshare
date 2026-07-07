@@ -3,7 +3,7 @@
 import 'package:http/http.dart' as http;
 import 'package:timeshare/constants/constants.dart';
 import 'package:timeshare/services/logging/app_logger.dart';
-import 'package:timeshare/utils/error_utils.dart';
+import 'package:timeshare/utils/error_parsing.dart';
 
 /// Exception thrown when an API request fails.
 class ApiException implements Exception {

@@ -7,5 +7,4 @@ export 'dates.dart';
 export 'durations.dart';
 export 'layout.dart';
 export 'nord.dart';
-export 'shapes.dart';
 export 'validation.dart';

@@ -7,7 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:timeshare/data/exceptions/email_not_verified_exception.dart';
 import 'package:timeshare/data/services/auth_service.dart';
-import 'package:timeshare/utils/error_utils.dart';
+import 'package:timeshare/utils/error_parsing.dart';
 
 /// REST API implementation of [AuthService] using OAuth2 Bearer token authentication.
 ///
