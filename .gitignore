@@ -35,6 +35,7 @@ migrate_working_dir/
 .pub-cache/
 .pub/
 /build/
+build/
 
 # Symbolication related
 app.*.symbols
@@ -53,18 +54,18 @@ key.properties
 *.env
 
 # Android Studio will place build artifacts here
-/android/app/debug
-/android/app/profile
-/android/app/release
+**/android/app/debug
+**/android/app/profile
+**/android/app/release
 
 # Build artifact related
-ios/Pods/
-ios/.symlinks/
-ios/.flutter-plugins-dependencies
-ios/.ios-plugins-dependencies
-ios/Podfile.lock
-android/.gradle/
-android/local.properties
+**/ios/Pods/
+**/ios/.symlinks/
+**/ios/.flutter-plugins-dependencies
+**/ios/.ios-plugins-dependencies
+**/ios/Podfile.lock
+**/android/.gradle/
+**/android/local.properties
 
 # Claude related
 CLAUDE.md
