@@ -7,8 +7,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ts_data/ts_data.dart';
 import 'package:ts_state/ts_state.dart';
 
-import '../fixtures/mock_rest_services.dart';
-import '../fixtures/test_data.dart';
+import 'mock_rest_services.dart';
+import 'test_data.dart';
 
 /// Creates a ProviderContainer with mocked REST API services.
 /// Useful for unit testing providers.

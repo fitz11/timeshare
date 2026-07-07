@@ -1,5 +1,5 @@
 name: ts_test_support
-description: "Timeshare ts_test_support package."
+description: "Shared test fixtures and mocks for the Timeshare packages."
 publish_to: "none"
 version: 0.1.0
 
@@ -11,6 +11,13 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  ts_data:
+    path: ../ts_data
+  ts_domain:
+    path: ../ts_domain
+  ts_state:
+    path: ../ts_state
+  flutter_riverpod: ^3.1.0
 
 dev_dependencies:
   flutter_test:

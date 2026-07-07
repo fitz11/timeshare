@@ -3,8 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ts_domain/ts_domain.dart';
 import 'package:ts_state/ts_state.dart';
 
-import '../fixtures/test_data.dart';
-import '../mocks/mock_providers.dart';
+import 'package:ts_test_support/ts_test_support.dart';
 
 void main() {
   group('calendarRepositoryProvider', () {

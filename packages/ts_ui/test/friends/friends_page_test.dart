@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ts_ui/ts_ui.dart';
 
-import '../../mocks/mock_providers.dart';
+import 'package:ts_test_support/ts_test_support.dart';
 
 void main() {
   group('FriendsPage', () {
