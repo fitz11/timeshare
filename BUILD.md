@@ -2,9 +2,17 @@
 
 This document covers building release versions of Timeshare for Android and iOS.
 
+> **Workspace note:** the repo is a Dart pub workspace and the Flutter app lives
+> in the `app/` member. Run `flutter build`/`flutter run` and the platform
+> commands below from inside `app/` (`cd app`). Dependency resolution
+> (`flutter pub get`) is done once at the repo root. Paths like `android/…` and
+> `build/…` in this guide are relative to `app/`.
+
 ## Development Builds
 
 ```bash
+cd app
+
 # Run on connected device/emulator
 flutter run
 

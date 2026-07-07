@@ -9,33 +9,54 @@ A simple calendar sharing app. Designed to be easier to edit than others. Built 
 - Flutter SDK (3.8.0+)
 - Dart SDK (3.8.0+)
 
+### Workspace layout
+
+This repo is a [Dart pub workspace](https://dart.dev/tools/pub/workspaces). The
+runnable Flutter app lives in `app/`; reusable code is split into layered
+packages under `packages/`:
+
+```
+app/                     the Flutter application (composition root + platforms)
+packages/ts_core         constants, config, logging, pure utils        (leaf)
+packages/ts_domain       models, converters, enums, exceptions         -> ts_core
+packages/ts_data         services + repositories                       -> core, domain
+packages/ts_state        Riverpod providers                            -> core, domain, data
+packages/ts_ui           adaptive/responsive/theme/widgets/features     -> core..state
+packages/ts_test_support shared test fixtures and mocks (dev only)
+```
+
+Each package exposes a single barrel, `lib/<name>.dart`. **Cross-package imports
+must go through that barrel** (`package:ts_core/ts_core.dart`); imports within a
+package use relative paths. This rule is enforced by the `implementation_imports`
+lint. Tests may import barrels or, for their own package, relative `src/` paths.
+
 ### Setup
 
 ```bash
-# Install dependencies
+# Install dependencies for every workspace member (run at the repo root)
 flutter pub get
 
-# Run code generators (freezed, json_serializable)
-dart run build_runner build --delete-conflicting-outputs
+# Run code generators (freezed, json_serializable live in ts_domain)
+cd packages/ts_domain && dart run build_runner build --delete-conflicting-outputs
 
-# Run the app
-flutter run
+# Run the app (from the app/ member)
+cd app && flutter run
 
 # Run in mock mode (no backend required)
 ./scripts/run-mock.sh
 
-# Run tests
-flutter test
+# Analyze the whole workspace (run at the repo root)
+dart analyze
 
-# Analyze code
-flutter analyze
+# Run tests for a given package
+cd packages/ts_domain && flutter test
 
-# Generate API documentation
-dart doc
+# Generate API documentation (from the app/ member)
+cd app && dart doc
 
 # View docs locally (requires dhttpd)
 dart pub global activate dhttpd
-dart pub global run dhttpd --path doc/api
+dart pub global run dhttpd --path app/doc/api
 ```
 
 ### Environment Configuration
@@ -169,11 +190,15 @@ REST API ↔ Repositories ↔ Riverpod Providers ↔ UI (ConsumerWidgets)
 
 ### Layers
 
+Each layer is its own package (see [Workspace layout](#workspace-layout)); the
+dependency arrows only ever point downward.
+
 - **REST API Backend**: Django backend with OAuth2 token authentication over HTTPS
-- **Services** (`lib/data/services/`): Auth and the HTTP client. The HTTP client is the single choke point for all API calls — it injects the bearer token, refreshes and retries once on a 401, and records API timing/rate metrics.
-- **Repositories** (`lib/data/repo/`): Stateless data access layer with interface/implementation pattern. Uses jitter-based polling for stream simulation.
-- **Providers** (`lib/providers/`): [Riverpod](https://riverpod.dev/) providers for state management, caching, and optimistic updates
-- **UI** (`lib/ui/`): ConsumerWidgets that react to provider state changes. Adaptive (cross-platform) and responsive layout system.
+- **ts_core** (`packages/ts_core/`): Constants, config, logging, and pure utilities. The leaf package — depends on nothing else in the workspace.
+- **ts_domain** (`packages/ts_domain/`): Freezed models, JSON converters, enums, and exceptions.
+- **ts_data** (`packages/ts_data/`): Auth and the HTTP client plus the repositories. The HTTP client is the single choke point for all API calls — it injects the bearer token, refreshes and retries once on a 401, and records API timing/rate metrics. Repositories are a stateless data access layer using jitter-based polling for stream simulation.
+- **ts_state** (`packages/ts_state/`): [Riverpod](https://riverpod.dev/) providers for state management, caching, and optimistic updates.
+- **ts_ui** (`packages/ts_ui/`): ConsumerWidgets that react to provider state changes. Adaptive (cross-platform) and responsive layout system.
 
 ### Key Models
 
@@ -185,7 +210,7 @@ REST API ↔ Repositories ↔ Riverpod Providers ↔ UI (ConsumerWidgets)
 
 ### Documentation
 
-- **Flutter client**: Run `dart doc` to generate API docs (output: `doc/api/`)
+- **Flutter client**: Run `dart doc` from `app/` to generate API docs (output: `app/doc/api/`)
 - **REST API**: See [TIMESHARE_API_REFERENCE.md](TIMESHARE_API_REFERENCE.md)
 
 ## Licensing

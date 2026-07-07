@@ -9,6 +9,7 @@ set -e
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
 
-cd "$PROJECT_DIR"
+# The runnable Flutter app lives in the app/ workspace member.
+cd "$PROJECT_DIR/app"
 
 flutter run -t lib/main_mock.dart -d chrome

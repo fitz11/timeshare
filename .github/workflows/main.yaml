@@ -26,23 +26,31 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-pub-
 
+      # Workspace root: resolves every member into one shared lockfile.
       - name: Install dependencies
         run: flutter pub get
 
+      # dart analyze at the root covers every workspace package.
       - name: Analyze code
-        run: flutter analyze
+        run: dart analyze
 
+      # Tests live in each package; the app/ member has none.
       - name: Run tests
-        run: flutter test
+        run: |
+          for p in ts_domain ts_data ts_state ts_ui; do
+            echo "== $p =="
+            (cd "packages/$p" && flutter test)
+          done
 
+      # The runnable app lives in the app/ member.
       - name: Build web
-        run: flutter build web --release
+        run: cd app && flutter build web --release
 
       - name: Upload web build artifact
         uses: actions/upload-artifact@v4
         with:
           name: web-build
-          path: build/web
+          path: app/build/web
 
 # Note: Android/iOS builds are done locally or via platform-specific CI
 # Note: Deployment is manual

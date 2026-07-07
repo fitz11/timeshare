@@ -16,7 +16,8 @@ PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
 SQUISHYGOOSE_DIR="$PROJECT_DIR/../squishygoose"
 TARGET_DIR="$SQUISHYGOOSE_DIR/timeshare-web"
 
-cd "$PROJECT_DIR"
+# The runnable Flutter app lives in the app/ workspace member.
+cd "$PROJECT_DIR/app"
 
 VERSION=$(grep '^version:' pubspec.yaml | head -1 | awk '{print $2}')
 echo "Building web release (v$VERSION)..."

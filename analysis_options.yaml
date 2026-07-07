@@ -30,5 +30,9 @@ linter:
   rules:
     avoid_print: false  # Uncomment to disable the `avoid_print` rule
     prefer_single_quotes: true  # Uncomment to enable the `prefer_single_quotes` rule
+    # Enforce the workspace boundary rule: a package may only reach another
+    # package through its public barrel (package:ts_x/ts_x.dart), never by
+    # importing its lib/src/** directly. Intra-package imports stay relative.
+    implementation_imports: true
 # Additional information about this file can be found at
 # https://dart.dev/guides/language/analysis-options
