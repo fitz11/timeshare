@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:timeshare/ui/features/friends/friends_page.dart';
+import 'package:ts_ui/ts_ui.dart';
 
 import '../../mocks/mock_providers.dart';
 

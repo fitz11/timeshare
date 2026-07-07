@@ -2,8 +2,7 @@
 
 import 'dart:async';
 import 'dart:convert';
-import 'package:timeshare/data/services/auth_service.dart';
-import 'package:timeshare/data/services/api_client.dart';
+import 'package:ts_data/ts_data.dart';
 
 /// Mock implementation of [AuthService] for development/testing.
 class MockAuthService implements AuthService {

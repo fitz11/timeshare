@@ -1,5 +1,57 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-/// Barrel for the `ts_ui` package. Public API is re-exported here; all
-/// cross-package imports must go through this file.
+/// Barrel for the `ts_ui` package. Public API is re-exported here;
+/// all cross-package imports must go through this file.
 library;
+
+export 'src/core/adaptive/adaptive.dart';
+export 'src/core/adaptive/adaptive_app_bar.dart';
+export 'src/core/adaptive/adaptive_button.dart';
+export 'src/core/adaptive/adaptive_dialog.dart';
+export 'src/core/adaptive/adaptive_scaffold.dart';
+export 'src/core/adaptive/adaptive_text_field.dart';
+export 'src/core/adaptive/platform_utils.dart';
+export 'src/core/responsive/breakpoints.dart';
+export 'src/core/responsive/constrained_content.dart';
+export 'src/core/responsive/responsive.dart';
+export 'src/core/theme/semantic_colors.dart';
+export 'src/core/theme/themes.dart';
+export 'src/core/widgets/empty_state.dart';
+export 'src/core/widgets/event_color_selector.dart';
+export 'src/core/widgets/event_marker.dart';
+export 'src/core/widgets/event_shape_selector.dart';
+export 'src/features/auth/auth_screen.dart';
+export 'src/features/auth/email_verification_pending_screen.dart';
+export 'src/features/auth/widgets/auth_info_message.dart';
+export 'src/features/auth/widgets/auth_logo.dart';
+export 'src/features/calendar/calendar_page.dart';
+export 'src/features/calendar/dialogs/create_calendar_dialog.dart';
+export 'src/features/calendar/dialogs/create_event_dialog.dart';
+export 'src/features/calendar/dialogs/delete_event_dialog.dart';
+export 'src/features/calendar/dialogs/edit_event_dialog.dart';
+export 'src/features/calendar/dialogs/open_eventbuilder_dialog.dart';
+export 'src/features/calendar/dialogs/share_calendar_dialog.dart';
+export 'src/features/calendar/pages/calendar_admin_page.dart';
+export 'src/features/calendar/widgets/aftertoday_toggle.dart';
+export 'src/features/calendar/widgets/cal_drawer.dart';
+export 'src/features/calendar/widgets/cal_drawer_content.dart';
+export 'src/features/calendar/widgets/calendar_filter_dialog.dart';
+export 'src/features/calendar/widgets/calendar_widget.dart';
+export 'src/features/calendar/widgets/event_form.dart';
+export 'src/features/calendar/widgets/event_list.dart';
+export 'src/features/calendar/widgets/event_list_item.dart';
+export 'src/features/calendar/widgets/fab.dart';
+export 'src/features/calendar/widgets/ownership_transfer_section.dart';
+export 'src/features/friends/dialogs/user_search_dialog.dart';
+export 'src/features/friends/friends_page.dart';
+export 'src/features/friends/widgets/friend_requests_section.dart';
+export 'src/features/friends/widgets/outgoing_friend_requests_section.dart';
+export 'src/features/profile/profile_page.dart';
+export 'src/features/profile/widgets/profile_avatar.dart';
+export 'src/features/profile/widgets/profile_dialogs.dart';
+export 'src/features/profile/widgets/stat_card.dart';
+export 'src/shell/home_appbar.dart';
+export 'src/shell/home_nav_rail.dart';
+export 'src/shell/home_navbar.dart';
+export 'src/shell/home_scaffold.dart';
+export 'src/utils/error_formatter.dart';

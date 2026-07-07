@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:timeshare/data/enums.dart';
-import 'package:timeshare/data/models/event/event.dart';
-import 'package:timeshare/data/models/event/event_recurrence.dart';
+import 'package:ts_domain/ts_domain.dart';
 
 void main() {
   group('Event', () {

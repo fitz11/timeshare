@@ -3,11 +3,8 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:timeshare/data/exceptions/conflict_exception.dart';
-import 'package:timeshare/data/models/calendar/calendar.dart';
-import 'package:timeshare/data/models/event/event.dart';
-import 'package:timeshare/data/repo/rest_api_repo.dart';
-import 'package:timeshare/data/services/api_client.dart';
+import 'package:ts_domain/ts_domain.dart';
+import 'package:ts_data/ts_data.dart';
 
 /// Mock ApiClient for testing RestApiRepository error handling.
 class MockApiClient implements ApiClient {

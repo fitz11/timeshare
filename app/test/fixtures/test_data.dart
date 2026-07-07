@@ -1,8 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:timeshare/data/enums.dart';
-import 'package:timeshare/data/models/calendar/calendar.dart';
-import 'package:timeshare/data/models/event/event.dart';
-import 'package:timeshare/data/models/user/app_user.dart';
+import 'package:ts_domain/ts_domain.dart';
 
 /// Test data fixtures for unit and widget tests.
 class TestData {

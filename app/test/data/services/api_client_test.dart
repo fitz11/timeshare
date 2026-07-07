@@ -3,7 +3,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:timeshare/data/services/api_client.dart';
+import 'package:ts_data/ts_data.dart';
 
 /// Mock ApiClient that can be configured to return specific responses.
 class MockApiClient implements ApiClient {

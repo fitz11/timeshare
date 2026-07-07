@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:timeshare/data/services/api_client.dart';
-import 'package:timeshare/data/services/rest_api_auth_service.dart';
-import 'package:timeshare/utils/error_formatter.dart';
+import 'package:ts_data/ts_data.dart';
+import 'package:ts_ui/ts_ui.dart';
 
 void main() {
   group('formatError - AuthException', () {

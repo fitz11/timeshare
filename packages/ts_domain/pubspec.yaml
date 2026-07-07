@@ -11,8 +11,16 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  ts_core:
+    path: ../ts_core
+  freezed_annotation: ^3.0.0
+  intl: ^0.20.0
+  json_annotation: ^4.9.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  build_runner: ^2.5.4
+  freezed: ^3.0.6
+  json_serializable: ^6.9.5

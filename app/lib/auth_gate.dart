@@ -2,12 +2,10 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:timeshare/data/services/auth_service.dart';
-import 'package:timeshare/providers/auth/auth_providers.dart';
-import 'package:timeshare/services/logging/app_logger.dart';
-import 'package:timeshare/ui/shell/home_scaffold.dart';
-import 'package:timeshare/ui/features/auth/auth_screen.dart';
-import 'package:timeshare/ui/features/auth/email_verification_pending_screen.dart';
+import 'package:ts_data/ts_data.dart';
+import 'package:ts_state/ts_state.dart';
+import 'package:ts_core/ts_core.dart';
+import 'package:ts_ui/ts_ui.dart';
 
 /// Authentication gate - shows appropriate screen based on auth state.
 ///

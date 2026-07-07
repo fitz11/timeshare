@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:timeshare/providers/user/user_providers.dart';
+import 'package:ts_state/ts_state.dart';
 
 import '../fixtures/test_data.dart';
 import '../mocks/mock_providers.dart';

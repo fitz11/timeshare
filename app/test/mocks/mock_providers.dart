@@ -4,11 +4,8 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:timeshare/data/repo/rest_api_repo.dart';
-import 'package:timeshare/data/repo/rest_api_user_repo.dart';
-import 'package:timeshare/providers/auth/auth_providers.dart';
-import 'package:timeshare/providers/cal/cal_providers.dart';
-import 'package:timeshare/providers/user/user_providers.dart';
+import 'package:ts_data/ts_data.dart';
+import 'package:ts_state/ts_state.dart';
 
 import '../fixtures/mock_rest_services.dart';
 import '../fixtures/test_data.dart';

@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:timeshare/data/converters/shape_converter.dart';
-import 'package:timeshare/data/enums.dart';
+import 'package:ts_domain/ts_domain.dart';
 
 void main() {
   const converter = ShapeConverter();

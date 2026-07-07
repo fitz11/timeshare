@@ -2,11 +2,9 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:timeshare/auth_gate.dart';
-import 'package:timeshare/services/logging/app_logger.dart';
-import 'package:timeshare/ui/shell/home_scaffold.dart';
-import 'package:timeshare/ui/features/auth/auth_screen.dart';
-import 'package:timeshare/ui/core/theme/themes.dart';
+import 'auth_gate.dart';
+import 'package:ts_core/ts_core.dart';
+import 'package:ts_ui/ts_ui.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();

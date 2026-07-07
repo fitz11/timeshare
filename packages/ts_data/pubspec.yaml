@@ -11,6 +11,12 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  ts_core:
+    path: ../ts_core
+  ts_domain:
+    path: ../ts_domain
+  flutter_secure_storage: ^10.0.0
+  http: ^1.2.0
 
 dev_dependencies:
   flutter_test:

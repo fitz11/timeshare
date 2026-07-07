@@ -11,20 +11,11 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:timeshare/auth_gate.dart';
-import 'package:timeshare/data/repo/rest_api_repo.dart';
-import 'package:timeshare/data/repo/rest_api_user_repo.dart';
-import 'package:timeshare/data/repo/rest_api_friend_request_repo.dart';
-import 'package:timeshare/data/repo/rest_api_ownership_transfer_repo.dart';
-import 'package:timeshare/providers/auth/auth_providers.dart';
-import 'package:timeshare/providers/cal/cal_providers.dart';
-import 'package:timeshare/providers/user/user_providers.dart';
-import 'package:timeshare/providers/friend_request/friend_request_providers.dart';
-import 'package:timeshare/providers/ownership_transfer/ownership_transfer_providers.dart';
-import 'package:timeshare/services/logging/app_logger.dart';
-import 'package:timeshare/ui/shell/home_scaffold.dart';
-import 'package:timeshare/ui/features/auth/auth_screen.dart';
-import 'package:timeshare/ui/core/theme/themes.dart';
+import 'auth_gate.dart';
+import 'package:ts_data/ts_data.dart';
+import 'package:ts_state/ts_state.dart';
+import 'package:ts_core/ts_core.dart';
+import 'package:ts_ui/ts_ui.dart';
 
 import 'dev/mock_services.dart';
 import 'dev/mock_data.dart';

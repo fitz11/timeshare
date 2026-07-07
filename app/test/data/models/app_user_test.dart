@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:timeshare/data/models/user/app_user.dart';
+import 'package:ts_domain/ts_domain.dart';
 
 void main() {
   group('AppUser', () {

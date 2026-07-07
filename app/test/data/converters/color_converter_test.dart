@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:timeshare/data/converters/color_converter.dart';
+import 'package:ts_domain/ts_domain.dart';
 
 void main() {
   const converter = ColorConverter();

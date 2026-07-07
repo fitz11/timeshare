@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:timeshare/data/exceptions/conflict_exception.dart';
-import 'package:timeshare/data/models/calendar/calendar.dart';
-import 'package:timeshare/data/models/event/event.dart';
+import 'package:ts_domain/ts_domain.dart';
 
 void main() {
   group('ConflictException', () {

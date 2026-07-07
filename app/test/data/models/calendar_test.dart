@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:timeshare/data/models/calendar/calendar.dart';
+import 'package:ts_domain/ts_domain.dart';
 
 void main() {
   group('Calendar', () {

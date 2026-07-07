@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:timeshare/data/models/event/event.dart';
-import 'package:timeshare/providers/cal/cal_providers.dart';
-import 'package:timeshare/ui/features/calendar/widgets/event_list.dart';
+import 'package:ts_domain/ts_domain.dart';
+import 'package:ts_state/ts_state.dart';
+import 'package:ts_ui/ts_ui.dart';
 
 void main() {
   group('EventList', () {

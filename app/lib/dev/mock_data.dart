@@ -2,10 +2,7 @@
 
 import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:timeshare/data/enums.dart';
-import 'package:timeshare/data/models/calendar/calendar.dart';
-import 'package:timeshare/data/models/event/event.dart';
-import 'package:timeshare/data/models/user/app_user.dart';
+import 'package:ts_domain/ts_domain.dart';
 import 'mock_services.dart';
 
 /// Sample data for mock development environment.

@@ -1,0 +1,71 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
+import 'package:ts_core/ts_core.dart';
+import 'package:ts_state/ts_state.dart';
+import '../../../core/widgets/event_marker.dart';
+
+class DeleteEventDialog extends ConsumerWidget {
+  const DeleteEventDialog({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final events = ref.watch(visibleEventsProvider).list;
+    return AlertDialog(
+      title: Text('Select Event to delete'),
+      content: SizedBox(
+        height: MediaQuery.of(context).size.height * 0.5,
+        width: MediaQuery.of(context).size.width * 0.8,
+        child: ListView.builder(
+          itemCount: events.length,
+          itemBuilder: (context, index) {
+            return Container(
+              margin: const EdgeInsets.symmetric(vertical: 4.0),
+              decoration: BoxDecoration(
+                border: Border.all(),
+                borderRadius: BorderRadiusDirectional.circular(12),
+              ),
+              child: ListTile(
+                title: Text(events[index].name),
+                subtitle: Text(DateFormat.yMMMd().format(events[index].time)),
+                trailing: EventMarker(
+                  shape: events[index].shape,
+                  color: events[index].color,
+                ),
+                onTap: () async {
+                  final event = events[index];
+                  // Close dialog immediately (optimistic)
+                  Navigator.pop(context);
+
+                  if (event.calendarId == null) return;
+
+                  // Fire delete in background
+                  try {
+                    await ref
+                        .read(calendarMutationsProvider.notifier)
+                        .deleteEventOptimistic(
+                          calendarId: event.calendarId!,
+                          eventId: event.id,
+                        );
+                  } catch (e) {
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text('Failed to delete event: $e'),
+                          backgroundColor: Theme.of(context).colorScheme.error,
+                          duration: AppDurations.snackbar,
+                        ),
+                      );
+                    }
+                  }
+                },
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
