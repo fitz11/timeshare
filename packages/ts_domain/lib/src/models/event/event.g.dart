@@ -10,6 +10,12 @@ _Event _$EventFromJson(Map<String, dynamic> json) => _Event(
   id: json['id'] as String,
   name: json['name'] as String,
   time: DateTime.parse(json['time'] as String),
+  duration: json['durationMinutes'] == null
+      ? DurationConstants.defaultEventDuration
+      : const DurationConverter().fromJson(
+          (json['durationMinutes'] as num).toInt(),
+        ),
+  timeZone: json['timeZone'] as String?,
   attendees:
       (json['attendees'] as List<dynamic>?)?.map((e) => e as String).toList() ??
       const [],
@@ -33,6 +39,8 @@ Map<String, dynamic> _$EventToJson(_Event instance) => <String, dynamic>{
   'id': instance.id,
   'name': instance.name,
   'time': instance.time.toIso8601String(),
+  'durationMinutes': const DurationConverter().toJson(instance.duration),
+  'timeZone': instance.timeZone,
   'attendees': instance.attendees,
   'color': const ColorConverter().toJson(instance.color),
   'shape': const ShapeConverter().toJson(instance.shape),

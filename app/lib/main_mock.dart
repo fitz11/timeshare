@@ -32,6 +32,10 @@ void main() async {
   await AppLogger().initialize();
   print('[main_mock] AppLogger initialized');
 
+  print('[main_mock] Loading time-zone database...');
+  TimeZones.initialize();
+  print('[main_mock] Time-zone database loaded');
+
   // Create mock services
   print('[main_mock] Creating MockAuthService...');
   final mockAuth = MockAuthService();

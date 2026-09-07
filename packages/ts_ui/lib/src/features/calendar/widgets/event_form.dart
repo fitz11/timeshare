@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:table_calendar/table_calendar.dart';
 import 'package:ts_core/ts_core.dart';
 import 'package:ts_domain/ts_domain.dart';
+import 'package:ts_state/ts_state.dart';
 import '../../../core/widgets/event_color_selector.dart';
+import '../../../core/widgets/event_duration_selector.dart';
 import '../../../core/widgets/event_shape_selector.dart';
 
 /// The user-entered values of an [EventForm], independent of identity fields
@@ -13,7 +16,16 @@ import '../../../core/widgets/event_shape_selector.dart';
 /// edit flows apply them via `copyWith`.
 class EventFormValues {
   final String name;
+
+  /// The absolute instant the event starts, already converted out of
+  /// [timeZone]. The user picks a wall-clock reading; this is what it means.
   final DateTime time;
+
+  final Duration duration;
+
+  /// IANA zone the wall-clock time was entered in.
+  final String timeZone;
+
   final Color color;
   final EventShape shape;
   final EventRecurrence recurrence;
@@ -22,6 +34,8 @@ class EventFormValues {
   const EventFormValues({
     required this.name,
     required this.time,
+    required this.duration,
+    required this.timeZone,
     required this.color,
     required this.shape,
     required this.recurrence,
@@ -29,11 +43,15 @@ class EventFormValues {
   });
 }
 
-/// Shared event create/edit form: name, date, time, recurrence (+ end date),
-/// shape, and color. Used by both the create and edit dialogs, which keep
-/// their own surrounding chrome (header, action buttons) and read the current
-/// values via a [GlobalKey] to [EventFormState.currentValues].
-class EventForm extends StatefulWidget {
+/// Shared event create/edit form: name, date, time, duration, recurrence
+/// (+ end date), shape, and color. Used by both the create and edit dialogs,
+/// which keep their own surrounding chrome (header, action buttons) and read
+/// the current values via a [GlobalKey] to [EventFormState.currentValues].
+///
+/// Date and time are entered as wall-clock readings in the event's time zone —
+/// the user's default for a new event, the event's own zone when editing — and
+/// converted to an absolute instant on the way out.
+class EventForm extends ConsumerStatefulWidget {
   /// Existing event to seed the fields from (edit mode), or null (create mode).
   final Event? initialEvent;
 
@@ -51,12 +69,14 @@ class EventForm extends StatefulWidget {
   });
 
   @override
-  State<EventForm> createState() => EventFormState();
+  ConsumerState<EventForm> createState() => EventFormState();
 }
 
-class EventFormState extends State<EventForm> {
+class EventFormState extends ConsumerState<EventForm> {
   late EventShape _selectedShape;
   late Color _selectedColor;
+  late Duration _selectedDuration;
+  late String _timeZone;
   late EventRecurrence _selectedRecurrence;
   DateTime? _recurrenceEndDate;
   bool _repeatIndefinitely = false;
@@ -72,9 +92,22 @@ class EventFormState extends State<EventForm> {
     super.initState();
     final event = widget.initialEvent;
 
+    // An event keeps the zone it was authored in; a new one takes the user's
+    // default. Editing an event never silently re-zones it.
+    final defaultZone = ref.read(defaultTimeZoneProvider);
+    _timeZone = event?.resolvedTimeZone(defaultZone) ?? defaultZone;
+
+    // Seed the pickers with the wall-clock reading *in that zone*, not the
+    // device's local time, so an event shows the time it was entered as.
+    final seed = event != null
+        ? TimeZones.toZone(event.time, _timeZone)
+        : TimeZones.toZone(DateTime.now(), _timeZone);
+
     _eventNameController = TextEditingController(text: event?.name ?? '');
-    _selectedDate = normalizeDate(event?.time ?? DateTime.now());
-    _selectedTime = TimeOfDay.fromDateTime(event?.time ?? DateTime.now());
+    _selectedDate = normalizeDate(seed);
+    _selectedTime = TimeOfDay.fromDateTime(seed);
+    _selectedDuration =
+        event?.duration ?? DurationConstants.defaultEventDuration;
     _selectedShape = event?.shape ?? EventShape.circle;
     _selectedColor = event?.color ?? Colors.black;
     _selectedRecurrence = event?.recurrence ?? EventRecurrence.none;
@@ -119,9 +152,17 @@ class EventFormState extends State<EventForm> {
   EventFormValues currentValues() {
     final date = _selectedDate!;
     final time = _selectedTime;
-    final dateTime = time != null
-        ? DateTime(date.year, date.month, date.day, time.hour, time.minute)
-        : date;
+    // Read the picked wall-clock values as a time *in the event's zone*, then
+    // convert to the instant to store. Building a bare local DateTime here
+    // would silently reinterpret the reading in the device's zone instead.
+    final dateTime = TimeZones.fromZone(
+      year: date.year,
+      month: date.month,
+      day: date.day,
+      hour: time?.hour ?? 0,
+      minute: time?.minute ?? 0,
+      zoneName: _timeZone,
+    );
 
     DateTime? endDate;
     if (_selectedRecurrence != EventRecurrence.none) {
@@ -133,6 +174,8 @@ class EventFormState extends State<EventForm> {
     return EventFormValues(
       name: _eventNameController.text.trim(),
       time: dateTime,
+      duration: _selectedDuration,
+      timeZone: _timeZone,
       color: _selectedColor,
       shape: _selectedShape,
       recurrence: _selectedRecurrence,
@@ -253,6 +296,38 @@ class EventFormState extends State<EventForm> {
               ),
             ),
           ],
+        ),
+        const SizedBox(height: 8),
+
+        // The zone the date and time above are read in. Shown rather than
+        // editable: the zone comes from the profile default, so there is one
+        // place to change it instead of two that can disagree.
+        Row(
+          children: [
+            Icon(
+              Icons.public,
+              size: 14,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                'Times in ${TimeZones.displayName(_timeZone)} '
+                '(${TimeZones.offsetLabel(_timeZone)})',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+
+        // Duration
+        EventDurationSelector(
+          selectedDuration: _selectedDuration,
+          onDurationSelected: (duration) =>
+              setState(() => _selectedDuration = duration),
         ),
         const SizedBox(height: 16),
 

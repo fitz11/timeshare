@@ -54,10 +54,6 @@ abstract class GcalConstants {
   static const String calendarMarker =
       'Mirrored from Timeshare. Edits made here are not synced back.';
 
-  /// Timeshare events carry a start time but no duration; mirrored events are
-  /// given this fixed length so Google has a valid end time.
-  static const Duration defaultEventDuration = Duration(hours: 1);
-
   /// Maximum events requested per Google `events.list` page.
   static const int listPageSize = 250;
 

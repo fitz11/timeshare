@@ -12,6 +12,10 @@ void main() async {
   // Initialize the app logger
   await AppLogger().initialize();
 
+  // Load the IANA time-zone database before any provider or widget reads a
+  // zone; every event time is interpreted through it.
+  TimeZones.initialize();
+
   runApp(const ProviderScope(child: Timeshare()));
 }
 

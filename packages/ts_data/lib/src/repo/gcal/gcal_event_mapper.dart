@@ -6,28 +6,30 @@ import '../../services/gcal/google_calendar_api.dart';
 
 /// Translates a Timeshare [Event] into the Google Calendar wire shape.
 ///
-/// Two model gaps are papered over here, and both are deliberate, documented
-/// choices rather than oversights:
-///
-/// 1. **No duration.** A Timeshare event has a start time only, so mirrored
-///    events get [GcalConstants.defaultEventDuration]. Adding a real `duration`
-///    to [Event] is the proper fix and would make this a one-line change.
-/// 2. **No time zone.** `Event.time` is a bare `DateTime`; it is normalised to
-///    UTC and published as `Etc/UTC` so a mirrored event lands at the same
-///    instant regardless of the viewer's zone. Events therefore render in the
-///    viewer's local zone in Google, which matches how Timeshare displays them.
+/// Start and end are sent as UTC instants alongside the event's own IANA zone,
+/// which is exactly Google's model: the instant fixes when the event happens,
+/// and the zone tells Google how a recurring event should follow daylight
+/// saving on later occurrences.
 abstract final class GcalEventMapper {
   /// Builds the Google event that should represent [event].
   ///
+  /// [fallbackTimeZone] supplies the zone for events created before `timeZone`
+  /// existed, which deserialise with a null one.
+  ///
   /// [googleEventId] is not set here — insert-vs-update is the caller's
   /// decision, made from the back-pointers on the existing remote events.
-  static GCalEvent toGCalEvent(Event event, {required String calendarId}) {
+  static GCalEvent toGCalEvent(
+    Event event, {
+    required String calendarId,
+    String fallbackTimeZone = TimeZoneConstants.defaultZone,
+  }) {
     final start = event.time.toUtc();
     return GCalEvent(
       summary: event.name,
       description: _describe(event),
       start: start,
-      end: start.add(GcalConstants.defaultEventDuration),
+      end: event.endTime.toUtc(),
+      timeZone: event.resolvedTimeZone(fallbackTimeZone),
       recurrence: _toRecurrenceRules(event),
       privateProperties: {
         GcalConstants.propEventId: event.id,

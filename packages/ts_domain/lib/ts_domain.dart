@@ -5,6 +5,7 @@
 library;
 
 export 'src/converters/color_converter.dart';
+export 'src/converters/duration_converter.dart';
 export 'src/converters/set_converter.dart';
 export 'src/converters/shape_converter.dart';
 export 'src/converters/timestamp_converter.dart';

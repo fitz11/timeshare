@@ -119,25 +119,20 @@ Android, macOS and Linux each need their own client config; **Linux and Windows
 have no first-party Google sign-in plugin**, so those platforms either use a
 loopback PKCE flow or ship without the feature.
 
-### 4.2 `Event` has no duration — **blocking, needs a backend change**
+### 4.2 Duration and timezone — **client done, backend outstanding**
 
-`Event` carries `time` only. Google requires `start` *and* `end`, so mirrored
-events are hardcoded to `GcalConstants.defaultEventDuration` (1 hour). Every
-mirrored event will be an hour long regardless of reality.
+`Event` now carries a `duration` (serialised as `durationMinutes`) and an IANA
+`timeZone`, and the mapper publishes both to Google. Users set a default zone in
+their profile and pick a duration in the event dialogs. See
+[EVENT_TIME_MODEL.md](EVENT_TIME_MODEL.md).
 
-The fix is a real `duration` (or `endTime`) on `Event`, which means a Django
-model + serializer change, an API version bump, a data migration, and UI to
-enter it. Worth doing on its own merits; mirroring just makes it unavoidable.
+**The backend does not persist either field yet.** The client sends them and
+Django drops them, so both round-trip back as absent: durations fall back to one
+hour and zones to the user's default. Until the Django model, serializer and
+migration land, the mirror is only as accurate as the current session's local
+state. That is the remaining blocking work here.
 
-### 4.3 `Event` has no timezone — **blocking**
-
-`Event.time` is a bare `DateTime` normalised to UTC and published as `Etc/UTC`.
-An event created at "9am" in one timezone and viewed in another shows at the
-original instant, not 9am local. This matches how Timeshare itself behaves
-today, so mirroring does not *introduce* the bug — but it makes it visible next
-to correctly-zoned events in Google, where users will notice.
-
-### 4.4 Recurrence mismatch — **non-blocking, existing inconsistency**
+### 4.3 Recurrence mismatch — **non-blocking, existing inconsistency**
 
 `TIMESHARE_API_REFERENCE.md` documents a `biweekly` recurrence value that the
 Dart `EventRecurrence` enum does not have. The mapper covers every enum value,
@@ -145,17 +140,19 @@ so nothing is silently dropped *today*, but a `biweekly` event created by
 another client would fail to deserialise before mirroring ever sees it. Worth
 reconciling the enum with the API either way.
 
-### 4.5 Deletes are only noticed on a full pass — **non-blocking, by design**
+### 4.4 Deletes are only noticed on a full pass — **non-blocking, by design**
 
 Deleting an event in Timeshare removes it from Google at the next reconcile, up
 to `autoSyncInterval` later, and only while the app is running. Backend-side
 mirroring ([§5](#5-client-side-vs-backend-mirroring)) is the real answer.
 
-### 4.6 Not yet handled
+### 4.5 Not yet handled
 
 - **Colour and shape** have no Google equivalent, so they are written into the
   event description. Google's per-event `colorId` offers 11 fixed colours and
   could not represent an arbitrary ARGB value.
+- **Multi-day events**: duration is capped at 24h, so an event spanning several
+  days cannot be expressed.
 - **Attendees** are recorded as a count, not as Google attendees. Mapping
   Timeshare uids to email addresses would send calendar invitations to real
   people — a significant product decision, not a mapping detail.
@@ -242,7 +239,7 @@ parallel and is the long pole.
 |---|---|---|
 | 0 | Prototype (this change) | done |
 | 1 | Real OAuth: platform client IDs, consent flow, refresh rotation, revocation | 3–5 days |
-| 2 | `Event.duration` + timezone: domain, Django model, migration, API bump, UI | 4–6 days, **backend coupled** |
+| 2 | `Event.duration` + timezone — Flutter side done; Django model, serializer, migration and API bump remain | 2–3 days, **backend only** |
 | 3 | Robustness: batching, retry/backoff, sign-out wiring, first-sync progress UI | 3–4 days |
 | 4 | Privacy policy, consent copy, verification submission | 1–2 days + review wait |
 | 5 | *(recommended)* Move mirroring server-side | 2–3 weeks, backend |
