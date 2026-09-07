@@ -157,6 +157,47 @@ void main() {
     });
   });
 
+  group('multi-day events', () {
+    test('sends the real end instant for a span', () {
+      final gcal = GcalEventMapper.toGCalEvent(
+        _event(
+          time: DateTime.utc(2026, 3, 4, 14),
+          duration: const Duration(days: 3, hours: 3),
+        ),
+        calendarId: 'cal-1',
+      );
+
+      expect(gcal.start, DateTime.utc(2026, 3, 4, 14));
+      expect(gcal.end, DateTime.utc(2026, 3, 7, 17));
+    });
+
+    test('a recurring span carries both the RRULE and the full length', () {
+      final gcal = GcalEventMapper.toGCalEvent(
+        _event(
+          time: DateTime.utc(2026, 3, 4, 14),
+          duration: const Duration(days: 2),
+          recurrence: EventRecurrence.weekly,
+          recurrenceEndDate: DateTime.utc(2026, 6, 1),
+        ),
+        calendarId: 'cal-1',
+      );
+
+      expect(gcal.end.difference(gcal.start), const Duration(days: 2));
+      expect(gcal.recurrence.single, startsWith('RRULE:FREQ=WEEKLY'));
+    });
+
+    test('survives the JSON round trip', () {
+      final original = GcalEventMapper.toGCalEvent(
+        _event(time: DateTime.utc(2026, 3, 4), duration: const Duration(days: 5)),
+        calendarId: 'cal-1',
+      );
+
+      final restored = GCalEvent.fromJson({'id': 'g1', ...original.toJson()});
+
+      expect(restored.end.difference(restored.start), const Duration(days: 5));
+    });
+  });
+
   group('GcalEventMapper.isUpToDate', () {
     test('is true when the remote copy carries the same version', () {
       final event = _event(version: 3);

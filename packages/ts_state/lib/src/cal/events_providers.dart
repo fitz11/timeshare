@@ -8,6 +8,7 @@ import 'events_stream_providers.dart';
 import 'optimistic_providers.dart';
 import 'ui_state_providers.dart';
 import '../shared/optimistic_merger.dart';
+import '../user/preferences_providers.dart';
 
 // ============================================================================
 // EVENTS WITH OPTIMISTIC
@@ -76,34 +77,44 @@ class VisibleEvents {
       );
 }
 
-/// Expanded events map - memoized recurrence expansion.
+/// Expanded events map - memoized recurrence and multi-day expansion.
 /// Only recomputes when events actually change, not on filter/day changes.
+///
+/// An event is filed under **every** calendar day it touches, so a multi-day
+/// event appears on each of its days rather than only the first. Days come from
+/// the event's own time zone, so an event late on the 4th stays on the 4th
+/// instead of drifting to the 5th for viewers whose UTC offset has already
+/// rolled over.
 final expandedEventsMapProvider = Provider<Map<DateTime, List<Event>>>((ref) {
   ref.keepAlive();
   final eventsAsync = ref.watch(eventsWithOptimisticProvider);
   final events = eventsAsync.value ?? [];
+  final fallbackZone = ref.watch(defaultTimeZoneProvider);
 
   final horizon = DateTime.now().add(AppDurations.eventHorizon);
   final eventMap = <DateTime, List<Event>>{};
 
   for (final event in events) {
-    if (event.recurrence == EventRecurrence.none) {
-      final day = normalizeDate(event.time);
-      eventMap.update(
-        day,
-        (existing) => [...existing, event],
-        ifAbsent: () => [event],
-      );
-    } else {
-      final occurrences = _expandRecurrence(event, horizon);
-      for (final occurrence in occurrences) {
-        final day = normalizeDate(occurrence.time);
+    final occurrences = event.recurrence == EventRecurrence.none
+        ? [event]
+        : _expandRecurrence(event, horizon);
+
+    // Budget the day-cells one event may claim across all its occurrences. A
+    // daily-recurring event that also spans a month would otherwise generate
+    // tens of thousands of entries and stall the calendar.
+    var budget = DurationConstants.maxExpandedDayEntries;
+
+    for (final occurrence in occurrences) {
+      for (final day in occurrence.spannedDays(fallbackZone)) {
+        if (budget <= 0) break;
+        budget--;
         eventMap.update(
           day,
           (existing) => [...existing, occurrence],
           ifAbsent: () => [occurrence],
         );
       }
+      if (budget <= 0) break;
     }
   }
 
@@ -146,21 +157,40 @@ VisibleEvents _filterVisibleEvents(
   if (selectedDay != null) {
     final events = eventMap[selectedDay] ?? [];
     filteredMap = events.isEmpty ? {} : {selectedDay: events};
+    // One day's bucket already holds each occurrence at most once.
     eventList = events;
   } else if (afterToday) {
     filteredMap = Map.fromEntries(
       eventMap.entries.where((e) =>
           e.key.isAfter(today) || e.key.isAtSameMomentAs(today)),
     );
-    eventList = filteredMap.values.expand((list) => list).toList();
-    eventList.sort((a, b) => a.time.compareTo(b.time));
+    eventList = _flattenUnique(filteredMap);
   } else {
     filteredMap = eventMap;
-    eventList = eventMap.values.expand((list) => list).toList();
-    eventList.sort((a, b) => a.time.compareTo(b.time));
+    eventList = _flattenUnique(eventMap);
   }
 
   return VisibleEvents(map: filteredMap, list: eventList);
+}
+
+/// Flattens the day-map into a sorted list with each occurrence appearing once.
+///
+/// A multi-day event is filed under every day it covers, so a naive flatten
+/// would list a week-long trip seven times. Occurrences are identified by
+/// (id, start) rather than id alone, because a recurring event's occurrences
+/// legitimately share an id and differ only by start time.
+List<Event> _flattenUnique(Map<DateTime, List<Event>> eventMap) {
+  final seen = <String>{};
+  final unique = <Event>[];
+
+  for (final event in eventMap.values.expand((list) => list)) {
+    if (seen.add('${event.id}@${event.time.toIso8601String()}')) {
+      unique.add(event);
+    }
+  }
+
+  unique.sort((a, b) => a.time.compareTo(b.time));
+  return unique;
 }
 
 /// Expand a recurring event into individual occurrences.

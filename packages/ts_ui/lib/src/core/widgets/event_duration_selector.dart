@@ -73,7 +73,10 @@ class _CustomDurationDialogState extends State<_CustomDurationDialog> {
   @override
   void initState() {
     super.initState();
-    final normalized = normalizeEventDuration(widget.initial);
+    final normalized = normalizeEventDuration(
+      widget.initial,
+      max: DurationConstants.maxTimedDuration,
+    );
     _hours = normalized.inHours;
     _minutes = normalized.inMinutes % 60;
   }
@@ -82,13 +85,13 @@ class _CustomDurationDialogState extends State<_CustomDurationDialog> {
 
   bool get _isValid =>
       _duration >= DurationConstants.minEventDuration &&
-      _duration <= DurationConstants.maxEventDuration;
+      _duration <= DurationConstants.maxTimedDuration;
 
   static const _minuteSteps = DurationConstants.customStepMinutes;
 
   @override
   Widget build(BuildContext context) {
-    final maxHours = DurationConstants.maxEventDuration.inHours;
+    final maxHours = DurationConstants.maxTimedDuration.inHours;
 
     return AlertDialog(
       title: const Text('Custom Duration'),
@@ -135,7 +138,7 @@ class _CustomDurationDialogState extends State<_CustomDurationDialog> {
             _isValid
                 ? formatDurationLong(_duration)
                 : 'Choose between ${formatDuration(DurationConstants.minEventDuration)} '
-                    'and ${formatDuration(DurationConstants.maxEventDuration)}',
+                    'and ${formatDuration(DurationConstants.maxTimedDuration)}',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: _isValid ? null : Theme.of(context).colorScheme.error,
                 ),

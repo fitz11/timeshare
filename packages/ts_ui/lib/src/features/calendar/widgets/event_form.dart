@@ -77,6 +77,9 @@ class EventFormState extends ConsumerState<EventForm> {
   late Color _selectedColor;
   late Duration _selectedDuration;
   late String _timeZone;
+  bool _isMultiDay = false;
+  DateTime? _endDate;
+  TimeOfDay? _endTime;
   late EventRecurrence _selectedRecurrence;
   DateTime? _recurrenceEndDate;
   bool _repeatIndefinitely = false;
@@ -84,6 +87,8 @@ class EventFormState extends ConsumerState<EventForm> {
   late final TextEditingController _eventNameController;
   late final TextEditingController _dateController;
   late final TextEditingController _timeController;
+  late final TextEditingController _endDateController;
+  late final TextEditingController _endTimeController;
   DateTime? _selectedDate;
   TimeOfDay? _selectedTime;
 
@@ -108,6 +113,16 @@ class EventFormState extends ConsumerState<EventForm> {
     _selectedTime = TimeOfDay.fromDateTime(seed);
     _selectedDuration =
         event?.duration ?? DurationConstants.defaultEventDuration;
+
+    // Seed the multi-day fields from the event's own span so editing a trip
+    // reopens as a trip rather than collapsing to its first day.
+    if (event != null && event.isMultiDay(_timeZone)) {
+      final end = TimeZones.toZone(event.endTime, _timeZone);
+      _isMultiDay = true;
+      _endDate = DateTime.utc(end.year, end.month, end.day);
+      _endTime = TimeOfDay.fromDateTime(end);
+    }
+
     _selectedShape = event?.shape ?? EventShape.circle;
     _selectedColor = event?.color ?? Colors.black;
     _selectedRecurrence = event?.recurrence ?? EventRecurrence.none;
@@ -118,11 +133,17 @@ class EventFormState extends ConsumerState<EventForm> {
       text: DateFormat.yMMMd().format(_selectedDate!),
     );
     _timeController = TextEditingController();
+    _endDateController = TextEditingController(
+      text: _endDate != null ? DateFormat.yMMMd().format(_endDate!) : '',
+    );
+    _endTimeController = TextEditingController();
 
     // Time formatting needs a BuildContext; do it after the first frame.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _timeController.text = _selectedTime!.format(context);
+      final endTime = _endTime;
+      if (endTime != null) _endTimeController.text = endTime.format(context);
       widget.onValidityChanged(_isValid);
     });
   }
@@ -132,11 +153,55 @@ class EventFormState extends ConsumerState<EventForm> {
     _eventNameController.dispose();
     _dateController.dispose();
     _timeController.dispose();
+    _endDateController.dispose();
+    _endTimeController.dispose();
     super.dispose();
   }
 
   bool get _isValid =>
-      _selectedDate != null && _eventNameController.text.trim().isNotEmpty;
+      _selectedDate != null &&
+      _eventNameController.text.trim().isNotEmpty &&
+      (!_isMultiDay || _resolvedDuration > Duration.zero);
+
+  /// The start instant implied by the currently picked date and time.
+  DateTime get _startInstant {
+    final date = _selectedDate!;
+    return TimeZones.fromZone(
+      year: date.year,
+      month: date.month,
+      day: date.day,
+      hour: _selectedTime?.hour ?? 0,
+      minute: _selectedTime?.minute ?? 0,
+      zoneName: _timeZone,
+    );
+  }
+
+  /// The end instant implied by the multi-day fields, or null if unset.
+  DateTime? get _endInstant {
+    final endDate = _endDate;
+    if (endDate == null) return null;
+    return TimeZones.fromZone(
+      year: endDate.year,
+      month: endDate.month,
+      day: endDate.day,
+      hour: _endTime?.hour ?? 0,
+      minute: _endTime?.minute ?? 0,
+      zoneName: _timeZone,
+    );
+  }
+
+  /// The duration to store.
+  ///
+  /// For a multi-day event this is the gap between the two picked *instants*,
+  /// not a count of days times 24h. That is what keeps a span crossing a
+  /// daylight-saving boundary ending at the wall-clock time the user chose:
+  /// the transition is already baked into the instants.
+  Duration get _resolvedDuration {
+    if (!_isMultiDay) return _selectedDuration;
+    final end = _endInstant;
+    if (end == null) return _selectedDuration;
+    return end.difference(_startInstant);
+  }
 
   void _notifyValidity() => widget.onValidityChanged(_isValid);
 
@@ -150,19 +215,10 @@ class EventFormState extends ConsumerState<EventForm> {
 
   /// Assembles the current field values into an [EventFormValues].
   EventFormValues currentValues() {
-    final date = _selectedDate!;
-    final time = _selectedTime;
-    // Read the picked wall-clock values as a time *in the event's zone*, then
-    // convert to the instant to store. Building a bare local DateTime here
-    // would silently reinterpret the reading in the device's zone instead.
-    final dateTime = TimeZones.fromZone(
-      year: date.year,
-      month: date.month,
-      day: date.day,
-      hour: time?.hour ?? 0,
-      minute: time?.minute ?? 0,
-      zoneName: _timeZone,
-    );
+    // The picked wall-clock values are read as a time *in the event's zone*,
+    // then converted to the instant to store. Building a bare local DateTime
+    // here would silently reinterpret the reading in the device's zone.
+    final dateTime = _startInstant;
 
     DateTime? endDate;
     if (_selectedRecurrence != EventRecurrence.none) {
@@ -174,7 +230,7 @@ class EventFormState extends ConsumerState<EventForm> {
     return EventFormValues(
       name: _eventNameController.text.trim(),
       time: dateTime,
-      duration: _selectedDuration,
+      duration: normalizeEventDuration(_resolvedDuration),
       timeZone: _timeZone,
       color: _selectedColor,
       shape: _selectedShape,
@@ -214,6 +270,70 @@ class EventFormState extends ConsumerState<EventForm> {
     }
   }
 
+  Future<void> _pickEndDate() async {
+    final start = _selectedDate ?? DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _endDate ?? start.add(const Duration(days: 1)),
+      // An end before the start is not a shorter event, it is nonsense, so the
+      // picker refuses it rather than validating after the fact.
+      firstDate: start,
+      lastDate: start.add(
+        const Duration(days: DurationConstants.maxSpanDays),
+      ),
+    );
+    if (picked != null) {
+      setState(() {
+        _endDate = normalizeDate(picked);
+        _endDateController.text = DateFormat.yMMMd().format(_endDate!);
+      });
+      _notifyValidity();
+    }
+  }
+
+  Future<void> _pickEndTime() async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: _endTime ?? _selectedTime ?? TimeOfDay.now(),
+    );
+    if (picked != null) {
+      setState(() {
+        _endTime = picked;
+        _endTimeController.text = picked.format(context);
+      });
+      _notifyValidity();
+    }
+  }
+
+  /// Turns multi-day mode on or off.
+  ///
+  /// Switching on seeds an end one day out so the event is immediately valid;
+  /// switching off restores the previous timed duration rather than leaving a
+  /// multi-day length behind on a single-day event.
+  void _setMultiDay(bool value) {
+    setState(() {
+      _isMultiDay = value;
+      if (!value) {
+        _endDate = null;
+        _endTime = null;
+        _endDateController.text = '';
+        _endTimeController.text = '';
+        _selectedDuration = normalizeEventDuration(
+          _selectedDuration,
+          max: DurationConstants.maxTimedDuration,
+        );
+        return;
+      }
+      final start = _selectedDate ?? normalizeDate(DateTime.now());
+      _endDate ??= start.add(const Duration(days: 1));
+      _endTime ??= _selectedTime;
+      _endDateController.text = DateFormat.yMMMd().format(_endDate!);
+      final endTime = _endTime;
+      if (endTime != null) _endTimeController.text = endTime.format(context);
+    });
+    _notifyValidity();
+  }
+
   Future<void> _pickRecurrenceEndDate() async {
     final picked = await showDatePicker(
       context: context,
@@ -229,6 +349,27 @@ class EventFormState extends ConsumerState<EventForm> {
         _repeatIndefinitely = false;
       });
     }
+  }
+
+  /// "4 days · 3d 8h" — the day count the calendar will paint alongside the
+  /// exact length, so a mis-picked end time is obvious before saving.
+  ///
+  /// Runs the candidate through a throwaway [Event] so the count comes from the
+  /// same tested `spannedDays` the calendar uses, rather than a second
+  /// implementation here that could disagree with it.
+  String _spanSummary() {
+    final duration = _resolvedDuration;
+    if (duration <= Duration.zero) return 'End must be after the start';
+
+    final probe = Event(
+      id: '',
+      name: '',
+      time: _startInstant,
+      duration: duration,
+      timeZone: _timeZone,
+    );
+    final days = probe.spanDayCount(_timeZone);
+    return '$days ${days == 1 ? 'day' : 'days'} · ${formatDuration(duration)}';
   }
 
   String _recurrenceToLabel(EventRecurrence recurrence) {
@@ -321,14 +462,61 @@ class EventFormState extends ConsumerState<EventForm> {
             ),
           ],
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 8),
 
-        // Duration
-        EventDurationSelector(
-          selectedDuration: _selectedDuration,
-          onDurationSelected: (duration) =>
-              setState(() => _selectedDuration = duration),
+        // Multi-day toggle. Past a day users think in end dates ("through
+        // Friday") rather than in hours, so the duration dropdown gives way to
+        // an explicit end.
+        CheckboxListTile(
+          title: const Text('Multi-day event'),
+          subtitle: _isMultiDay
+              ? Text(_spanSummary())
+              : const Text('Spans more than one day'),
+          value: _isMultiDay,
+          onChanged: (value) => _setMultiDay(value ?? false),
+          contentPadding: EdgeInsets.zero,
+          controlAffinity: ListTileControlAffinity.leading,
         ),
+        const SizedBox(height: 8),
+
+        if (!_isMultiDay)
+          EventDurationSelector(
+            selectedDuration: _selectedDuration,
+            onDurationSelected: (duration) =>
+                setState(() => _selectedDuration = duration),
+          )
+        else
+          Row(
+            children: [
+              Expanded(
+                flex: 3,
+                child: TextField(
+                  controller: _endDateController,
+                  readOnly: true,
+                  decoration: const InputDecoration(
+                    labelText: 'End Date',
+                    border: OutlineInputBorder(),
+                    prefixIcon: Icon(Icons.event_available),
+                  ),
+                  onTap: _pickEndDate,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                flex: 2,
+                child: TextField(
+                  controller: _endTimeController,
+                  readOnly: true,
+                  decoration: const InputDecoration(
+                    labelText: 'End Time',
+                    border: OutlineInputBorder(),
+                    prefixIcon: Icon(Icons.access_time),
+                  ),
+                  onTap: _pickEndTime,
+                ),
+              ),
+            ],
+          ),
         const SizedBox(height: 16),
 
         // Recurrence dropdown

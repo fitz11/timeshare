@@ -39,9 +39,27 @@ abstract class DurationConstants {
   /// Shortest selectable duration.
   static const Duration minEventDuration = Duration(minutes: 5);
 
-  /// Longest selectable duration (24h; longer belongs to multi-day events,
-  /// which the model does not represent yet).
-  static const Duration maxEventDuration = Duration(hours: 24);
+  /// Longest duration the model accepts. A year is well past any real event and
+  /// exists to bound expansion cost, not to express a product rule.
+  static const Duration maxEventDuration = Duration(days: 365);
+
+  /// Ceiling for the *timed* duration picker. Anything longer is entered as a
+  /// multi-day event with an explicit end date, because past a day users think
+  /// in end dates ("through Friday") rather than in hours.
+  static const Duration maxTimedDuration = Duration(hours: 24);
+
+  /// Most calendar days one occurrence may be painted across.
+  ///
+  /// A guard, not a product limit: without it a mistyped end date could ask the
+  /// calendar to render tens of thousands of day cells.
+  static const int maxSpanDays = 366;
+
+  /// Most day-cells one event may contribute across *all* its occurrences.
+  ///
+  /// A daily-recurring event that also spans 30 days would otherwise generate
+  /// 365 x 30 entries. Expansion stops at this ceiling; the event still renders,
+  /// just not indefinitely far out.
+  static const int maxExpandedDayEntries = 2000;
 
   /// Presets offered in the event form's duration picker.
   static const List<Duration> presets = [
