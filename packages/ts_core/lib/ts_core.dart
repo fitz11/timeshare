@@ -10,6 +10,7 @@ export 'src/constants/colors.dart';
 export 'src/constants/constants.dart';
 export 'src/constants/dates.dart';
 export 'src/constants/durations.dart';
+export 'src/constants/gcal.dart';
 export 'src/constants/layout.dart';
 export 'src/constants/nord.dart';
 export 'src/constants/validation.dart';

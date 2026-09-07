@@ -18,6 +18,8 @@ export 'src/cal/ui_state_providers.dart';
 export 'src/config/app_info_provider.dart';
 export 'src/config/config_providers.dart';
 export 'src/friend_request/friend_request_providers.dart';
+export 'src/gcal/google_mirror_providers.dart';
+export 'src/gcal/mirror_controller.dart';
 export 'src/nav/nav_providers.dart';
 export 'src/ownership_transfer/ownership_transfer_providers.dart';
 export 'src/shared/optimistic_merger.dart';

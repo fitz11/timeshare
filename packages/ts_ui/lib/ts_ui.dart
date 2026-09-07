@@ -47,6 +47,7 @@ export 'src/features/friends/friends_page.dart';
 export 'src/features/friends/widgets/friend_requests_section.dart';
 export 'src/features/friends/widgets/outgoing_friend_requests_section.dart';
 export 'src/features/profile/profile_page.dart';
+export 'src/features/profile/widgets/google_mirror_card.dart';
 export 'src/features/profile/widgets/profile_avatar.dart';
 export 'src/features/profile/widgets/profile_dialogs.dart';
 export 'src/features/profile/widgets/stat_card.dart';

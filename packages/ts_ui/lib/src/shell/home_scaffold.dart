@@ -32,6 +32,10 @@ class HomeScaffold extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final HomePages index = ref.watch(navIndexProvider);
 
+    // Mounts the Google Calendar mirror's auto-sync. It is a no-op unless a
+    // Google account is connected and at least one calendar has opted in.
+    ref.watch(mirrorAutoSyncProvider);
+
     return LayoutBuilder(
       builder: (context, constraints) {
         final screenSize = getScreenSize(constraints.maxWidth);

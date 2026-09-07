@@ -2,7 +2,9 @@
 
 import 'dart:async';
 import 'dart:convert';
+import 'package:ts_core/ts_core.dart';
 import 'package:ts_data/ts_data.dart';
+import 'package:ts_domain/ts_domain.dart';
 
 /// Mock implementation of [AuthService] for development/testing.
 class MockAuthService implements AuthService {
@@ -518,4 +520,51 @@ ApiResponse mockResponse(String body, {int statusCode = 200}) {
     body: body,
     headers: {'content-type': 'application/json'},
   );
+}
+
+/// Mock [GoogleAuthService] for offline development of calendar mirroring.
+///
+/// Connecting succeeds instantly with no consent screen and no network, so the
+/// mirroring UI and the reconcile engine can be driven end-to-end in mock mode
+/// against [InMemoryGoogleCalendarApi].
+class MockGoogleAuthService implements GoogleAuthService {
+  GoogleCredential? _credential;
+
+  @override
+  GoogleCredential? get credential => _credential;
+
+  @override
+  bool get isConnected => _credential != null;
+
+  @override
+  Future<GoogleCredential> connect() async {
+    print('[MockGoogleAuthService] connect() called');
+    return _credential = GoogleCredential(
+      accessToken: 'mock-google-token',
+      expiresAt: DateTime.now().add(const Duration(days: 365)),
+      accountEmail: 'mock.user@example.com',
+      grantedScopes: GcalConstants.scopes,
+    );
+  }
+
+  @override
+  Future<void> disconnect() async {
+    print('[MockGoogleAuthService] disconnect() called');
+    _credential = null;
+  }
+
+  @override
+  Future<bool> loadStoredCredential() async => isConnected;
+
+  @override
+  Future<String> accessToken() async {
+    final credential = _credential;
+    if (credential == null) {
+      throw const MirrorException(
+        failure: MirrorFailure.notAuthorized,
+        message: 'No mock Google account connected.',
+      );
+    }
+    return credential.accessToken;
+  }
 }

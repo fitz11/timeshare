@@ -8,6 +8,7 @@ import 'package:ts_domain/ts_domain.dart';
 import 'package:ts_state/ts_state.dart';
 import '../../core/responsive/responsive.dart';
 import '../../core/theme/semantic_colors.dart';
+import 'widgets/google_mirror_card.dart';
 import 'widgets/profile_avatar.dart';
 import 'widgets/profile_dialogs.dart';
 import 'widgets/stat_card.dart';
@@ -286,6 +287,11 @@ class ProfilePage extends ConsumerWidget {
                 ],
               ),
             ),
+
+            const SizedBox(height: 16),
+
+            // Google Calendar mirroring
+            const GoogleMirrorCard(),
 
             const SizedBox(height: 16),
 
