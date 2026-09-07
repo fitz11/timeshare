@@ -17,6 +17,9 @@ abstract class ApiConstants {
   /// HTTP 409 Conflict.
   static const int statusConflict = 409;
 
+  /// HTTP 410 Gone (Google Calendar returns this for deleted resources).
+  static const int statusGone = 410;
+
   /// HTTP 429 Too Many Requests.
   static const int statusTooManyRequests = 429;
 

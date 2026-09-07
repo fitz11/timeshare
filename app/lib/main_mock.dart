@@ -74,12 +74,26 @@ void main() async {
   final ownershipTransferRepo = RestApiOwnershipTransferRepository(client: mockApiClient);
   print('[main_mock] RestApiOwnershipTransferRepository created');
 
+  // Google Calendar mirroring, backed by an in-memory Google API so the
+  // feature is fully exercisable offline (no OAuth, no network, no quota).
+  print('[main_mock] Creating mock Google mirroring services...');
+  final mockGoogleAuth = MockGoogleAuthService();
+  final mockGoogleApi = InMemoryGoogleCalendarApi();
+  final mirrorLinkStore = InMemoryMirrorLinkStore();
+  final mirrorRepo = GoogleCalendarMirrorRepository(
+    api: mockGoogleApi,
+    auth: mockGoogleAuth,
+    store: mirrorLinkStore,
+  );
+  print('[main_mock] Mock Google mirroring services created');
+
   print('[main_mock] Creating ProviderScope with overrides...');
   print('[main_mock] - authServiceProvider override');
   print('[main_mock] - calendarRepositoryProvider override');
   print('[main_mock] - userRepositoryProvider override');
   print('[main_mock] - friendRequestRepositoryProvider override');
   print('[main_mock] - ownershipTransferRepositoryProvider override');
+  print('[main_mock] - Google mirroring provider overrides');
 
   print('[main_mock] Calling runApp()...');
   runApp(
@@ -91,6 +105,10 @@ void main() async {
         friendRequestRepositoryProvider.overrideWithValue(friendRequestRepo),
         ownershipTransferRepositoryProvider
             .overrideWithValue(ownershipTransferRepo),
+        googleAuthServiceProvider.overrideWithValue(mockGoogleAuth),
+        googleCalendarApiProvider.overrideWithValue(mockGoogleApi),
+        mirrorLinkStoreProvider.overrideWithValue(mirrorLinkStore),
+        googleMirrorRepositoryProvider.overrideWithValue(mirrorRepo),
       ],
       child: const TimeshareMock(),
     ),
