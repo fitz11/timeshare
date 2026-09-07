@@ -37,6 +37,8 @@ class _CreateEventDialogState extends ConsumerState<CreateEventDialog> {
       id: DateTime.now().millisecondsSinceEpoch.toString(),
       name: values.name,
       time: values.time,
+      duration: values.duration,
+      timeZone: values.timeZone,
       color: values.color,
       shape: values.shape,
       recurrence: values.recurrence,

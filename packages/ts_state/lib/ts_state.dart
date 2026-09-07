@@ -24,4 +24,5 @@ export 'src/nav/nav_providers.dart';
 export 'src/ownership_transfer/ownership_transfer_providers.dart';
 export 'src/shared/optimistic_merger.dart';
 export 'src/shared/optimistic_notifier.dart';
+export 'src/user/preferences_providers.dart';
 export 'src/user/user_providers.dart';

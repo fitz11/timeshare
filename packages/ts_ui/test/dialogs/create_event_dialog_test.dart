@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ts_core/ts_core.dart';
 import 'package:ts_ui/ts_ui.dart';
 
 import 'package:ts_test_support/ts_test_support.dart';
 
 void main() {
+  setUpAll(TimeZones.initialize);
+
   group('CreateEventDialog', () {
     testWidgets('renders all form fields', (tester) async {
       final scope = createTestProviderScope(
@@ -167,7 +170,10 @@ void main() {
         true,
       );
 
-      // Tap Square
+      // Tap Square. The shape chips sit below the duration and recurrence
+      // fields, so scroll them into view first.
+      await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Square'));
+      await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(ChoiceChip, 'Square'));
       await tester.pumpAndSettle();
 
@@ -178,6 +184,83 @@ void main() {
       expect(
         tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Circle')).selected,
         false,
+      );
+    });
+
+    testWidgets('shows a duration field defaulting to one hour',
+        (tester) async {
+      final scope = createTestProviderScope(
+        child: const MaterialApp(
+          home: Scaffold(
+            body: CreateEventDialog(
+              calendarId: 'test-calendar-id',
+              calendarName: 'My Calendar',
+            ),
+          ),
+        ),
+      );
+
+      await tester.pumpWidget(scope);
+
+      expect(find.byType(EventDurationSelector), findsOneWidget);
+      expect(find.text('Duration'), findsOneWidget);
+      expect(
+        find.text(formatDuration(DurationConstants.defaultEventDuration)),
+        findsWidgets,
+      );
+    });
+
+    testWidgets('offers every duration preset plus a custom entry',
+        (tester) async {
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      final scope = createTestProviderScope(
+        child: const MaterialApp(
+          home: Scaffold(
+            body: CreateEventDialog(
+              calendarId: 'test-calendar-id',
+              calendarName: 'My Calendar',
+            ),
+          ),
+        ),
+      );
+
+      await tester.pumpWidget(scope);
+
+      await tester.tap(find.byIcon(Icons.hourglass_bottom));
+      await tester.pumpAndSettle();
+
+      // 45m is a preset that is not the default, so finding it proves the menu
+      // opened rather than matching the closed field's own text.
+      expect(find.text('45m'), findsWidgets);
+      expect(find.text('Custom…'), findsWidgets);
+    });
+
+    testWidgets('states which time zone the times are read in', (tester) async {
+      final scope = createTestProviderScope(
+        child: const MaterialApp(
+          home: Scaffold(
+            body: CreateEventDialog(
+              calendarId: 'test-calendar-id',
+              calendarName: 'My Calendar',
+            ),
+          ),
+        ),
+      );
+
+      await tester.pumpWidget(scope);
+
+      // Defaults to US Eastern until the user picks otherwise in their profile.
+      expect(
+        find.textContaining(
+          TimeZones.displayName(TimeZoneConstants.defaultZone),
+        ),
+        findsOneWidget,
       );
     });
 

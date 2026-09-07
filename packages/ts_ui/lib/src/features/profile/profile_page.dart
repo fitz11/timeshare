@@ -9,6 +9,7 @@ import 'package:ts_state/ts_state.dart';
 import '../../core/responsive/responsive.dart';
 import '../../core/theme/semantic_colors.dart';
 import 'widgets/google_mirror_card.dart';
+import 'widgets/time_zone_dialog.dart';
 import 'widgets/profile_avatar.dart';
 import 'widgets/profile_dialogs.dart';
 import 'widgets/stat_card.dart';
@@ -272,6 +273,31 @@ class ProfilePage extends ConsumerWidget {
                     ),
                     onTap: () => showChangePasswordDialog(context, ref, user),
                   ),
+
+                  const Divider(height: 1, indent: 56),
+
+                  // Default time zone: the zone new events are created in,
+                  // and the one they are displayed in.
+                  Builder(builder: (context) {
+                    final zone = ref.watch(defaultTimeZoneProvider);
+                    return ListTile(
+                      leading: Icon(
+                        Icons.public,
+                        color: colorScheme.primary,
+                      ),
+                      title: const Text('Default Time Zone'),
+                      subtitle: Text(
+                        '${TimeZones.displayName(zone)} · '
+                        '${TimeZones.offsetLabel(zone)}',
+                      ),
+                      trailing: Icon(
+                        Icons.edit_outlined,
+                        size: 20,
+                        color: colorScheme.primary,
+                      ),
+                      onTap: () => showTimeZonePickerDialog(context),
+                    );
+                  }),
 
                   const Divider(height: 1, indent: 56),
 

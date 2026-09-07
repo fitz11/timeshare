@@ -106,9 +106,13 @@ class _EventListItemState extends ConsumerState<EventListItem> {
     final String displayCalendarName =
         widget.calendarName ?? ref.watch(calendarNameProvider(event.calendarId ?? ''));
 
-    // Format time if available
-    final timeStr = DateFormat.jm().format(event.time);
-    final dateStr = DateFormat.MMMd().format(event.time);
+    // Render the instant as wall-clock time in the event's own zone, not the
+    // device's, so an event reads at the time it was entered.
+    final zone = event.resolvedTimeZone(ref.watch(defaultTimeZoneProvider));
+    final localStart = TimeZones.toZone(event.time, zone);
+    final timeStr = DateFormat.jm().format(localStart);
+    final dateStr = DateFormat.MMMd().format(localStart);
+    final durationStr = formatDuration(event.duration);
 
     return MouseRegion(
       onEnter: (_) => setState(() => _isHovered = true),
@@ -193,6 +197,12 @@ class _EventListItemState extends ConsumerState<EventListItem> {
                 timeStr,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: colorScheme.onSurfaceVariant,
+                ),
+              ),
+              Text(
+                durationStr,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: colorScheme.onSurfaceVariant.withValues(alpha: 0.8),
                 ),
               ),
             ],

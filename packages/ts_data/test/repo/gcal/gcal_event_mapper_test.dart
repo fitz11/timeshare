@@ -10,6 +10,8 @@ Event _event({
   String id = 'e1',
   String name = 'Standup',
   DateTime? time,
+  Duration? duration,
+  String? timeZone,
   EventRecurrence recurrence = EventRecurrence.none,
   DateTime? recurrenceEndDate,
   int version = 1,
@@ -18,6 +20,8 @@ Event _event({
       id: id,
       name: name,
       time: time ?? DateTime.utc(2026, 3, 4, 9, 30),
+      duration: duration ?? DurationConstants.defaultEventDuration,
+      timeZone: timeZone,
       recurrence: recurrence,
       recurrenceEndDate: recurrenceEndDate,
       version: version,
@@ -26,6 +30,8 @@ Event _event({
     );
 
 void main() {
+  setUpAll(TimeZones.initialize);
+
   group('GcalEventMapper.toGCalEvent', () {
     test('carries the Timeshare back-pointers as private properties', () {
       final gcal = GcalEventMapper.toGCalEvent(_event(version: 7),
@@ -38,15 +44,48 @@ void main() {
       expect(gcal.timeshareVersion, 7);
     });
 
-    test('gives the event a default duration since Timeshare has none', () {
-      final gcal =
-          GcalEventMapper.toGCalEvent(_event(), calendarId: 'cal-1');
+    test("uses the event's own duration for the end time", () {
+      final gcal = GcalEventMapper.toGCalEvent(
+        _event(duration: const Duration(minutes: 45)),
+        calendarId: 'cal-1',
+      );
 
       expect(gcal.start, DateTime.utc(2026, 3, 4, 9, 30));
+      expect(gcal.end, DateTime.utc(2026, 3, 4, 10, 15));
+    });
+
+    test('falls back to the default duration for an event without one', () {
+      final gcal = GcalEventMapper.toGCalEvent(_event(), calendarId: 'cal-1');
+
       expect(
         gcal.end.difference(gcal.start),
-        GcalConstants.defaultEventDuration,
+        DurationConstants.defaultEventDuration,
       );
+    });
+
+    test("publishes the event's own IANA zone", () {
+      final gcal = GcalEventMapper.toGCalEvent(
+        _event(timeZone: 'Europe/Paris'),
+        calendarId: 'cal-1',
+      );
+
+      expect(gcal.timeZone, 'Europe/Paris');
+    });
+
+    test('falls back to the supplied zone when the event has none', () {
+      final gcal = GcalEventMapper.toGCalEvent(
+        _event(),
+        calendarId: 'cal-1',
+        fallbackTimeZone: 'Asia/Tokyo',
+      );
+
+      expect(gcal.timeZone, 'Asia/Tokyo');
+    });
+
+    test('defaults the fallback zone to US Eastern', () {
+      final gcal = GcalEventMapper.toGCalEvent(_event(), calendarId: 'cal-1');
+
+      expect(gcal.timeZone, TimeZoneConstants.defaultZone);
     });
 
     test('normalises local times to UTC', () {

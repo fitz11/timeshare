@@ -34,6 +34,8 @@ class _EditEventDialogState extends ConsumerState<EditEventDialog> {
     final updatedEvent = widget.event.copyWith(
       name: values.name,
       time: values.time,
+      duration: values.duration,
+      timeZone: values.timeZone,
       color: values.color,
       shape: values.shape,
       recurrence: values.recurrence,

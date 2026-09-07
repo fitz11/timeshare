@@ -24,4 +24,5 @@ export 'src/services/gcal/google_auth_service.dart';
 export 'src/services/gcal/google_calendar_api.dart';
 export 'src/services/gcal/http_google_calendar_api.dart';
 export 'src/services/gcal/in_memory_google_calendar_api.dart';
+export 'src/services/preferences/user_preferences.dart';
 export 'src/services/rest_api_auth_service.dart';
