@@ -32,14 +32,19 @@ String formatDurationLong(Duration duration) {
   return parts.join(' ');
 }
 
-/// Clamps [duration] into the selectable range and snaps it to a whole number
-/// of minutes, so a value from any source is always one the picker can show.
-Duration normalizeEventDuration(Duration duration) {
+/// Clamps [duration] into an acceptable range and snaps it to a whole number of
+/// minutes, so a value from any source is one the UI can represent.
+///
+/// [max] defaults to the model's ceiling. The timed-duration picker passes
+/// [DurationConstants.maxTimedDuration] instead, since anything longer is
+/// entered as a multi-day event with an explicit end date.
+Duration normalizeEventDuration(
+  Duration duration, {
+  Duration max = DurationConstants.maxEventDuration,
+}) {
   if (duration < DurationConstants.minEventDuration) {
     return DurationConstants.minEventDuration;
   }
-  if (duration > DurationConstants.maxEventDuration) {
-    return DurationConstants.maxEventDuration;
-  }
+  if (duration > max) return max;
   return Duration(minutes: duration.inMinutes);
 }

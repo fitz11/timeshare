@@ -110,9 +110,17 @@ class _EventListItemState extends ConsumerState<EventListItem> {
     // device's, so an event reads at the time it was entered.
     final zone = event.resolvedTimeZone(ref.watch(defaultTimeZoneProvider));
     final localStart = TimeZones.toZone(event.time, zone);
+    final isMultiDay = event.isMultiDay(zone);
     final timeStr = DateFormat.jm().format(localStart);
-    final dateStr = DateFormat.MMMd().format(localStart);
     final durationStr = formatDuration(event.duration);
+
+    // A multi-day event shows its range rather than a single date, so a row
+    // pulled from the middle of a trip still says what it belongs to.
+    final localEnd = TimeZones.toZone(event.endTime, zone);
+    final dateStr = isMultiDay
+        ? '${DateFormat.MMMd().format(localStart)} – '
+            '${DateFormat.MMMd().format(localEnd)}'
+        : DateFormat.MMMd().format(localStart);
 
     return MouseRegion(
       onEnter: (_) => setState(() => _isHovered = true),
@@ -160,6 +168,23 @@ class _EventListItemState extends ConsumerState<EventListItem> {
               overflow: TextOverflow.ellipsis,
             ),
           ),
+          // Multi-day indicator
+          if (isMultiDay) ...[
+            const SizedBox(width: 8),
+            Icon(
+              Icons.date_range,
+              size: 12,
+              color: colorScheme.secondary,
+            ),
+            const SizedBox(width: 2),
+            Text(
+              '${event.spanDayCount(zone)} days',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: colorScheme.secondary,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
           // Recurrence indicator
           if (event.recurrence != EventRecurrence.none) ...[
             const SizedBox(width: 8),

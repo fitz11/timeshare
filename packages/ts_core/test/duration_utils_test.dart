@@ -60,10 +60,27 @@ void main() {
       );
     });
 
-    test('clamps above the maximum', () {
+    test('clamps above the model maximum', () {
+      expect(
+        normalizeEventDuration(const Duration(days: 400)),
+        DurationConstants.maxEventDuration,
+      );
+    });
+
+    test('allows a multi-day duration by default', () {
       expect(
         normalizeEventDuration(const Duration(days: 3)),
-        DurationConstants.maxEventDuration,
+        const Duration(days: 3),
+      );
+    });
+
+    test('clamps to the timed ceiling when the picker asks for it', () {
+      expect(
+        normalizeEventDuration(
+          const Duration(days: 3),
+          max: DurationConstants.maxTimedDuration,
+        ),
+        DurationConstants.maxTimedDuration,
       );
     });
 

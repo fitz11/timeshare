@@ -151,8 +151,9 @@ mirroring ([§5](#5-client-side-vs-backend-mirroring)) is the real answer.
 - **Colour and shape** have no Google equivalent, so they are written into the
   event description. Google's per-event `colorId` offers 11 fixed colours and
   could not represent an arbitrary ARGB value.
-- **Multi-day events**: duration is capped at 24h, so an event spanning several
-  days cannot be expressed.
+- **All-day events**: every event is timed, so an all-day Timeshare event is
+  mirrored as a timed one rather than using Google's `start.date` form.
+  Multi-day spans themselves mirror correctly.
 - **Attendees** are recorded as a count, not as Google attendees. Mapping
   Timeshare uids to email addresses would send calendar invitations to real
   people — a significant product decision, not a mapping detail.

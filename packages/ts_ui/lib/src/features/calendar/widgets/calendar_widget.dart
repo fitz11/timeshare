@@ -128,13 +128,22 @@ class CalendarWidget extends ConsumerWidget {
   }
 
   Future<void> _copyEvent(BuildContext context, WidgetRef ref, DateTime targetDate, Event sourceEvent) async {
-    // Preserve source event's time when copying to a new date
-    final targetDateTime = DateTime(
-      targetDate.year,
-      targetDate.month,
-      targetDate.day,
-      sourceEvent.time.hour,
-      sourceEvent.time.minute,
+    // Preserve the source event's wall-clock time *in its own zone* when
+    // copying to a new date. Reading `time.hour` off the stored instant would
+    // use the device's zone instead, shifting a copied event by the offset
+    // between them. Duration carries over untouched, so copying a multi-day
+    // event produces a span of the same length starting on the target date.
+    final zone = sourceEvent.resolvedTimeZone(
+      ref.read(defaultTimeZoneProvider),
+    );
+    final sourceLocal = TimeZones.toZone(sourceEvent.time, zone);
+    final targetDateTime = TimeZones.fromZone(
+      year: targetDate.year,
+      month: targetDate.month,
+      day: targetDate.day,
+      hour: sourceLocal.hour,
+      minute: sourceLocal.minute,
+      zoneName: zone,
     );
     final copied = sourceEvent.copyWith(
       id: '', // New ID will be generated

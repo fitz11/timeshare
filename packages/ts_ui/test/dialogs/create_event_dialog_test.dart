@@ -264,6 +264,150 @@ void main() {
       );
     });
 
+    testWidgets('offers a multi-day toggle, off by default', (tester) async {
+      final scope = createTestProviderScope(
+        child: const MaterialApp(
+          home: Scaffold(
+            body: CreateEventDialog(
+              calendarId: 'test-calendar-id',
+              calendarName: 'My Calendar',
+            ),
+          ),
+        ),
+      );
+
+      await tester.pumpWidget(scope);
+
+      expect(find.text('Multi-day event'), findsOneWidget);
+      expect(find.text('End Date'), findsNothing);
+      expect(find.byType(EventDurationSelector), findsOneWidget);
+    });
+
+    testWidgets('multi-day mode swaps duration for an end date and time',
+        (tester) async {
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      final scope = createTestProviderScope(
+        child: const MaterialApp(
+          home: Scaffold(
+            body: CreateEventDialog(
+              calendarId: 'test-calendar-id',
+              calendarName: 'My Calendar',
+            ),
+          ),
+        ),
+      );
+
+      await tester.pumpWidget(scope);
+
+      await tester.tap(find.text('Multi-day event'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('End Date'), findsOneWidget);
+      expect(find.text('End Time'), findsOneWidget);
+      // The timed duration picker gives way to the explicit end.
+      expect(find.byType(EventDurationSelector), findsNothing);
+    });
+
+    testWidgets('multi-day mode seeds a valid two-day span', (tester) async {
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      final scope = createTestProviderScope(
+        child: const MaterialApp(
+          home: Scaffold(
+            body: CreateEventDialog(
+              calendarId: 'test-calendar-id',
+              calendarName: 'My Calendar',
+            ),
+          ),
+        ),
+      );
+
+      await tester.pumpWidget(scope);
+      await tester.tap(find.text('Multi-day event'));
+      await tester.pumpAndSettle();
+
+      // Turning the toggle on seeds an end one day out, so the summary reports
+      // a real span straight away rather than an invalid one.
+      expect(find.textContaining('2 days'), findsOneWidget);
+      expect(find.textContaining('End must be after'), findsNothing);
+    });
+
+    testWidgets('toggling multi-day back off restores the duration picker',
+        (tester) async {
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      final scope = createTestProviderScope(
+        child: const MaterialApp(
+          home: Scaffold(
+            body: CreateEventDialog(
+              calendarId: 'test-calendar-id',
+              calendarName: 'My Calendar',
+            ),
+          ),
+        ),
+      );
+
+      await tester.pumpWidget(scope);
+
+      await tester.tap(find.text('Multi-day event'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Multi-day event'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(EventDurationSelector), findsOneWidget);
+      expect(find.text('End Date'), findsNothing);
+    });
+
+    testWidgets('the Add button stays enabled through a multi-day switch',
+        (tester) async {
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      final scope = createTestProviderScope(
+        child: const MaterialApp(
+          home: Scaffold(
+            body: CreateEventDialog(
+              calendarId: 'test-calendar-id',
+              calendarName: 'My Calendar',
+            ),
+          ),
+        ),
+      );
+
+      await tester.pumpWidget(scope);
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Event Name'),
+        'Vacation',
+      );
+      await tester.pump();
+
+      await tester.tap(find.text('Multi-day event'));
+      await tester.pumpAndSettle();
+
+      final addButton = find.widgetWithText(FilledButton, 'Add Event');
+      expect(tester.widget<FilledButton>(addButton).onPressed, isNotNull);
+    });
+
     testWidgets('has recurrence dropdown', (tester) async {
       final scope = createTestProviderScope(
         child: const MaterialApp(
