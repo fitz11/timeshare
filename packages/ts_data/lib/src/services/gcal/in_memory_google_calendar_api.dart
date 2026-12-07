@@ -132,6 +132,7 @@ class InMemoryGoogleCalendarApi implements GoogleCalendarApi {
         description: event.description,
         start: event.start,
         end: event.end,
+        allDay: event.allDay,
         timeZone: event.timeZone,
         recurrence: event.recurrence,
         privateProperties: event.privateProperties,

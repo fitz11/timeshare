@@ -28,7 +28,16 @@ mixin _$Event {
 ///
 /// [time] remains the absolute instant; this records how to *read* it, so
 /// daylight saving is applied correctly for the event's own date.
- String? get timeZone; List<String> get attendees;@ColorConverter() Color get color;@ShapeConverter() EventShape get shape; EventRecurrence get recurrence; DateTime? get recurrenceEndDate;// calendarId is populated at runtime from the subcollection path, not stored in backend
+ String? get timeZone;/// Whether this is an all-day event: a calendar date rather than an instant.
+///
+/// An all-day event is *floating* — Christmas is Dec 25 wherever you are —
+/// so [time] holds midnight UTC of its first date and [duration] a whole
+/// number of days, and neither is read through [timeZone]. Every viewer
+/// therefore sees the same dates, which is also how Google Calendar models
+/// all-day events (`start.date`). Build the stored values with
+/// [AllDayDates] rather than by hand; the backend rejects an
+/// all-day event that is not midnight UTC or not whole days.
+ bool get allDay; List<String> get attendees;@ColorConverter() Color get color;@ShapeConverter() EventShape get shape; EventRecurrence get recurrence; DateTime? get recurrenceEndDate;// calendarId is populated at runtime from the subcollection path, not stored in backend
 @JsonKey(includeToJson: false) String? get calendarId; int get version;
 /// Create a copy of Event
 /// with the given fields replaced by the non-null parameter values.
@@ -42,16 +51,16 @@ $EventCopyWith<Event> get copyWith => _$EventCopyWithImpl<Event>(this as Event, 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Event&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.time, time) || other.time == time)&&(identical(other.duration, duration) || other.duration == duration)&&(identical(other.timeZone, timeZone) || other.timeZone == timeZone)&&const DeepCollectionEquality().equals(other.attendees, attendees)&&(identical(other.color, color) || other.color == color)&&(identical(other.shape, shape) || other.shape == shape)&&(identical(other.recurrence, recurrence) || other.recurrence == recurrence)&&(identical(other.recurrenceEndDate, recurrenceEndDate) || other.recurrenceEndDate == recurrenceEndDate)&&(identical(other.calendarId, calendarId) || other.calendarId == calendarId)&&(identical(other.version, version) || other.version == version));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Event&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.time, time) || other.time == time)&&(identical(other.duration, duration) || other.duration == duration)&&(identical(other.timeZone, timeZone) || other.timeZone == timeZone)&&(identical(other.allDay, allDay) || other.allDay == allDay)&&const DeepCollectionEquality().equals(other.attendees, attendees)&&(identical(other.color, color) || other.color == color)&&(identical(other.shape, shape) || other.shape == shape)&&(identical(other.recurrence, recurrence) || other.recurrence == recurrence)&&(identical(other.recurrenceEndDate, recurrenceEndDate) || other.recurrenceEndDate == recurrenceEndDate)&&(identical(other.calendarId, calendarId) || other.calendarId == calendarId)&&(identical(other.version, version) || other.version == version));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,name,time,duration,timeZone,const DeepCollectionEquality().hash(attendees),color,shape,recurrence,recurrenceEndDate,calendarId,version);
+int get hashCode => Object.hash(runtimeType,id,name,time,duration,timeZone,allDay,const DeepCollectionEquality().hash(attendees),color,shape,recurrence,recurrenceEndDate,calendarId,version);
 
 @override
 String toString() {
-  return 'Event(id: $id, name: $name, time: $time, duration: $duration, timeZone: $timeZone, attendees: $attendees, color: $color, shape: $shape, recurrence: $recurrence, recurrenceEndDate: $recurrenceEndDate, calendarId: $calendarId, version: $version)';
+  return 'Event(id: $id, name: $name, time: $time, duration: $duration, timeZone: $timeZone, allDay: $allDay, attendees: $attendees, color: $color, shape: $shape, recurrence: $recurrence, recurrenceEndDate: $recurrenceEndDate, calendarId: $calendarId, version: $version)';
 }
 
 
@@ -62,7 +71,7 @@ abstract mixin class $EventCopyWith<$Res>  {
   factory $EventCopyWith(Event value, $Res Function(Event) _then) = _$EventCopyWithImpl;
 @useResult
 $Res call({
- String id, String name, DateTime time,@DurationConverter()@JsonKey(name: 'durationMinutes') Duration duration, String? timeZone, List<String> attendees,@ColorConverter() Color color,@ShapeConverter() EventShape shape, EventRecurrence recurrence, DateTime? recurrenceEndDate,@JsonKey(includeToJson: false) String? calendarId, int version
+ String id, String name, DateTime time,@DurationConverter()@JsonKey(name: 'durationMinutes') Duration duration, String? timeZone, bool allDay, List<String> attendees,@ColorConverter() Color color,@ShapeConverter() EventShape shape, EventRecurrence recurrence, DateTime? recurrenceEndDate,@JsonKey(includeToJson: false) String? calendarId, int version
 });
 
 
@@ -79,14 +88,15 @@ class _$EventCopyWithImpl<$Res>
 
 /// Create a copy of Event
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? time = null,Object? duration = null,Object? timeZone = freezed,Object? attendees = null,Object? color = null,Object? shape = null,Object? recurrence = null,Object? recurrenceEndDate = freezed,Object? calendarId = freezed,Object? version = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? time = null,Object? duration = null,Object? timeZone = freezed,Object? allDay = null,Object? attendees = null,Object? color = null,Object? shape = null,Object? recurrence = null,Object? recurrenceEndDate = freezed,Object? calendarId = freezed,Object? version = null,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,time: null == time ? _self.time : time // ignore: cast_nullable_to_non_nullable
 as DateTime,duration: null == duration ? _self.duration : duration // ignore: cast_nullable_to_non_nullable
 as Duration,timeZone: freezed == timeZone ? _self.timeZone : timeZone // ignore: cast_nullable_to_non_nullable
-as String?,attendees: null == attendees ? _self.attendees : attendees // ignore: cast_nullable_to_non_nullable
+as String?,allDay: null == allDay ? _self.allDay : allDay // ignore: cast_nullable_to_non_nullable
+as bool,attendees: null == attendees ? _self.attendees : attendees // ignore: cast_nullable_to_non_nullable
 as List<String>,color: null == color ? _self.color : color // ignore: cast_nullable_to_non_nullable
 as Color,shape: null == shape ? _self.shape : shape // ignore: cast_nullable_to_non_nullable
 as EventShape,recurrence: null == recurrence ? _self.recurrence : recurrence // ignore: cast_nullable_to_non_nullable
@@ -178,10 +188,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  DateTime time, @DurationConverter()@JsonKey(name: 'durationMinutes')  Duration duration,  String? timeZone,  List<String> attendees, @ColorConverter()  Color color, @ShapeConverter()  EventShape shape,  EventRecurrence recurrence,  DateTime? recurrenceEndDate, @JsonKey(includeToJson: false)  String? calendarId,  int version)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  DateTime time, @DurationConverter()@JsonKey(name: 'durationMinutes')  Duration duration,  String? timeZone,  bool allDay,  List<String> attendees, @ColorConverter()  Color color, @ShapeConverter()  EventShape shape,  EventRecurrence recurrence,  DateTime? recurrenceEndDate, @JsonKey(includeToJson: false)  String? calendarId,  int version)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Event() when $default != null:
-return $default(_that.id,_that.name,_that.time,_that.duration,_that.timeZone,_that.attendees,_that.color,_that.shape,_that.recurrence,_that.recurrenceEndDate,_that.calendarId,_that.version);case _:
+return $default(_that.id,_that.name,_that.time,_that.duration,_that.timeZone,_that.allDay,_that.attendees,_that.color,_that.shape,_that.recurrence,_that.recurrenceEndDate,_that.calendarId,_that.version);case _:
   return orElse();
 
 }
@@ -199,10 +209,10 @@ return $default(_that.id,_that.name,_that.time,_that.duration,_that.timeZone,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  DateTime time, @DurationConverter()@JsonKey(name: 'durationMinutes')  Duration duration,  String? timeZone,  List<String> attendees, @ColorConverter()  Color color, @ShapeConverter()  EventShape shape,  EventRecurrence recurrence,  DateTime? recurrenceEndDate, @JsonKey(includeToJson: false)  String? calendarId,  int version)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  DateTime time, @DurationConverter()@JsonKey(name: 'durationMinutes')  Duration duration,  String? timeZone,  bool allDay,  List<String> attendees, @ColorConverter()  Color color, @ShapeConverter()  EventShape shape,  EventRecurrence recurrence,  DateTime? recurrenceEndDate, @JsonKey(includeToJson: false)  String? calendarId,  int version)  $default,) {final _that = this;
 switch (_that) {
 case _Event():
-return $default(_that.id,_that.name,_that.time,_that.duration,_that.timeZone,_that.attendees,_that.color,_that.shape,_that.recurrence,_that.recurrenceEndDate,_that.calendarId,_that.version);case _:
+return $default(_that.id,_that.name,_that.time,_that.duration,_that.timeZone,_that.allDay,_that.attendees,_that.color,_that.shape,_that.recurrence,_that.recurrenceEndDate,_that.calendarId,_that.version);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -219,10 +229,10 @@ return $default(_that.id,_that.name,_that.time,_that.duration,_that.timeZone,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  DateTime time, @DurationConverter()@JsonKey(name: 'durationMinutes')  Duration duration,  String? timeZone,  List<String> attendees, @ColorConverter()  Color color, @ShapeConverter()  EventShape shape,  EventRecurrence recurrence,  DateTime? recurrenceEndDate, @JsonKey(includeToJson: false)  String? calendarId,  int version)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  DateTime time, @DurationConverter()@JsonKey(name: 'durationMinutes')  Duration duration,  String? timeZone,  bool allDay,  List<String> attendees, @ColorConverter()  Color color, @ShapeConverter()  EventShape shape,  EventRecurrence recurrence,  DateTime? recurrenceEndDate, @JsonKey(includeToJson: false)  String? calendarId,  int version)?  $default,) {final _that = this;
 switch (_that) {
 case _Event() when $default != null:
-return $default(_that.id,_that.name,_that.time,_that.duration,_that.timeZone,_that.attendees,_that.color,_that.shape,_that.recurrence,_that.recurrenceEndDate,_that.calendarId,_that.version);case _:
+return $default(_that.id,_that.name,_that.time,_that.duration,_that.timeZone,_that.allDay,_that.attendees,_that.color,_that.shape,_that.recurrence,_that.recurrenceEndDate,_that.calendarId,_that.version);case _:
   return null;
 
 }
@@ -234,7 +244,7 @@ return $default(_that.id,_that.name,_that.time,_that.duration,_that.timeZone,_th
 @JsonSerializable()
 
 class _Event implements Event {
-   _Event({required this.id, required this.name, required this.time, @DurationConverter()@JsonKey(name: 'durationMinutes') this.duration = DurationConstants.defaultEventDuration, this.timeZone, final  List<String> attendees = const [], @ColorConverter() this.color = Colors.black, @ShapeConverter() this.shape = EventShape.circle, this.recurrence = EventRecurrence.none, this.recurrenceEndDate, @JsonKey(includeToJson: false) this.calendarId, this.version = 1}): _attendees = attendees;
+   _Event({required this.id, required this.name, required this.time, @DurationConverter()@JsonKey(name: 'durationMinutes') this.duration = DurationConstants.defaultEventDuration, this.timeZone, this.allDay = false, final  List<String> attendees = const [], @ColorConverter() this.color = Colors.black, @ShapeConverter() this.shape = EventShape.circle, this.recurrence = EventRecurrence.none, this.recurrenceEndDate, @JsonKey(includeToJson: false) this.calendarId, this.version = 1}): _attendees = attendees;
   factory _Event.fromJson(Map<String, dynamic> json) => _$EventFromJson(json);
 
 @override final  String id;
@@ -255,6 +265,16 @@ class _Event implements Event {
 /// [time] remains the absolute instant; this records how to *read* it, so
 /// daylight saving is applied correctly for the event's own date.
 @override final  String? timeZone;
+/// Whether this is an all-day event: a calendar date rather than an instant.
+///
+/// An all-day event is *floating* — Christmas is Dec 25 wherever you are —
+/// so [time] holds midnight UTC of its first date and [duration] a whole
+/// number of days, and neither is read through [timeZone]. Every viewer
+/// therefore sees the same dates, which is also how Google Calendar models
+/// all-day events (`start.date`). Build the stored values with
+/// [AllDayDates] rather than by hand; the backend rejects an
+/// all-day event that is not midnight UTC or not whole days.
+@override@JsonKey() final  bool allDay;
  final  List<String> _attendees;
 @override@JsonKey() List<String> get attendees {
   if (_attendees is EqualUnmodifiableListView) return _attendees;
@@ -283,16 +303,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Event&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.time, time) || other.time == time)&&(identical(other.duration, duration) || other.duration == duration)&&(identical(other.timeZone, timeZone) || other.timeZone == timeZone)&&const DeepCollectionEquality().equals(other._attendees, _attendees)&&(identical(other.color, color) || other.color == color)&&(identical(other.shape, shape) || other.shape == shape)&&(identical(other.recurrence, recurrence) || other.recurrence == recurrence)&&(identical(other.recurrenceEndDate, recurrenceEndDate) || other.recurrenceEndDate == recurrenceEndDate)&&(identical(other.calendarId, calendarId) || other.calendarId == calendarId)&&(identical(other.version, version) || other.version == version));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Event&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.time, time) || other.time == time)&&(identical(other.duration, duration) || other.duration == duration)&&(identical(other.timeZone, timeZone) || other.timeZone == timeZone)&&(identical(other.allDay, allDay) || other.allDay == allDay)&&const DeepCollectionEquality().equals(other._attendees, _attendees)&&(identical(other.color, color) || other.color == color)&&(identical(other.shape, shape) || other.shape == shape)&&(identical(other.recurrence, recurrence) || other.recurrence == recurrence)&&(identical(other.recurrenceEndDate, recurrenceEndDate) || other.recurrenceEndDate == recurrenceEndDate)&&(identical(other.calendarId, calendarId) || other.calendarId == calendarId)&&(identical(other.version, version) || other.version == version));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,name,time,duration,timeZone,const DeepCollectionEquality().hash(_attendees),color,shape,recurrence,recurrenceEndDate,calendarId,version);
+int get hashCode => Object.hash(runtimeType,id,name,time,duration,timeZone,allDay,const DeepCollectionEquality().hash(_attendees),color,shape,recurrence,recurrenceEndDate,calendarId,version);
 
 @override
 String toString() {
-  return 'Event(id: $id, name: $name, time: $time, duration: $duration, timeZone: $timeZone, attendees: $attendees, color: $color, shape: $shape, recurrence: $recurrence, recurrenceEndDate: $recurrenceEndDate, calendarId: $calendarId, version: $version)';
+  return 'Event(id: $id, name: $name, time: $time, duration: $duration, timeZone: $timeZone, allDay: $allDay, attendees: $attendees, color: $color, shape: $shape, recurrence: $recurrence, recurrenceEndDate: $recurrenceEndDate, calendarId: $calendarId, version: $version)';
 }
 
 
@@ -303,7 +323,7 @@ abstract mixin class _$EventCopyWith<$Res> implements $EventCopyWith<$Res> {
   factory _$EventCopyWith(_Event value, $Res Function(_Event) _then) = __$EventCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String name, DateTime time,@DurationConverter()@JsonKey(name: 'durationMinutes') Duration duration, String? timeZone, List<String> attendees,@ColorConverter() Color color,@ShapeConverter() EventShape shape, EventRecurrence recurrence, DateTime? recurrenceEndDate,@JsonKey(includeToJson: false) String? calendarId, int version
+ String id, String name, DateTime time,@DurationConverter()@JsonKey(name: 'durationMinutes') Duration duration, String? timeZone, bool allDay, List<String> attendees,@ColorConverter() Color color,@ShapeConverter() EventShape shape, EventRecurrence recurrence, DateTime? recurrenceEndDate,@JsonKey(includeToJson: false) String? calendarId, int version
 });
 
 
@@ -320,14 +340,15 @@ class __$EventCopyWithImpl<$Res>
 
 /// Create a copy of Event
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? time = null,Object? duration = null,Object? timeZone = freezed,Object? attendees = null,Object? color = null,Object? shape = null,Object? recurrence = null,Object? recurrenceEndDate = freezed,Object? calendarId = freezed,Object? version = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? time = null,Object? duration = null,Object? timeZone = freezed,Object? allDay = null,Object? attendees = null,Object? color = null,Object? shape = null,Object? recurrence = null,Object? recurrenceEndDate = freezed,Object? calendarId = freezed,Object? version = null,}) {
   return _then(_Event(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,time: null == time ? _self.time : time // ignore: cast_nullable_to_non_nullable
 as DateTime,duration: null == duration ? _self.duration : duration // ignore: cast_nullable_to_non_nullable
 as Duration,timeZone: freezed == timeZone ? _self.timeZone : timeZone // ignore: cast_nullable_to_non_nullable
-as String?,attendees: null == attendees ? _self._attendees : attendees // ignore: cast_nullable_to_non_nullable
+as String?,allDay: null == allDay ? _self.allDay : allDay // ignore: cast_nullable_to_non_nullable
+as bool,attendees: null == attendees ? _self._attendees : attendees // ignore: cast_nullable_to_non_nullable
 as List<String>,color: null == color ? _self.color : color // ignore: cast_nullable_to_non_nullable
 as Color,shape: null == shape ? _self.shape : shape // ignore: cast_nullable_to_non_nullable
 as EventShape,recurrence: null == recurrence ? _self.recurrence : recurrence // ignore: cast_nullable_to_non_nullable

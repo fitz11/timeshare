@@ -226,4 +226,158 @@ void main() {
       expect(container.read(markerEventsMapProvider).keys, hasLength(4));
     });
   });
+  group('all-day events', () {
+    Event allDay({
+      String id = 'h1',
+      required DateTime date,
+      int days = 1,
+      EventRecurrence recurrence = EventRecurrence.none,
+      DateTime? recurrenceEndDate,
+    }) => Event(
+      id: id,
+      name: 'Holiday $id',
+      time: AllDayDates.start(date),
+      duration: AllDayDates.duration(days),
+      // Deliberately the zone furthest from UTC on the "previous day"
+      // side: a midnight-UTC instant read here would land on the 24th.
+      timeZone: 'Pacific/Pago_Pago',
+      allDay: true,
+      recurrence: recurrence,
+      recurrenceEndDate: recurrenceEndDate,
+    );
+
+    test('is filed under its own date, not the zone-shifted one', () {
+      // Midnight UTC is still the previous evening in both the event's zone
+      // and the default (New York); an all-day event must ignore both.
+      final container = _containerWith([
+        allDay(date: DateTime.utc(2026, 12, 25)),
+      ]);
+      addTearDown(container.dispose);
+
+      expect(container.read(expandedEventsMapProvider).keys, [
+        DateTime.utc(2026, 12, 25),
+      ]);
+    });
+
+    test('a multi-day all-day event is filed under each of its dates', () {
+      final container = _containerWith([
+        allDay(date: DateTime.utc(2026, 12, 24), days: 3),
+      ]);
+      addTearDown(container.dispose);
+
+      expect(container.read(expandedEventsMapProvider).keys.toSet(), {
+        DateTime.utc(2026, 12, 24),
+        DateTime.utc(2026, 12, 25),
+        DateTime.utc(2026, 12, 26),
+      });
+    });
+
+    test('is listed once and shares a day with timed events', () {
+      final container = _containerWith([
+        allDay(date: DateTime.utc(2026, 3, 4), days: 2),
+        _event(id: 'meeting', time: _at(2026, 3, 4, 14)),
+      ]);
+      addTearDown(container.dispose);
+      container.read(afterTodayFilterProvider.notifier).set(false);
+
+      final visible = container.read(visibleEventsProvider);
+
+      expect(visible.list, hasLength(2));
+      expect(visible.map[DateTime.utc(2026, 3, 4)], hasLength(2));
+      expect(visible.map[DateTime.utc(2026, 3, 5)], hasLength(1));
+    });
+
+    test('weekly recurrence keeps every occurrence on its date', () {
+      final container = _containerWith([
+        allDay(
+          date: DateTime.utc(2027, 1, 4),
+          recurrence: EventRecurrence.weekly,
+          recurrenceEndDate: DateTime.utc(2027, 1, 25),
+        ),
+      ]);
+      addTearDown(container.dispose);
+
+      expect(container.read(expandedEventsMapProvider).keys.toSet(), {
+        DateTime.utc(2027, 1, 4),
+        DateTime.utc(2027, 1, 11),
+        DateTime.utc(2027, 1, 18),
+        DateTime.utc(2027, 1, 25),
+      });
+    });
+
+    test('monthly recurrence stays at midnight UTC', () {
+      // Monthly/yearly expansion rebuilds each date from its fields. Doing that
+      // with the local DateTime constructor would reinterpret midnight in the
+      // device zone and shift occurrences off their date.
+      final container = _containerWith([
+        allDay(
+          date: DateTime.utc(2027, 1, 15),
+          recurrence: EventRecurrence.monthly,
+          recurrenceEndDate: DateTime.utc(2027, 4, 15),
+        ),
+      ]);
+      addTearDown(container.dispose);
+
+      final map = container.read(expandedEventsMapProvider);
+
+      expect(map.keys.toSet(), {
+        DateTime.utc(2027, 1, 15),
+        DateTime.utc(2027, 2, 15),
+        DateTime.utc(2027, 3, 15),
+        DateTime.utc(2027, 4, 15),
+      });
+      for (final occurrence in map.values.expand((list) => list)) {
+        expect(occurrence.time.isUtc, isTrue);
+        expect(occurrence.time.hour, 0);
+      }
+    });
+
+    test('yearly recurrence stays at midnight UTC', () {
+      final container = _containerWith([
+        allDay(
+          date: DateTime.utc(2026, 7, 4),
+          recurrence: EventRecurrence.yearly,
+          recurrenceEndDate: DateTime.utc(2027, 7, 4),
+        ),
+      ]);
+      addTearDown(container.dispose);
+
+      final occurrences = container
+          .read(expandedEventsMapProvider)
+          .values
+          .expand((list) => list)
+          .toList();
+
+      expect(occurrences.map((e) => e.time).toSet(), {
+        DateTime.utc(2026, 7, 4),
+        DateTime.utc(2027, 7, 4),
+      });
+    });
+  });
+
+  group('timed monthly recurrence', () {
+    test('keeps occurrences as UTC instants', () {
+      final container = _containerWith([
+        _event(
+          time: DateTime.utc(2027, 1, 15, 14),
+          recurrence: EventRecurrence.monthly,
+          recurrenceEndDate: DateTime.utc(2027, 3, 31),
+        ),
+      ]);
+      addTearDown(container.dispose);
+
+      final times = container
+          .read(expandedEventsMapProvider)
+          .values
+          .expand((list) => list)
+          .map((e) => e.time)
+          .toSet();
+
+      expect(times, {
+        DateTime.utc(2027, 1, 15, 14),
+        DateTime.utc(2027, 2, 15, 14),
+        DateTime.utc(2027, 3, 15, 14),
+      });
+    });
+  });
 }
