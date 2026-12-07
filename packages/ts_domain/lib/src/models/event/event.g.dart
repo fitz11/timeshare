@@ -16,6 +16,7 @@ _Event _$EventFromJson(Map<String, dynamic> json) => _Event(
           (json['durationMinutes'] as num).toInt(),
         ),
   timeZone: json['timeZone'] as String?,
+  allDay: json['allDay'] as bool? ?? false,
   attendees:
       (json['attendees'] as List<dynamic>?)?.map((e) => e as String).toList() ??
       const [],
@@ -41,6 +42,7 @@ Map<String, dynamic> _$EventToJson(_Event instance) => <String, dynamic>{
   'time': instance.time.toIso8601String(),
   'durationMinutes': const DurationConverter().toJson(instance.duration),
   'timeZone': instance.timeZone,
+  'allDay': instance.allDay,
   'attendees': instance.attendees,
   'color': const ColorConverter().toJson(instance.color),
   'shape': const ShapeConverter().toJson(instance.shape),

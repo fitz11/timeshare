@@ -39,6 +39,7 @@ class _CreateEventDialogState extends ConsumerState<CreateEventDialog> {
       time: values.time,
       duration: values.duration,
       timeZone: values.timeZone,
+      allDay: values.allDay,
       color: values.color,
       shape: values.shape,
       recurrence: values.recurrence,

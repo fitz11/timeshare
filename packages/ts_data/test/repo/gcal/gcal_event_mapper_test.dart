@@ -260,6 +260,90 @@ void main() {
     });
 
     expect(parsed.start, DateTime.utc(2026, 5, 1));
+    expect(parsed.allDay, isTrue);
     expect(parsed.timeshareEventId, isNull);
+  });
+  group('all-day events', () {
+    Event allDay({
+      int days = 1,
+      EventRecurrence recurrence = EventRecurrence.none,
+      DateTime? recurrenceEndDate,
+    }) => _event(
+      time: AllDayDates.start(DateTime.utc(2026, 12, 24)),
+      duration: AllDayDates.duration(days),
+      timeZone: 'America/New_York',
+      recurrence: recurrence,
+      recurrenceEndDate: recurrenceEndDate,
+    ).copyWith(allDay: true);
+
+    test('maps onto an all-day Google event with an exclusive end', () {
+      final gcal = GcalEventMapper.toGCalEvent(
+        allDay(days: 3),
+        calendarId: 'cal-1',
+      );
+
+      expect(gcal.allDay, isTrue);
+      expect(gcal.start, DateTime.utc(2026, 12, 24));
+      // Covers the 24th, 25th and 26th; Google's end date is the day after.
+      expect(gcal.end, DateTime.utc(2026, 12, 27));
+    });
+
+    test('sends date-only boundaries with no zone', () {
+      final json = GcalEventMapper.toGCalEvent(
+        allDay(),
+        calendarId: 'cal-1',
+      ).toJson();
+
+      expect(json['start'], {'date': '2026-12-24'});
+      expect(json['end'], {'date': '2026-12-25'});
+    });
+
+    test('a timed event still sends dateTime and its zone', () {
+      final json = GcalEventMapper.toGCalEvent(
+        _event(timeZone: 'Europe/London'),
+        calendarId: 'cal-1',
+      ).toJson();
+
+      expect((json['start'] as Map).containsKey('date'), isFalse);
+      expect(json['start'], containsPair('timeZone', 'Europe/London'));
+      expect(json['start'], contains('dateTime'));
+    });
+
+    test('formats UNTIL as a bare date to match the date-only start', () {
+      final gcal = GcalEventMapper.toGCalEvent(
+        allDay(
+          recurrence: EventRecurrence.yearly,
+          recurrenceEndDate: DateTime.utc(2030, 12, 24),
+        ),
+        calendarId: 'cal-1',
+      );
+
+      expect(gcal.recurrence, ['RRULE:FREQ=YEARLY;UNTIL=20301224']);
+    });
+
+    test('survives the JSON round trip as all-day', () {
+      final original = GcalEventMapper.toGCalEvent(
+        allDay(days: 2),
+        calendarId: 'cal-1',
+      );
+
+      final restored = GCalEvent.fromJson({'id': 'g-1', ...original.toJson()});
+
+      expect(restored.allDay, isTrue);
+      expect(restored.start, original.start);
+      expect(restored.end, original.end);
+      expect(restored.timeshareEventId, 'e1');
+    });
+
+    test('a Google event with dateTime reads back as timed', () {
+      final parsed = GCalEvent.fromJson({
+        'id': 'g-3',
+        'summary': 'Call',
+        'start': {'dateTime': '2026-05-01T09:00:00Z', 'timeZone': 'Etc/UTC'},
+        'end': {'dateTime': '2026-05-01T10:00:00Z', 'timeZone': 'Etc/UTC'},
+      });
+
+      expect(parsed.allDay, isFalse);
+    });
   });
 }

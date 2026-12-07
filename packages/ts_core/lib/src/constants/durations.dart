@@ -43,6 +43,12 @@ abstract class DurationConstants {
   /// exists to bound expansion cost, not to express a product rule.
   static const Duration maxEventDuration = Duration(days: 365);
 
+  /// Length of one all-day event day.
+  ///
+  /// All-day events are stored as floating UTC dates, and UTC has no daylight
+  /// saving, so a day there is always exactly this long.
+  static const Duration oneDay = Duration(days: 1);
+
   /// Ceiling for the *timed* duration picker. Anything longer is entered as a
   /// multi-day event with an explicit end date, because past a day users think
   /// in end dates ("through Friday") rather than in hours.

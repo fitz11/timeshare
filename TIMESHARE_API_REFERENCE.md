@@ -806,6 +806,9 @@ List all events in a calendar.
     "id": "990e8400-e29b-41d4-a716-446655440000",
     "name": "Team Meeting",
     "time": "2026-01-15T10:00:00Z",
+    "durationMinutes": 60,
+    "timeZone": "America/New_York",
+    "allDay": false,
     "attendees": ["550e8400-e29b-41d4-a716-446655440000"],
     "color": 4294967295,
     "shape": "circle",
@@ -834,6 +837,9 @@ Create a new event.
 {
   "name": "Team Meeting",
   "time": "2026-01-15T10:00:00Z",
+  "durationMinutes": 60,
+  "timeZone": "America/New_York",
+  "allDay": false,
   "attendees": ["550e8400-e29b-41d4-a716-446655440000"],
   "color": 4278190080,
   "shape": "circle",
@@ -845,12 +851,23 @@ Create a new event.
 | Field | Type | Required | Default | Description |
 |-------|------|----------|---------|-------------|
 | name | string | Yes | - | Event name (max 200 chars) |
-| time | ISO 8601 | Yes | - | Event datetime |
+| time | ISO 8601 | Yes | - | Start instant. For an all-day event, 00:00:00 UTC of the first day |
+| durationMinutes | integer | No | 60 | Length in minutes, 5–525600 (365 days). A whole number of days (multiple of 1440) for an all-day event |
+| timeZone | string \| null | No | null | IANA zone the event was authored in (e.g. `Europe/London`). `null` means "read in the viewer's default zone". `""` and unknown names are rejected |
+| allDay | boolean | No | false | Floating calendar date(s): shown on the same dates in every zone |
 | attendees | UUID[] | No | [] | List of attendee UIDs |
 | color | integer | No | 4278190080 | ARGB color (32-bit integer) |
 | shape | string | No | "circle" | "circle", "square", "diamond", or "triangle" |
 | recurrence | string | No | "none" | See recurrence values |
 | recurrenceEndDate | ISO 8601 | No* | null | Required if recurrence != "none" |
+
+**All-day events:** an all-day event is a calendar date, not an instant, so
+it is stored as midnight UTC and read without a zone. `time` must be exactly
+`00:00:00Z` and `durationMinutes` a multiple of 1440 (a 3-day event is 4320);
+anything else returns 400. The end is exclusive: `"time": "2026-12-24T00:00:00Z",
+"durationMinutes": 2880` covers Dec 24 and Dec 25. These rules apply to the event
+as saved, so a `PATCH` that sends only `allDay: true` is checked against the
+stored `time` and `durationMinutes`.
 
 **Recurrence Values:**
 - `none` - No recurrence

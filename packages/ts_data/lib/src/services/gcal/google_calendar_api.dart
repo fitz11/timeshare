@@ -15,9 +15,16 @@ class GCalEvent {
   final String summary;
   final String? description;
 
-  /// Event start. Mirrored events are always timed (never all-day).
+  /// Event start. For an all-day event, midnight UTC of the first date.
   final DateTime start;
+
+  /// Event end. For an all-day event, midnight UTC of the day *after* the last
+  /// date — Google's all-day end is exclusive, like Timeshare's.
   final DateTime end;
+
+  /// Whether this is an all-day event, sent as Google's date-only
+  /// `start.date`/`end.date` form rather than `dateTime`.
+  final bool allDay;
 
   /// IANA time zone name sent alongside [start]/[end], e.g. `Etc/UTC`.
   final String timeZone;
@@ -33,6 +40,7 @@ class GCalEvent {
     required this.summary,
     required this.start,
     required this.end,
+    this.allDay = false,
     this.timeZone = 'Etc/UTC',
     this.description,
     this.recurrence = const [],
@@ -51,17 +59,27 @@ class GCalEvent {
   Map<String, dynamic> toJson() => {
         'summary': summary,
         if (description != null) 'description': description,
-        'start': {
-          'dateTime': start.toUtc().toIso8601String(),
-          'timeZone': timeZone,
-        },
-        'end': {
-          'dateTime': end.toUtc().toIso8601String(),
-          'timeZone': timeZone,
-        },
+        'start': _boundaryJson(start),
+        'end': _boundaryJson(end),
         if (recurrence.isNotEmpty) 'recurrence': recurrence,
         'extendedProperties': {'private': privateProperties},
       };
+
+  /// An all-day boundary is a bare date: Google's date-only form is floating,
+  /// so only timed boundaries carry a zone.
+  Map<String, dynamic> _boundaryJson(DateTime boundary) {
+    if (!allDay) {
+      return {
+        'dateTime': boundary.toUtc().toIso8601String(),
+        'timeZone': timeZone,
+      };
+    }
+    final utc = boundary.toUtc();
+    String two(int v) => v.toString().padLeft(2, '0');
+    return {
+      'date': '${utc.year.toString().padLeft(4, '0')}-${two(utc.month)}-${two(utc.day)}',
+    };
+  }
 
   factory GCalEvent.fromJson(Map<String, dynamic> json) {
     final start = json['start'] as Map<String, dynamic>? ?? const {};
@@ -76,6 +94,7 @@ class GCalEvent {
       description: json['description'] as String?,
       start: _parseBoundary(start),
       end: _parseBoundary(end),
+      allDay: start['date'] != null && start['dateTime'] == null,
       timeZone: start['timeZone'] as String? ?? 'Etc/UTC',
       recurrence:
           (json['recurrence'] as List<dynamic>? ?? const []).cast<String>(),
@@ -84,9 +103,7 @@ class GCalEvent {
     );
   }
 
-  /// Google sends `dateTime` for timed events and `date` for all-day ones. The
-  /// mirror only writes timed events, but a user may have hand-added an all-day
-  /// event to the mirrored calendar, so both are tolerated on read.
+  /// Google sends `dateTime` for timed events and `date` for all-day ones.
   static DateTime _parseBoundary(Map<String, dynamic> boundary) {
     final dateTime = boundary['dateTime'] as String?;
     if (dateTime != null) return DateTime.parse(dateTime).toUtc();

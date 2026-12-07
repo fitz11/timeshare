@@ -109,18 +109,8 @@ class _EventListItemState extends ConsumerState<EventListItem> {
     // Render the instant as wall-clock time in the event's own zone, not the
     // device's, so an event reads at the time it was entered.
     final zone = event.resolvedTimeZone(ref.watch(defaultTimeZoneProvider));
-    final localStart = TimeZones.toZone(event.time, zone);
     final isMultiDay = event.isMultiDay(zone);
-    final timeStr = DateFormat.jm().format(localStart);
-    final durationStr = formatDuration(event.duration);
-
-    // A multi-day event shows its range rather than a single date, so a row
-    // pulled from the middle of a trip still says what it belongs to.
-    final localEnd = TimeZones.toZone(event.endTime, zone);
-    final dateStr = isMultiDay
-        ? '${DateFormat.MMMd().format(localStart)} – '
-            '${DateFormat.MMMd().format(localEnd)}'
-        : DateFormat.MMMd().format(localStart);
+    final (:dateStr, :timeStr, :durationStr) = _whenLabels(event, zone, isMultiDay);
 
     return MouseRegion(
       onEnter: (_) => setState(() => _isHovered = true),
@@ -224,12 +214,13 @@ class _EventListItemState extends ConsumerState<EventListItem> {
                   color: colorScheme.onSurfaceVariant,
                 ),
               ),
-              Text(
-                durationStr,
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: colorScheme.onSurfaceVariant.withValues(alpha: 0.8),
+              if (durationStr != null)
+                Text(
+                  durationStr,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant.withValues(alpha: 0.8),
+                  ),
                 ),
-              ),
             ],
           ),
           // Delete button - visible on hover for desktop users
@@ -267,4 +258,40 @@ class _EventListItemState extends ConsumerState<EventListItem> {
     ),
     );
   }
+}
+
+/// Date, time and length labels for an event row.
+///
+/// A multi-day event shows its range rather than a single date, so a row pulled
+/// from the middle of a trip still says what it belongs to.
+///
+/// A timed event is rendered as wall-clock time in its own zone, not the
+/// device's, so it reads at the time it was entered. An all-day event is a
+/// floating date with no time or zone: it reads "All day", its range ends on
+/// its last date (not the exclusive midnight after it), and the day-count badge
+/// already says how long it is.
+({String dateStr, String timeStr, String? durationStr}) _whenLabels(
+  Event event,
+  String zone,
+  bool isMultiDay,
+) {
+  final format = DateFormat.MMMd();
+  String range(DateTime first, DateTime last) => isMultiDay
+      ? '${format.format(first)} – ${format.format(last)}'
+      : format.format(first);
+
+  if (event.allDay) {
+    return (
+      dateStr: range(event.firstDay, event.lastDay),
+      timeStr: 'All day',
+      durationStr: null,
+    );
+  }
+
+  final localStart = TimeZones.toZone(event.time, zone);
+  return (
+    dateStr: range(localStart, TimeZones.toZone(event.endTime, zone)),
+    timeStr: DateFormat.jm().format(localStart),
+    durationStr: formatDuration(event.duration),
+  );
 }

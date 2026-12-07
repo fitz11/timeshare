@@ -119,18 +119,21 @@ Android, macOS and Linux each need their own client config; **Linux and Windows
 have no first-party Google sign-in plugin**, so those platforms either use a
 loopback PKCE flow or ship without the feature.
 
-### 4.2 Duration and timezone — **client done, backend outstanding**
+### 4.2 Duration, timezone and all-day — **client done, backend awaiting deploy**
 
 `Event` now carries a `duration` (serialised as `durationMinutes`) and an IANA
 `timeZone`, and the mapper publishes both to Google. Users set a default zone in
 their profile and pick a duration in the event dialogs. See
 [EVENT_TIME_MODEL.md](EVENT_TIME_MODEL.md).
 
-**The backend does not persist either field yet.** The client sends them and
-Django drops them, so both round-trip back as absent: durations fall back to one
-hour and zones to the user's default. Until the Django model, serializer and
-migration land, the mirror is only as accurate as the current session's local
-state. That is the remaining blocking work here.
+All-day events are mirrored in Google's date-only form (`start.date`/`end.date`,
+exclusive end), with a date-only RRULE `UNTIL` to match.
+
+**The live backend does not persist these fields yet.** Model, serializer,
+migration and tests are written on the squishygoose `feat/event-time-fields`
+branch; until it is deployed Django drops them, so durations fall back to one
+hour, zones to the user's default, and all-day events to timed ones after the
+next poll — and the mirror follows.
 
 ### 4.3 Recurrence mismatch — **non-blocking, existing inconsistency**
 
@@ -151,9 +154,6 @@ mirroring ([§5](#5-client-side-vs-backend-mirroring)) is the real answer.
 - **Colour and shape** have no Google equivalent, so they are written into the
   event description. Google's per-event `colorId` offers 11 fixed colours and
   could not represent an arbitrary ARGB value.
-- **All-day events**: every event is timed, so an all-day Timeshare event is
-  mirrored as a timed one rather than using Google's `start.date` form.
-  Multi-day spans themselves mirror correctly.
 - **Attendees** are recorded as a count, not as Google attendees. Mapping
   Timeshare uids to email addresses would send calendar invitations to real
   people — a significant product decision, not a mapping detail.
@@ -240,7 +240,7 @@ parallel and is the long pole.
 |---|---|---|
 | 0 | Prototype (this change) | done |
 | 1 | Real OAuth: platform client IDs, consent flow, refresh rotation, revocation | 3–5 days |
-| 2 | `Event.duration` + timezone — Flutter side done; Django model, serializer, migration and API bump remain | 2–3 days, **backend only** |
+| 2 | `Event.duration`, timezone and all-day — Flutter and Django done; deploy the backend branch | deploy only |
 | 3 | Robustness: batching, retry/backoff, sign-out wiring, first-sync progress UI | 3–4 days |
 | 4 | Privacy policy, consent copy, verification submission | 1–2 days + review wait |
 | 5 | *(recommended)* Move mirroring server-side | 2–3 weeks, backend |

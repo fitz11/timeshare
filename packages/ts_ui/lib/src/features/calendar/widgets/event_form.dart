@@ -26,6 +26,10 @@ class EventFormValues {
   /// IANA zone the wall-clock time was entered in.
   final String timeZone;
 
+  /// Whether this is an all-day event. When true, [time] is midnight UTC of
+  /// the first date and [duration] a whole number of days.
+  final bool allDay;
+
   final Color color;
   final EventShape shape;
   final EventRecurrence recurrence;
@@ -36,6 +40,7 @@ class EventFormValues {
     required this.time,
     required this.duration,
     required this.timeZone,
+    required this.allDay,
     required this.color,
     required this.shape,
     required this.recurrence,
@@ -77,6 +82,7 @@ class EventFormState extends ConsumerState<EventForm> {
   late Color _selectedColor;
   late Duration _selectedDuration;
   late String _timeZone;
+  bool _isAllDay = false;
   bool _isMultiDay = false;
   DateTime? _endDate;
   TimeOfDay? _endTime;
@@ -102,25 +108,12 @@ class EventFormState extends ConsumerState<EventForm> {
     final defaultZone = ref.read(defaultTimeZoneProvider);
     _timeZone = event?.resolvedTimeZone(defaultZone) ?? defaultZone;
 
-    // Seed the pickers with the wall-clock reading *in that zone*, not the
-    // device's local time, so an event shows the time it was entered as.
-    final seed = event != null
-        ? TimeZones.toZone(event.time, _timeZone)
-        : TimeZones.toZone(DateTime.now(), _timeZone);
-
     _eventNameController = TextEditingController(text: event?.name ?? '');
-    _selectedDate = normalizeDate(seed);
-    _selectedTime = TimeOfDay.fromDateTime(seed);
-    _selectedDuration =
-        event?.duration ?? DurationConstants.defaultEventDuration;
 
-    // Seed the multi-day fields from the event's own span so editing a trip
-    // reopens as a trip rather than collapsing to its first day.
-    if (event != null && event.isMultiDay(_timeZone)) {
-      final end = TimeZones.toZone(event.endTime, _timeZone);
-      _isMultiDay = true;
-      _endDate = DateTime.utc(end.year, end.month, end.day);
-      _endTime = TimeOfDay.fromDateTime(end);
+    if (event != null && event.allDay) {
+      _seedAllDay(event);
+    } else {
+      _seedTimed(event);
     }
 
     _selectedShape = event?.shape ?? EventShape.circle;
@@ -146,6 +139,44 @@ class EventFormState extends ConsumerState<EventForm> {
       if (endTime != null) _endTimeController.text = endTime.format(context);
       widget.onValidityChanged(_isValid);
     });
+  }
+
+  /// Seeds the date/time fields for a timed event, or a new one.
+  void _seedTimed(Event? event) {
+    // Seed the pickers with the wall-clock reading *in that zone*, not the
+    // device's local time, so an event shows the time it was entered as.
+    final seed = TimeZones.toZone(event?.time ?? DateTime.now(), _timeZone);
+    _selectedDate = normalizeDate(seed);
+    _selectedTime = TimeOfDay.fromDateTime(seed);
+    _selectedDuration =
+        event?.duration ?? DurationConstants.defaultEventDuration;
+
+    // Seed the multi-day fields from the event's own span so editing a trip
+    // reopens as a trip rather than collapsing to its first day.
+    if (event != null && event.isMultiDay(_timeZone)) {
+      final end = TimeZones.toZone(event.endTime, _timeZone);
+      _isMultiDay = true;
+      _endDate = DateTime.utc(end.year, end.month, end.day);
+      _endTime = TimeOfDay.fromDateTime(end);
+    }
+  }
+
+  /// Seeds the fields for an existing all-day event.
+  ///
+  /// Its dates are read straight off the stored UTC midnight: reading them
+  /// through a zone would show the previous day anywhere west of Greenwich.
+  /// The time and duration fields get fresh defaults, so switching all-day off
+  /// lands on an ordinary one-hour event rather than a day-long one.
+  void _seedAllDay(Event event) {
+    _isAllDay = true;
+    _selectedDate = event.firstDay;
+    _selectedTime =
+        TimeOfDay.fromDateTime(TimeZones.toZone(DateTime.now(), _timeZone));
+    _selectedDuration = DurationConstants.defaultEventDuration;
+    if (event.allDayCount > 1) {
+      _isMultiDay = true;
+      _endDate = event.lastDay;
+    }
   }
 
   @override
@@ -190,13 +221,26 @@ class EventFormState extends ConsumerState<EventForm> {
     );
   }
 
+  /// Dates an all-day event covers, counting both ends. Zero or negative when
+  /// the end date precedes the start, which [_isValid] refuses.
+  ///
+  /// Both dates are normalised UTC days, so the difference is an exact number
+  /// of days with no daylight-saving remainder.
+  int get _allDayDays {
+    final endDate = _endDate;
+    if (!_isMultiDay || endDate == null) return 1;
+    return endDate.difference(_selectedDate!).inDays + 1;
+  }
+
   /// The duration to store.
   ///
-  /// For a multi-day event this is the gap between the two picked *instants*,
-  /// not a count of days times 24h. That is what keeps a span crossing a
+  /// For an all-day event this is a whole number of days. For a timed
+  /// multi-day event it is the gap between the two picked *instants*, not a
+  /// count of days times 24h. That is what keeps a span crossing a
   /// daylight-saving boundary ending at the wall-clock time the user chose:
   /// the transition is already baked into the instants.
   Duration get _resolvedDuration {
+    if (_isAllDay) return DurationConstants.oneDay * _allDayDays;
     if (!_isMultiDay) return _selectedDuration;
     final end = _endInstant;
     if (end == null) return _selectedDuration;
@@ -218,7 +262,15 @@ class EventFormState extends ConsumerState<EventForm> {
     // The picked wall-clock values are read as a time *in the event's zone*,
     // then converted to the instant to store. Building a bare local DateTime
     // here would silently reinterpret the reading in the device's zone.
-    final dateTime = _startInstant;
+    //
+    // An all-day event skips the zone entirely: it is stored as midnight UTC
+    // of the picked date, so every viewer sees the same date.
+    final allDay = _isAllDay;
+    final dateTime =
+        allDay ? AllDayDates.start(_selectedDate!) : _startInstant;
+    final duration = allDay
+        ? AllDayDates.duration(_allDayDays)
+        : normalizeEventDuration(_resolvedDuration);
 
     DateTime? endDate;
     if (_selectedRecurrence != EventRecurrence.none) {
@@ -230,8 +282,9 @@ class EventFormState extends ConsumerState<EventForm> {
     return EventFormValues(
       name: _eventNameController.text.trim(),
       time: dateTime,
-      duration: normalizeEventDuration(_resolvedDuration),
+      duration: duration,
       timeZone: _timeZone,
+      allDay: allDay,
       color: _selectedColor,
       shape: _selectedShape,
       recurrence: _selectedRecurrence,
@@ -278,8 +331,12 @@ class EventFormState extends ConsumerState<EventForm> {
       // An end before the start is not a shorter event, it is nonsense, so the
       // picker refuses it rather than validating after the fact.
       firstDate: start,
+      // An all-day event stores whole days, so its last selectable date is the
+      // one that keeps it within the model's maximum length.
       lastDate: start.add(
-        const Duration(days: DurationConstants.maxSpanDays),
+        _isAllDay
+            ? DurationConstants.maxEventDuration - DurationConstants.oneDay
+            : const Duration(days: DurationConstants.maxSpanDays),
       ),
     );
     if (picked != null) {
@@ -334,6 +391,22 @@ class EventFormState extends ConsumerState<EventForm> {
     _notifyValidity();
   }
 
+  /// Turns all-day mode on or off.
+  ///
+  /// The picked dates carry over either way, including a multi-day end date;
+  /// all-day simply stops asking for times. Switching back to timed seeds an
+  /// end time if a multi-day span now needs one.
+  void _setAllDay(bool value) {
+    setState(() {
+      _isAllDay = value;
+      if (value || !_isMultiDay) return;
+      _endTime ??= _selectedTime;
+      final endTime = _endTime;
+      if (endTime != null) _endTimeController.text = endTime.format(context);
+    });
+    _notifyValidity();
+  }
+
   Future<void> _pickRecurrenceEndDate() async {
     final picked = await showDatePicker(
       context: context,
@@ -364,12 +437,16 @@ class EventFormState extends ConsumerState<EventForm> {
     final probe = Event(
       id: '',
       name: '',
-      time: _startInstant,
+      time: _isAllDay ? AllDayDates.start(_selectedDate!) : _startInstant,
       duration: duration,
       timeZone: _timeZone,
+      allDay: _isAllDay,
     );
     final days = probe.spanDayCount(_timeZone);
-    return '$days ${days == 1 ? 'day' : 'days'} · ${formatDuration(duration)}';
+    final dayLabel = '$days ${days == 1 ? 'day' : 'days'}';
+    // An all-day span is whole days by construction, so the exact length
+    // would only repeat the day count.
+    return _isAllDay ? dayLabel : '$dayLabel · ${formatDuration(duration)}';
   }
 
   String _recurrenceToLabel(EventRecurrence recurrence) {
@@ -385,6 +462,103 @@ class EventFormState extends ConsumerState<EventForm> {
       case EventRecurrence.yearly:
         return 'Yearly';
     }
+  }
+
+  /// Start date, plus the start time unless the event is all-day.
+  Widget _buildStartFields() {
+    final date = TextField(
+      controller: _dateController,
+      readOnly: true,
+      decoration: const InputDecoration(
+        labelText: 'Date',
+        border: OutlineInputBorder(),
+        prefixIcon: Icon(Icons.calendar_today),
+      ),
+      onTap: _pickDate,
+    );
+    if (_isAllDay) return date;
+
+    return Row(
+      children: [
+        Expanded(flex: 3, child: date),
+        const SizedBox(width: 12),
+        Expanded(
+          flex: 2,
+          child: TextField(
+            controller: _timeController,
+            readOnly: true,
+            decoration: const InputDecoration(
+              labelText: 'Time',
+              border: OutlineInputBorder(),
+              prefixIcon: Icon(Icons.access_time),
+            ),
+            onTap: _pickTime,
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// End date, plus the end time unless the event is all-day.
+  Widget _buildEndFields() {
+    final endDate = TextField(
+      controller: _endDateController,
+      readOnly: true,
+      decoration: const InputDecoration(
+        labelText: 'End Date',
+        border: OutlineInputBorder(),
+        prefixIcon: Icon(Icons.event_available),
+      ),
+      onTap: _pickEndDate,
+    );
+    if (_isAllDay) return endDate;
+
+    return Row(
+      children: [
+        Expanded(flex: 3, child: endDate),
+        const SizedBox(width: 12),
+        Expanded(
+          flex: 2,
+          child: TextField(
+            controller: _endTimeController,
+            readOnly: true,
+            decoration: const InputDecoration(
+              labelText: 'End Time',
+              border: OutlineInputBorder(),
+              prefixIcon: Icon(Icons.access_time),
+            ),
+            onTap: _pickEndTime,
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// The zone the date and time fields are read in. Shown rather than
+  /// editable: the zone comes from the profile default, so there is one place
+  /// to change it instead of two that can disagree.
+  ///
+  /// An all-day event has no zone at all, and says so, since "Times in US
+  /// Eastern" next to a date with no time would invite the wrong question.
+  Widget _buildZoneLabel(BuildContext context) {
+    final style = Theme.of(context).textTheme.bodySmall?.copyWith(
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        );
+    final text = _isAllDay
+        ? 'Same date in every time zone'
+        : 'Times in ${TimeZones.displayName(_timeZone)} '
+            '(${TimeZones.offsetLabel(_timeZone)})';
+    return Row(
+      children: [
+        Icon(
+          Icons.public,
+          size: 14,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
+        const SizedBox(width: 6),
+        Expanded(child: Text(text, style: style)),
+      ],
+    );
   }
 
   @override
@@ -406,62 +580,21 @@ class EventFormState extends ConsumerState<EventForm> {
         ),
         const SizedBox(height: 16),
 
-        // Date and Time row
-        Row(
-          children: [
-            Expanded(
-              flex: 3,
-              child: TextField(
-                controller: _dateController,
-                readOnly: true,
-                decoration: const InputDecoration(
-                  labelText: 'Date',
-                  border: OutlineInputBorder(),
-                  prefixIcon: Icon(Icons.calendar_today),
-                ),
-                onTap: _pickDate,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              flex: 2,
-              child: TextField(
-                controller: _timeController,
-                readOnly: true,
-                decoration: const InputDecoration(
-                  labelText: 'Time',
-                  border: OutlineInputBorder(),
-                  prefixIcon: Icon(Icons.access_time),
-                ),
-                onTap: _pickTime,
-              ),
-            ),
-          ],
+        // All-day toggle. An all-day event is a date, not a time, so it drops
+        // the time, duration and zone fields entirely.
+        CheckboxListTile(
+          title: const Text('All-day event'),
+          value: _isAllDay,
+          onChanged: (value) => _setAllDay(value ?? false),
+          contentPadding: EdgeInsets.zero,
+          controlAffinity: ListTileControlAffinity.leading,
         ),
         const SizedBox(height: 8),
 
-        // The zone the date and time above are read in. Shown rather than
-        // editable: the zone comes from the profile default, so there is one
-        // place to change it instead of two that can disagree.
-        Row(
-          children: [
-            Icon(
-              Icons.public,
-              size: 14,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-            const SizedBox(width: 6),
-            Expanded(
-              child: Text(
-                'Times in ${TimeZones.displayName(_timeZone)} '
-                '(${TimeZones.offsetLabel(_timeZone)})',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-              ),
-            ),
-          ],
-        ),
+        _buildStartFields(),
+        const SizedBox(height: 8),
+
+        _buildZoneLabel(context),
         const SizedBox(height: 8),
 
         // Multi-day toggle. Past a day users think in end dates ("through
@@ -479,43 +612,13 @@ class EventFormState extends ConsumerState<EventForm> {
         ),
         const SizedBox(height: 8),
 
-        if (!_isMultiDay)
+        if (_isMultiDay)
+          _buildEndFields()
+        else if (!_isAllDay)
           EventDurationSelector(
             selectedDuration: _selectedDuration,
             onDurationSelected: (duration) =>
                 setState(() => _selectedDuration = duration),
-          )
-        else
-          Row(
-            children: [
-              Expanded(
-                flex: 3,
-                child: TextField(
-                  controller: _endDateController,
-                  readOnly: true,
-                  decoration: const InputDecoration(
-                    labelText: 'End Date',
-                    border: OutlineInputBorder(),
-                    prefixIcon: Icon(Icons.event_available),
-                  ),
-                  onTap: _pickEndDate,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                flex: 2,
-                child: TextField(
-                  controller: _endTimeController,
-                  readOnly: true,
-                  decoration: const InputDecoration(
-                    labelText: 'End Time',
-                    border: OutlineInputBorder(),
-                    prefixIcon: Icon(Icons.access_time),
-                  ),
-                  onTap: _pickEndTime,
-                ),
-              ),
-            ],
           ),
         const SizedBox(height: 16),
 

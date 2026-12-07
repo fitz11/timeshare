@@ -98,6 +98,42 @@ void main() {
   });
 
   group('reconcile', () {
+    test(
+      'mirrors an all-day event as all-day, and a timed edit back again',
+      () async {
+        final link = await repo.enableMirror(_calendar());
+        final holiday = _event(
+          id: 'e1',
+          time: AllDayDates.start(DateTime.utc(2026, 12, 25)),
+        ).copyWith(allDay: true, duration: AllDayDates.duration(2));
+
+        await repo.reconcile(calendar: _calendar(), events: [holiday]);
+        final mirrored = api.eventsIn(link.googleCalendarId!).single;
+
+        expect(mirrored.allDay, isTrue);
+        expect(mirrored.start, DateTime.utc(2026, 12, 25));
+        expect(mirrored.end, DateTime.utc(2026, 12, 27));
+
+        // Turning all-day off bumps the version, so the next pass rewrites the
+        // Google event in its timed form.
+        final timed = holiday.copyWith(
+          allDay: false,
+          time: DateTime.utc(2026, 12, 25, 15),
+          duration: const Duration(hours: 1),
+          version: 2,
+        );
+        final result = await repo.reconcile(
+          calendar: _calendar(),
+          events: [timed],
+        );
+        final updated = api.eventsIn(link.googleCalendarId!).single;
+
+        expect(result.updated, 1);
+        expect(updated.allDay, isFalse);
+        expect(updated.start, DateTime.utc(2026, 12, 25, 15));
+      },
+    );
+
     test('inserts every local event on the first pass', () async {
       final link = await repo.enableMirror(_calendar());
 

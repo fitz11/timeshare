@@ -6,10 +6,15 @@ import '../../services/gcal/google_calendar_api.dart';
 
 /// Translates a Timeshare [Event] into the Google Calendar wire shape.
 ///
-/// Start and end are sent as UTC instants alongside the event's own IANA zone,
-/// which is exactly Google's model: the instant fixes when the event happens,
-/// and the zone tells Google how a recurring event should follow daylight
-/// saving on later occurrences.
+/// A timed event is sent as UTC instants alongside its own IANA zone, which is
+/// exactly Google's model: the instant fixes when the event happens, and the
+/// zone tells Google how a recurring event should follow daylight saving on
+/// later occurrences.
+///
+/// An all-day event is sent in Google's date-only form (`start.date`), so it
+/// shows as an all-day banner rather than a midnight-to-midnight block, and on
+/// the same dates for every viewer. Both models treat the end as exclusive, so
+/// the dates carry across unchanged.
 abstract final class GcalEventMapper {
   /// Builds the Google event that should represent [event].
   ///
@@ -23,12 +28,15 @@ abstract final class GcalEventMapper {
     required String calendarId,
     String fallbackTimeZone = TimeZoneConstants.defaultZone,
   }) {
-    final start = event.time.toUtc();
+    final allDay = event.allDay;
     return GCalEvent(
       summary: event.name,
       description: _describe(event),
-      start: start,
-      end: event.endTime.toUtc(),
+      start: allDay ? event.firstDay : event.time.toUtc(),
+      end: allDay
+          ? event.lastDay.add(DurationConstants.oneDay)
+          : event.endTime.toUtc(),
+      allDay: allDay,
       timeZone: event.resolvedTimeZone(fallbackTimeZone),
       recurrence: _toRecurrenceRules(event),
       privateProperties: {
@@ -70,17 +78,28 @@ abstract final class GcalEventMapper {
 
     final rule = StringBuffer('RRULE:FREQ=$freq');
     final until = event.recurrenceEndDate;
-    if (until != null) rule.write(';UNTIL=${_formatUntil(until)}');
+    if (until != null) {
+      rule.write(';UNTIL=${_formatUntil(until, dateOnly: event.allDay)}');
+    }
     return [rule.toString()];
   }
 
-  /// RRULE `UNTIL` must be a UTC timestamp in basic format
-  /// (`YYYYMMDDTHHMMSSZ`); Google rejects the extended ISO-8601 form.
-  static String _formatUntil(DateTime until) {
-    final utc = until.toUtc();
+  /// RRULE `UNTIL` must be in basic format; Google rejects the extended
+  /// ISO-8601 form. RFC 5545 also requires it to match the start's value type:
+  /// a UTC timestamp (`YYYYMMDDTHHMMSSZ`) for a timed event, a bare date
+  /// (`YYYYMMDD`) for an all-day one.
+  ///
+  /// A date-only UNTIL reads the date's own fields rather than converting to
+  /// UTC first: recurrence end dates are picked as calendar dates, and
+  /// converting a local midnight would shift it to the previous day east of
+  /// Greenwich.
+  static String _formatUntil(DateTime until, {required bool dateOnly}) {
     String two(int v) => v.toString().padLeft(2, '0');
-    return '${utc.year.toString().padLeft(4, '0')}${two(utc.month)}${two(utc.day)}'
-        'T${two(utc.hour)}${two(utc.minute)}${two(utc.second)}Z';
+    String date(DateTime d) =>
+        '${d.year.toString().padLeft(4, '0')}${two(d.month)}${two(d.day)}';
+    if (dateOnly) return date(until);
+    final utc = until.toUtc();
+    return '${date(utc)}T${two(utc.hour)}${two(utc.minute)}${two(utc.second)}Z';
   }
 
   /// Whether [remote] is already an accurate mirror of [local].

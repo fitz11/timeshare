@@ -213,14 +213,12 @@ List<Event> _expandRecurrence(Event event, DateTime horizon) {
         final nextMonth = DateTime(current.year, current.month + 1, 1);
         final lastDayOfMonth = DateTime(nextMonth.year, nextMonth.month + 1, 0).day;
         final day = current.day > lastDayOfMonth ? lastDayOfMonth : current.day;
-        current = DateTime(nextMonth.year, nextMonth.month, day,
-            current.hour, current.minute);
+        current = _sameKind(current, nextMonth.year, nextMonth.month, day);
       case EventRecurrence.yearly:
         final targetMonth = DateTime(current.year + 1, current.month, 1);
         final lastDayOfMonth = DateTime(targetMonth.year, targetMonth.month + 1, 0).day;
         final day = current.day > lastDayOfMonth ? lastDayOfMonth : current.day;
-        current = DateTime(targetMonth.year, targetMonth.month, day,
-            current.hour, current.minute);
+        current = _sameKind(current, targetMonth.year, targetMonth.month, day);
       case EventRecurrence.none:
         break;
     }
@@ -228,3 +226,16 @@ List<Event> _expandRecurrence(Event event, DateTime horizon) {
 
   return occurrences;
 }
+
+/// Builds the next occurrence's date while keeping [template]'s time of day and
+/// its UTC-ness.
+///
+/// Events arrive from the API as UTC instants, and an all-day event is
+/// specifically midnight *UTC*. Rebuilding with the plain `DateTime(...)`
+/// constructor would reinterpret those wall-clock fields in the device's zone,
+/// shifting every later occurrence by the device offset — enough to move an
+/// all-day date onto the previous day west of Greenwich.
+DateTime _sameKind(DateTime template, int year, int month, int day) =>
+    template.isUtc
+        ? DateTime.utc(year, month, day, template.hour, template.minute)
+        : DateTime(year, month, day, template.hour, template.minute);

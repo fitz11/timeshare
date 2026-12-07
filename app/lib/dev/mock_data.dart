@@ -99,6 +99,25 @@ class MockData {
         color: Colors.pink,
         shape: EventShape.circle,
       ),
+      // All-day events: a single date, and a span covering several.
+      Event(
+        id: 'event-7',
+        name: 'Public Holiday',
+        time: AllDayDates.start(today.add(const Duration(days: 4))),
+        duration: AllDayDates.duration(1),
+        allDay: true,
+        color: Colors.teal,
+        shape: EventShape.square,
+      ),
+      Event(
+        id: 'event-8',
+        name: 'Beach Trip',
+        time: AllDayDates.start(today.add(const Duration(days: 10))),
+        duration: AllDayDates.duration(3),
+        allDay: true,
+        color: Colors.amber,
+        shape: EventShape.triangle,
+      ),
     ];
   }
 

@@ -133,18 +133,25 @@ class CalendarWidget extends ConsumerWidget {
     // use the device's zone instead, shifting a copied event by the offset
     // between them. Duration carries over untouched, so copying a multi-day
     // event produces a span of the same length starting on the target date.
-    final zone = sourceEvent.resolvedTimeZone(
-      ref.read(defaultTimeZoneProvider),
-    );
-    final sourceLocal = TimeZones.toZone(sourceEvent.time, zone);
-    final targetDateTime = TimeZones.fromZone(
-      year: targetDate.year,
-      month: targetDate.month,
-      day: targetDate.day,
-      hour: sourceLocal.hour,
-      minute: sourceLocal.minute,
-      zoneName: zone,
-    );
+    // An all-day event has no time of day to preserve: it simply moves to the
+    // target date, staying a floating midnight-UTC date.
+    final DateTime targetDateTime;
+    if (sourceEvent.allDay) {
+      targetDateTime = AllDayDates.start(targetDate);
+    } else {
+      final zone = sourceEvent.resolvedTimeZone(
+        ref.read(defaultTimeZoneProvider),
+      );
+      final sourceLocal = TimeZones.toZone(sourceEvent.time, zone);
+      targetDateTime = TimeZones.fromZone(
+        year: targetDate.year,
+        month: targetDate.month,
+        day: targetDate.day,
+        hour: sourceLocal.hour,
+        minute: sourceLocal.minute,
+        zoneName: zone,
+      );
+    }
     final copied = sourceEvent.copyWith(
       id: '', // New ID will be generated
       time: targetDateTime,
