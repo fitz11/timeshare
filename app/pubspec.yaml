@@ -8,13 +8,13 @@ version: 2.1.1
 resolution: workspace
 
 environment:
-  sdk: ^3.8.0
+  sdk: ^3.14.0
 
 dependencies:
   flutter:
     sdk: flutter
 
-  cupertino_icons: ^1.0.8
+  cupertino_icons: ^2.0.0
   flutter_riverpod: ^3.1.0
 
   # Layer packages (workspace members). All cross-package use goes
@@ -30,6 +30,7 @@ dependencies:
   ts_ui:
     path: ../packages/ts_ui
 
+  material_ui: ^1.14.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

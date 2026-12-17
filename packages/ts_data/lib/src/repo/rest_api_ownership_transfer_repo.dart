@@ -21,10 +21,9 @@ class RestApiOwnershipTransferRepository
   final Duration _pollIntervalOverride;
 
   RestApiOwnershipTransferRepository({
-    required ApiClient client,
+    required this._client,
     Duration pollInterval = AppDurations.pollingInterval,
-  })  : _client = client,
-        _pollIntervalOverride = pollInterval;
+  })  : _pollIntervalOverride = pollInterval;
 
   @override
   Duration get pollInterval => _pollIntervalOverride;

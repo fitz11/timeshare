@@ -9,7 +9,7 @@
 // - Develop new features offline
 // - Debug UI issues in isolation
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'auth_gate.dart';
 import 'package:ts_data/ts_data.dart';

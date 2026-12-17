@@ -187,8 +187,7 @@ class MockApiClient implements ApiClient {
   /// Simulated network latency for realistic async behavior.
   final Duration _simulatedLatency;
 
-  MockApiClient({Duration simulatedLatency = const Duration(milliseconds: 200)})
-      : _simulatedLatency = simulatedLatency {
+  MockApiClient({this._simulatedLatency = const Duration(milliseconds: 200)}) {
     print('[MockApiClient] Constructor called (latency: ${_simulatedLatency.inMilliseconds}ms)');
   }
 

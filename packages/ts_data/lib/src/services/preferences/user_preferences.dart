@@ -30,8 +30,7 @@ abstract class UserPreferences {
 class SecureStorageUserPreferences implements UserPreferences {
   final SecureStorage _storage;
 
-  SecureStorageUserPreferences({required SecureStorage storage})
-      : _storage = storage;
+  SecureStorageUserPreferences({required this._storage});
 
   @override
   Future<String?> readDefaultTimeZone() async {
@@ -60,8 +59,7 @@ class SecureStorageUserPreferences implements UserPreferences {
 class InMemoryUserPreferences implements UserPreferences {
   String? _defaultTimeZone;
 
-  InMemoryUserPreferences({String? defaultTimeZone})
-      : _defaultTimeZone = defaultTimeZone;
+  InMemoryUserPreferences({this._defaultTimeZone});
 
   @override
   Future<String?> readDefaultTimeZone() async => _defaultTimeZone;

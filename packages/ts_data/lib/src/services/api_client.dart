@@ -75,13 +75,11 @@ class HttpApiClient implements ApiClient {
 
   HttpApiClient({
     required this.baseUrl,
-    required AccessTokenProvider getAccessToken,
-    TokenRefresher? onRefresh,
+    required this._getAccessToken,
+    this._onRefresh,
     http.Client? httpClient,
     AppLogger? logger,
-  })  : _getAccessToken = getAccessToken,
-        _onRefresh = onRefresh,
-        _httpClient = httpClient ?? http.Client(),
+  })  : _httpClient = httpClient ?? http.Client(),
         _logger = logger ?? AppLogger();
 
   Map<String, String> get _defaultHeaders => {

@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'mirror_sync_result.dart';
@@ -9,6 +9,7 @@ part of 'mirror_sync_result.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $MirrorSyncResultCopyWith<MirrorSyncResult> get copyWith => _$MirrorSyncResultCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MirrorSyncResult&&(identical(other.calendarId, calendarId) || other.calendarId == calendarId)&&(identical(other.created, created) || other.created == created)&&(identical(other.updated, updated) || other.updated == updated)&&(identical(other.deleted, deleted) || other.deleted == deleted)&&(identical(other.unchanged, unchanged) || other.unchanged == unchanged));
+  final _this = this as MirrorSyncResult;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MirrorSyncResult&&(identical(other.calendarId, _this.calendarId) || other.calendarId == _this.calendarId)&&(identical(other.created, _this.created) || other.created == _this.created)&&(identical(other.updated, _this.updated) || other.updated == _this.updated)&&(identical(other.deleted, _this.deleted) || other.deleted == _this.deleted)&&(identical(other.unchanged, _this.unchanged) || other.unchanged == _this.unchanged));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,calendarId,created,updated,deleted,unchanged);
+int get hashCode {
+  final _this = this as MirrorSyncResult;
+  return Object.hash(runtimeType,_this.calendarId,_this.created,_this.updated,_this.deleted,_this.unchanged);
+}
 
 @override
 String toString() {
-  return 'MirrorSyncResult(calendarId: $calendarId, created: $created, updated: $updated, deleted: $deleted, unchanged: $unchanged)';
+  final _this = this as MirrorSyncResult;
+  return 'MirrorSyncResult(calendarId: ${_this.calendarId}, created: ${_this.created}, updated: ${_this.updated}, deleted: ${_this.deleted}, unchanged: ${_this.unchanged})';
 }
 
 
@@ -63,7 +69,7 @@ class _$MirrorSyncResultCopyWithImpl<$Res>
 /// Create a copy of MirrorSyncResult
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? calendarId = null,Object? created = null,Object? updated = null,Object? deleted = null,Object? unchanged = null,}) {
-  return _then(_self.copyWith(
+  return _then(MirrorSyncResult(
 calendarId: null == calendarId ? _self.calendarId : calendarId // ignore: cast_nullable_to_non_nullable
 as String,created: null == created ? _self.created : created // ignore: cast_nullable_to_non_nullable
 as int,updated: null == updated ? _self.updated : updated // ignore: cast_nullable_to_non_nullable
@@ -229,16 +235,18 @@ _$MirrorSyncResultCopyWith<_MirrorSyncResult> get copyWith => __$MirrorSyncResul
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _MirrorSyncResult&&(identical(other.calendarId, calendarId) || other.calendarId == calendarId)&&(identical(other.created, created) || other.created == created)&&(identical(other.updated, updated) || other.updated == updated)&&(identical(other.deleted, deleted) || other.deleted == deleted)&&(identical(other.unchanged, unchanged) || other.unchanged == unchanged));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MirrorSyncResult&&(identical(other.calendarId, calendarId) || other.calendarId == calendarId)&&(identical(other.created, created) || other.created == created)&&(identical(other.updated, updated) || other.updated == updated)&&(identical(other.deleted, deleted) || other.deleted == deleted)&&(identical(other.unchanged, unchanged) || other.unchanged == unchanged));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,calendarId,created,updated,deleted,unchanged);
+int get hashCode {
+    return Object.hash(runtimeType,calendarId,created,updated,deleted,unchanged);
+}
 
 @override
 String toString() {
-  return 'MirrorSyncResult(calendarId: $calendarId, created: $created, updated: $updated, deleted: $deleted, unchanged: $unchanged)';
+    return 'MirrorSyncResult(calendarId: $calendarId, created: $created, updated: $updated, deleted: $deleted, unchanged: $unchanged)';
 }
 
 

@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'calendar.dart';
@@ -9,6 +9,7 @@ part of 'calendar.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $CalendarCopyWith<Calendar> get copyWith => _$CalendarCopyWithImpl<Calendar>(thi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Calendar&&(identical(other.id, id) || other.id == id)&&(identical(other.owner, owner) || other.owner == owner)&&const DeepCollectionEquality().equals(other.sharedWith, sharedWith)&&(identical(other.name, name) || other.name == name)&&(identical(other.version, version) || other.version == version));
+  final _this = this as Calendar;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Calendar&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.owner, _this.owner) || other.owner == _this.owner)&&const DeepCollectionEquality().equals(other.sharedWith, _this.sharedWith)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.version, _this.version) || other.version == _this.version));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,owner,const DeepCollectionEquality().hash(sharedWith),name,version);
+int get hashCode {
+  final _this = this as Calendar;
+  return Object.hash(runtimeType,_this.id,_this.owner,const DeepCollectionEquality().hash(_this.sharedWith),_this.name,_this.version);
+}
 
 @override
 String toString() {
-  return 'Calendar(id: $id, owner: $owner, sharedWith: $sharedWith, name: $name, version: $version)';
+  final _this = this as Calendar;
+  return 'Calendar(id: ${_this.id}, owner: ${_this.owner}, sharedWith: ${_this.sharedWith}, name: ${_this.name}, version: ${_this.version})';
 }
 
 
@@ -66,7 +72,7 @@ class _$CalendarCopyWithImpl<$Res>
 /// Create a copy of Calendar
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? owner = null,Object? sharedWith = null,Object? name = null,Object? version = null,}) {
-  return _then(_self.copyWith(
+  return _then(Calendar(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,owner: null == owner ? _self.owner : owner // ignore: cast_nullable_to_non_nullable
 as String,sharedWith: null == sharedWith ? _self.sharedWith : sharedWith // ignore: cast_nullable_to_non_nullable
@@ -213,7 +219,7 @@ return $default(_that.id,_that.owner,_that.sharedWith,_that.name,_that.version);
 @JsonSerializable()
 
 class _Calendar implements Calendar {
-   _Calendar({required this.id, required this.owner, @SetConverter() final  Set<String> sharedWith = const {}, required this.name, this.version = 1}): _sharedWith = sharedWith;
+   _Calendar({required this.id, required this.owner, @SetConverter()  Set<String> sharedWith = const {}, required this.name, this.version = 1}): _sharedWith = sharedWith;
   factory _Calendar.fromJson(Map<String, dynamic> json) => _$CalendarFromJson(json);
 
 @override final  String id;
@@ -241,16 +247,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Calendar&&(identical(other.id, id) || other.id == id)&&(identical(other.owner, owner) || other.owner == owner)&&const DeepCollectionEquality().equals(other._sharedWith, _sharedWith)&&(identical(other.name, name) || other.name == name)&&(identical(other.version, version) || other.version == version));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Calendar&&(identical(other.id, id) || other.id == id)&&(identical(other.owner, owner) || other.owner == owner)&&const DeepCollectionEquality().equals(other.sharedWith, _sharedWith)&&(identical(other.name, name) || other.name == name)&&(identical(other.version, version) || other.version == version));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,owner,const DeepCollectionEquality().hash(_sharedWith),name,version);
+int get hashCode {
+    return Object.hash(runtimeType,id,owner,const DeepCollectionEquality().hash(_sharedWith),name,version);
+}
 
 @override
 String toString() {
-  return 'Calendar(id: $id, owner: $owner, sharedWith: $sharedWith, name: $name, version: $version)';
+    return 'Calendar(id: $id, owner: $owner, sharedWith: $sharedWith, name: $name, version: $version)';
 }
 
 

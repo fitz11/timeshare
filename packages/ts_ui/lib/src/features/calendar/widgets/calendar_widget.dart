@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:table_calendar/table_calendar.dart';
 import 'package:ts_core/ts_core.dart';
 import 'package:ts_domain/ts_domain.dart';
 import 'package:ts_state/ts_state.dart';
 import '../../../core/widgets/event_marker.dart';
+import '../../../core/widgets/legacy_material_scope.dart';
 
 DateTime today = normalizeDate(DateTime.now());
 DateTime start = today.subtract(AppDurations.eventHorizon);
@@ -61,7 +62,9 @@ class CalendarWidget extends ConsumerWidget {
               },
             ),
           ),
-        TableCalendar(
+        // table_calendar still builds on the legacy Material library.
+        LegacyMaterialScope(
+          child: TableCalendar(
       focusedDay: focusedDay,
       firstDay: start,
       lastDay: end,
@@ -111,6 +114,7 @@ class CalendarWidget extends ConsumerWidget {
         },
       ),
     ),
+        ),
       ],
     );
   }

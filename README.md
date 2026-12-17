@@ -6,8 +6,9 @@ A simple calendar sharing app. Designed to be easier to edit than others. Built 
 
 ### Prerequisites
 
-- Flutter SDK (3.8.0+)
-- Dart SDK (3.8.0+)
+- Flutter SDK (3.50.3+; CI pins 3.50.3)
+- Dart SDK (3.14.0+, bundled with Flutter)
+- For Android builds: JDK 17+ (Gradle 9.5 / AGP 9.3)
 
 ### Workspace layout
 

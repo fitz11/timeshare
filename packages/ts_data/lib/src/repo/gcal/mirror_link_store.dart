@@ -29,8 +29,7 @@ abstract class MirrorLinkStore {
 class SecureStorageMirrorLinkStore implements MirrorLinkStore {
   final SecureStorage _storage;
 
-  SecureStorageMirrorLinkStore({required SecureStorage storage})
-      : _storage = storage;
+  SecureStorageMirrorLinkStore({required this._storage});
 
   @override
   Future<Map<String, GoogleCalendarLink>> loadAll() async {
