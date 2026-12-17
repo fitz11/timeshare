@@ -213,12 +213,19 @@ final mirrorStatusProvider = Provider.family<MirrorStatus, String>(
 /// [GcalConstants.autoSyncInterval], so the 30s calendar poll does not become a
 /// 30s Google poll.
 ///
-/// Watched by the app shell; nothing else needs to observe it.
+/// Watched by the app shell; nothing else needs to observe it. Inert in builds
+/// where [googleMirrorEnabledProvider] is off, so a credential left in secure
+/// storage by a development session can never start syncing.
 final mirrorAutoSyncProvider = Provider<void>((ref) {
+  if (!ref.watch(googleMirrorEnabledProvider)) return;
   if (!ref.watch(googleAccountConnectedProvider)) return;
 
   final calendars = ref.watch(calendarsProvider).value;
   if (calendars == null || calendars.isEmpty) return;
 
-  ref.read(mirrorControllerProvider.notifier).syncAll(calendars);
+  // Start the pass just after this build, not during it: syncAll marks the
+  // controller busy synchronously, and Riverpod forbids a provider from
+  // modifying another while it is being built.
+  final controller = ref.read(mirrorControllerProvider.notifier);
+  Future.microtask(() => controller.syncAll(calendars));
 });

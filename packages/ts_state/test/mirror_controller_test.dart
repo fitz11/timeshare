@@ -248,6 +248,51 @@ void main() {
     expect(api.calendarCount, 1);
   });
 
+  group('mirrorAutoSyncProvider', () {
+    /// A container like the shared one, plus a fixed calendar list and the
+    /// feature flag under test.
+    ProviderContainer autoSyncContainer({required bool enabled}) {
+      final scoped = ProviderContainer(
+        overrides: [
+          googleMirrorEnabledProvider.overrideWithValue(enabled),
+          calendarsProvider.overrideWithValue(AsyncData([_calendar()])),
+          googleAuthServiceProvider.overrideWithValue(auth),
+          googleCalendarApiProvider.overrideWithValue(api),
+          mirrorLinkStoreProvider.overrideWithValue(store),
+          calendarRepositoryProvider.overrideWithValue(calendarRepo),
+          googleMirrorRepositoryProvider.overrideWithValue(
+            GoogleCalendarMirrorRepository(api: api, auth: auth, store: store),
+          ),
+        ],
+      );
+      addTearDown(scoped.dispose);
+      return scoped;
+    }
+
+    Future<void> mirrorThenAutoSync(ProviderContainer scoped) async {
+      await scoped
+          .read(mirrorControllerProvider.notifier)
+          .enableMirror(_calendar());
+      api.calls.clear();
+      scoped.read(mirrorAutoSyncProvider);
+      await pumpEventQueue();
+    }
+
+    test('syncs a connected, mirrored calendar when enabled', () async {
+      await mirrorThenAutoSync(autoSyncContainer(enabled: true));
+
+      expect(api.calls, isNotEmpty);
+    });
+
+    test('does nothing when mirroring is disabled for the build', () async {
+      // Even with a connected account and an opted-in calendar — e.g. a
+      // credential left in storage by a development session.
+      await mirrorThenAutoSync(autoSyncContainer(enabled: false));
+
+      expect(api.calls, isEmpty);
+    });
+  });
+
   group('auto-sync throttling', () {
     test('throttles a second automatic pass within the interval', () async {
       await controller().enableMirror(_calendar());

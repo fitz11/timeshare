@@ -113,6 +113,9 @@ void main() async {
         googleCalendarApiProvider.overrideWithValue(mockGoogleApi),
         mirrorLinkStoreProvider.overrideWithValue(mirrorLinkStore),
         googleMirrorRepositoryProvider.overrideWithValue(mirrorRepo),
+        // Real Google sign-in does not exist yet, so only mock mode, backed by
+        // the in-memory Google API above, offers the feature.
+        googleMirrorEnabledProvider.overrideWithValue(true),
       ],
       child: const TimeshareMock(),
     ),
