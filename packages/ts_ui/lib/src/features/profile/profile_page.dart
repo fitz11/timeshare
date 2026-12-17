@@ -316,10 +316,11 @@ class ProfilePage extends ConsumerWidget {
 
             const SizedBox(height: 16),
 
-            // Google Calendar mirroring
-            const GoogleMirrorCard(),
-
-            const SizedBox(height: 16),
+            // Google Calendar mirroring — only where it can actually connect.
+            if (ref.watch(googleMirrorEnabledProvider)) ...[
+              const GoogleMirrorCard(),
+              const SizedBox(height: 16),
+            ],
 
             // Legal & Support Card
             Card(

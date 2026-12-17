@@ -108,6 +108,11 @@ Ordered by how much they block a release.
 
 ### 4.1 OAuth is stubbed — **blocking**
 
+Until it is replaced, the feature is switched off outside mock mode:
+`googleMirrorEnabledProvider` defaults to `false`, which hides the Profile card
+and keeps `mirrorAutoSyncProvider` inert, and `main_mock.dart` overrides it to
+`true`. Flip the default when real sign-in lands.
+
 `StaticTokenGoogleAuthService` takes a token handed to it (`adoptToken`); it
 never runs a consent flow and never refreshes. It exists so the engine can be
 driven against the real Google API before platform OAuth setup exists.

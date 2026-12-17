@@ -4,6 +4,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:ts_data/ts_data.dart';
 import 'package:ts_state/ts_state.dart';
 
@@ -76,10 +77,14 @@ ProviderContainer createTestContainerWithMocks({
 }
 
 /// Creates a ProviderScope widget wrapper for widget tests.
+///
+/// [overrides] are applied after the defaults, so a test can replace any of
+/// them or switch on a feature flag.
 ProviderScope createTestProviderScope({
   required Widget child,
   bool signedIn = true,
   bool seedData = true,
+  List<Override> overrides = const [],
 }) {
   final mockAuth = MockAuthService();
   final mockApiClient = MockApiClient();
@@ -112,6 +117,7 @@ ProviderScope createTestProviderScope({
       userRepositoryProvider.overrideWithValue(
         userRepo,
       ),
+      ...overrides,
     ],
     child: child,
   );
