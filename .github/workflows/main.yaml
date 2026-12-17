@@ -2,6 +2,8 @@ name: Flutter CI
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
 
 jobs:
   ci:
@@ -9,22 +11,18 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
+      # Keep in step with the `sdk:` floor in the pubspecs (Dart 3.14).
+      # `cache: true` caches both the SDK and the pub cache; the previous
+      # hand-rolled actions/cache step used a literal `$HOME` path, which
+      # actions/cache does not expand.
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: "3.38.5"
+          flutter-version: "3.50.3"
           channel: "stable"
-
-      - name: Cache Dart dependencies
-        uses: actions/cache@v4
-        with:
-          key: ${{ runner.os }}-pub-${{ hashFiles('pubspec.lock') }}
-          path: |
-            $HOME/.pub-cache
-          restore-keys: |
-            ${{ runner.os }}-pub-
+          cache: true
 
       # Workspace root: resolves every member into one shared lockfile.
       - name: Install dependencies
@@ -34,12 +32,14 @@ jobs:
       - name: Analyze code
         run: dart analyze
 
-      # Tests live in each package; the app/ member has none.
+      # Tests live in each package; the app/ member has none. Every package
+      # with a test/ directory runs, so a new package is covered by default.
       - name: Run tests
         run: |
-          for p in ts_domain ts_data ts_state ts_ui; do
+          for p in packages/*/; do
+            [ -d "$p/test" ] || continue
             echo "== $p =="
-            (cd "packages/$p" && flutter test)
+            (cd "$p" && flutter test)
           done
 
       # The runnable app lives in the app/ member.
@@ -47,7 +47,7 @@ jobs:
         run: cd app && flutter build web --wasm --release
 
       - name: Upload web build artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: web-build
           path: app/build/web
