@@ -20,14 +20,12 @@ class HttpGoogleCalendarApi implements GoogleCalendarApi {
   final String _baseUrl;
 
   HttpGoogleCalendarApi({
-    required GoogleAuthService auth,
+    required this._auth,
     http.Client? httpClient,
     AppLogger? logger,
-    String baseUrl = GcalConstants.apiBaseUrl,
-  })  : _auth = auth,
-        _httpClient = httpClient ?? http.Client(),
-        _logger = logger ?? AppLogger(),
-        _baseUrl = baseUrl;
+    this._baseUrl = GcalConstants.apiBaseUrl,
+  })  : _httpClient = httpClient ?? http.Client(),
+        _logger = logger ?? AppLogger();
 
   Future<Map<String, dynamic>?> _request(
     String method,

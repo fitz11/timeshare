@@ -31,10 +31,9 @@ class RestApiAuthService implements AuthService {
 
   RestApiAuthService({
     required this.baseUrl,
-    required SecureStorage storage,
+    required this._storage,
     http.Client? httpClient,
-  })  : _storage = storage,
-        _httpClient = httpClient ?? http.Client();
+  })  : _httpClient = httpClient ?? http.Client();
 
   @override
   String? get accessToken => _accessToken;

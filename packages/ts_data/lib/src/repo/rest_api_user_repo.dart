@@ -16,10 +16,9 @@ class RestApiUserRepository implements UserRepositoryInterface {
   final AuthService _authService;
 
   RestApiUserRepository({
-    required ApiClient client,
-    required AuthService authService,
-  })  : _client = client,
-        _authService = authService;
+    required this._client,
+    required this._authService,
+  });
 
   @override
   String? get currentUserId => _authService.currentUserId;

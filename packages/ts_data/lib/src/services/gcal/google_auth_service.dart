@@ -103,8 +103,7 @@ class StaticTokenGoogleAuthService implements GoogleAuthService {
   final SecureStorage _storage;
   GoogleCredential? _credential;
 
-  StaticTokenGoogleAuthService({required SecureStorage storage})
-      : _storage = storage;
+  StaticTokenGoogleAuthService({required this._storage});
 
   /// Injects a token obtained out of band. [ttl] mirrors Google's default
   /// access-token lifetime.

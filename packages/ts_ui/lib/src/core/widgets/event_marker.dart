@@ -2,7 +2,7 @@
 
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:ts_domain/ts_domain.dart';
 
 /// Renders an event marker for a given [EventShape] and [Color].

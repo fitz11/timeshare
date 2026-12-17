@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:ts_domain/ts_domain.dart';
 
 /// Test data fixtures for unit and widget tests.

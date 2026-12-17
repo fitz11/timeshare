@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'friend_request.dart';
@@ -9,14 +9,14 @@ part of 'friend_request.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$FriendRequest {
 
- String get id;@JsonKey(name: 'fromUser') String get fromUid;@JsonKey(name: 'toUser') String get toUid; FriendRequestStatus get status;@JsonKey(fromJson: fromTimestamp, toJson: toTimestamp) DateTime get createdAt;@JsonKey(fromJson: fromTimestamp, toJson: toTimestamp) DateTime get expiresAt;// Denormalized fields for display (populated by backend)
- String? get fromDisplayName; String? get fromEmail; String? get fromPhotoUrl; String? get toDisplayName; String? get toEmail; String? get toPhotoUrl;
+ String get id;@JsonKey(name: 'fromUser') String get fromUid;@JsonKey(name: 'toUser') String get toUid; FriendRequestStatus get status;@JsonKey(fromJson: fromTimestamp, toJson: toTimestamp) DateTime get createdAt;@JsonKey(fromJson: fromTimestamp, toJson: toTimestamp) DateTime get expiresAt; String? get fromDisplayName; String? get fromEmail; String? get fromPhotoUrl; String? get toDisplayName; String? get toEmail; String? get toPhotoUrl;
 /// Create a copy of FriendRequest
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -29,16 +29,21 @@ $FriendRequestCopyWith<FriendRequest> get copyWith => _$FriendRequestCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is FriendRequest&&(identical(other.id, id) || other.id == id)&&(identical(other.fromUid, fromUid) || other.fromUid == fromUid)&&(identical(other.toUid, toUid) || other.toUid == toUid)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.expiresAt, expiresAt) || other.expiresAt == expiresAt)&&(identical(other.fromDisplayName, fromDisplayName) || other.fromDisplayName == fromDisplayName)&&(identical(other.fromEmail, fromEmail) || other.fromEmail == fromEmail)&&(identical(other.fromPhotoUrl, fromPhotoUrl) || other.fromPhotoUrl == fromPhotoUrl)&&(identical(other.toDisplayName, toDisplayName) || other.toDisplayName == toDisplayName)&&(identical(other.toEmail, toEmail) || other.toEmail == toEmail)&&(identical(other.toPhotoUrl, toPhotoUrl) || other.toPhotoUrl == toPhotoUrl));
+  final _this = this as FriendRequest;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is FriendRequest&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.fromUid, _this.fromUid) || other.fromUid == _this.fromUid)&&(identical(other.toUid, _this.toUid) || other.toUid == _this.toUid)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.expiresAt, _this.expiresAt) || other.expiresAt == _this.expiresAt)&&(identical(other.fromDisplayName, _this.fromDisplayName) || other.fromDisplayName == _this.fromDisplayName)&&(identical(other.fromEmail, _this.fromEmail) || other.fromEmail == _this.fromEmail)&&(identical(other.fromPhotoUrl, _this.fromPhotoUrl) || other.fromPhotoUrl == _this.fromPhotoUrl)&&(identical(other.toDisplayName, _this.toDisplayName) || other.toDisplayName == _this.toDisplayName)&&(identical(other.toEmail, _this.toEmail) || other.toEmail == _this.toEmail)&&(identical(other.toPhotoUrl, _this.toPhotoUrl) || other.toPhotoUrl == _this.toPhotoUrl));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,fromUid,toUid,status,createdAt,expiresAt,fromDisplayName,fromEmail,fromPhotoUrl,toDisplayName,toEmail,toPhotoUrl);
+int get hashCode {
+  final _this = this as FriendRequest;
+  return Object.hash(runtimeType,_this.id,_this.fromUid,_this.toUid,_this.status,_this.createdAt,_this.expiresAt,_this.fromDisplayName,_this.fromEmail,_this.fromPhotoUrl,_this.toDisplayName,_this.toEmail,_this.toPhotoUrl);
+}
 
 @override
 String toString() {
-  return 'FriendRequest(id: $id, fromUid: $fromUid, toUid: $toUid, status: $status, createdAt: $createdAt, expiresAt: $expiresAt, fromDisplayName: $fromDisplayName, fromEmail: $fromEmail, fromPhotoUrl: $fromPhotoUrl, toDisplayName: $toDisplayName, toEmail: $toEmail, toPhotoUrl: $toPhotoUrl)';
+  final _this = this as FriendRequest;
+  return 'FriendRequest(id: ${_this.id}, fromUid: ${_this.fromUid}, toUid: ${_this.toUid}, status: ${_this.status}, createdAt: ${_this.createdAt}, expiresAt: ${_this.expiresAt}, fromDisplayName: ${_this.fromDisplayName}, fromEmail: ${_this.fromEmail}, fromPhotoUrl: ${_this.fromPhotoUrl}, toDisplayName: ${_this.toDisplayName}, toEmail: ${_this.toEmail}, toPhotoUrl: ${_this.toPhotoUrl})';
 }
 
 
@@ -67,7 +72,7 @@ class _$FriendRequestCopyWithImpl<$Res>
 /// Create a copy of FriendRequest
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? fromUid = null,Object? toUid = null,Object? status = null,Object? createdAt = null,Object? expiresAt = null,Object? fromDisplayName = freezed,Object? fromEmail = freezed,Object? fromPhotoUrl = freezed,Object? toDisplayName = freezed,Object? toEmail = freezed,Object? toPhotoUrl = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(FriendRequest(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,fromUid: null == fromUid ? _self.fromUid : fromUid // ignore: cast_nullable_to_non_nullable
 as String,toUid: null == toUid ? _self.toUid : toUid // ignore: cast_nullable_to_non_nullable
@@ -230,7 +235,6 @@ class _FriendRequest extends FriendRequest {
 @override@JsonKey() final  FriendRequestStatus status;
 @override@JsonKey(fromJson: fromTimestamp, toJson: toTimestamp) final  DateTime createdAt;
 @override@JsonKey(fromJson: fromTimestamp, toJson: toTimestamp) final  DateTime expiresAt;
-// Denormalized fields for display (populated by backend)
 @override final  String? fromDisplayName;
 @override final  String? fromEmail;
 @override final  String? fromPhotoUrl;
@@ -251,16 +255,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _FriendRequest&&(identical(other.id, id) || other.id == id)&&(identical(other.fromUid, fromUid) || other.fromUid == fromUid)&&(identical(other.toUid, toUid) || other.toUid == toUid)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.expiresAt, expiresAt) || other.expiresAt == expiresAt)&&(identical(other.fromDisplayName, fromDisplayName) || other.fromDisplayName == fromDisplayName)&&(identical(other.fromEmail, fromEmail) || other.fromEmail == fromEmail)&&(identical(other.fromPhotoUrl, fromPhotoUrl) || other.fromPhotoUrl == fromPhotoUrl)&&(identical(other.toDisplayName, toDisplayName) || other.toDisplayName == toDisplayName)&&(identical(other.toEmail, toEmail) || other.toEmail == toEmail)&&(identical(other.toPhotoUrl, toPhotoUrl) || other.toPhotoUrl == toPhotoUrl));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _FriendRequest&&(identical(other.id, id) || other.id == id)&&(identical(other.fromUid, fromUid) || other.fromUid == fromUid)&&(identical(other.toUid, toUid) || other.toUid == toUid)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.expiresAt, expiresAt) || other.expiresAt == expiresAt)&&(identical(other.fromDisplayName, fromDisplayName) || other.fromDisplayName == fromDisplayName)&&(identical(other.fromEmail, fromEmail) || other.fromEmail == fromEmail)&&(identical(other.fromPhotoUrl, fromPhotoUrl) || other.fromPhotoUrl == fromPhotoUrl)&&(identical(other.toDisplayName, toDisplayName) || other.toDisplayName == toDisplayName)&&(identical(other.toEmail, toEmail) || other.toEmail == toEmail)&&(identical(other.toPhotoUrl, toPhotoUrl) || other.toPhotoUrl == toPhotoUrl));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,fromUid,toUid,status,createdAt,expiresAt,fromDisplayName,fromEmail,fromPhotoUrl,toDisplayName,toEmail,toPhotoUrl);
+int get hashCode {
+    return Object.hash(runtimeType,id,fromUid,toUid,status,createdAt,expiresAt,fromDisplayName,fromEmail,fromPhotoUrl,toDisplayName,toEmail,toPhotoUrl);
+}
 
 @override
 String toString() {
-  return 'FriendRequest(id: $id, fromUid: $fromUid, toUid: $toUid, status: $status, createdAt: $createdAt, expiresAt: $expiresAt, fromDisplayName: $fromDisplayName, fromEmail: $fromEmail, fromPhotoUrl: $fromPhotoUrl, toDisplayName: $toDisplayName, toEmail: $toEmail, toPhotoUrl: $toPhotoUrl)';
+    return 'FriendRequest(id: $id, fromUid: $fromUid, toUid: $toUid, status: $status, createdAt: $createdAt, expiresAt: $expiresAt, fromDisplayName: $fromDisplayName, fromEmail: $fromEmail, fromPhotoUrl: $fromPhotoUrl, toDisplayName: $toDisplayName, toEmail: $toEmail, toPhotoUrl: $toPhotoUrl)';
 }
 
 

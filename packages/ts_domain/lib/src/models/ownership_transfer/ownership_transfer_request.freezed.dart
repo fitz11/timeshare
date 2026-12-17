@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'ownership_transfer_request.dart';
@@ -9,14 +9,14 @@ part of 'ownership_transfer_request.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$OwnershipTransferRequest {
 
- String get id;@JsonKey(name: 'calendar') String get calendarId; String get calendarName;@JsonKey(name: 'fromUser') String get fromUid;@JsonKey(name: 'toUser') String get toUid; TransferStatus get status;@JsonKey(fromJson: fromTimestamp, toJson: toTimestamp) DateTime get createdAt;// Denormalized fields for display (populated by backend)
- String? get fromDisplayName; String? get fromEmail; String? get toDisplayName; String? get toEmail;
+ String get id;@JsonKey(name: 'calendar') String get calendarId; String get calendarName;@JsonKey(name: 'fromUser') String get fromUid;@JsonKey(name: 'toUser') String get toUid; TransferStatus get status;@JsonKey(fromJson: fromTimestamp, toJson: toTimestamp) DateTime get createdAt; String? get fromDisplayName; String? get fromEmail; String? get toDisplayName; String? get toEmail;
 /// Create a copy of OwnershipTransferRequest
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -29,16 +29,21 @@ $OwnershipTransferRequestCopyWith<OwnershipTransferRequest> get copyWith => _$Ow
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is OwnershipTransferRequest&&(identical(other.id, id) || other.id == id)&&(identical(other.calendarId, calendarId) || other.calendarId == calendarId)&&(identical(other.calendarName, calendarName) || other.calendarName == calendarName)&&(identical(other.fromUid, fromUid) || other.fromUid == fromUid)&&(identical(other.toUid, toUid) || other.toUid == toUid)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.fromDisplayName, fromDisplayName) || other.fromDisplayName == fromDisplayName)&&(identical(other.fromEmail, fromEmail) || other.fromEmail == fromEmail)&&(identical(other.toDisplayName, toDisplayName) || other.toDisplayName == toDisplayName)&&(identical(other.toEmail, toEmail) || other.toEmail == toEmail));
+  final _this = this as OwnershipTransferRequest;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is OwnershipTransferRequest&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.calendarId, _this.calendarId) || other.calendarId == _this.calendarId)&&(identical(other.calendarName, _this.calendarName) || other.calendarName == _this.calendarName)&&(identical(other.fromUid, _this.fromUid) || other.fromUid == _this.fromUid)&&(identical(other.toUid, _this.toUid) || other.toUid == _this.toUid)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.fromDisplayName, _this.fromDisplayName) || other.fromDisplayName == _this.fromDisplayName)&&(identical(other.fromEmail, _this.fromEmail) || other.fromEmail == _this.fromEmail)&&(identical(other.toDisplayName, _this.toDisplayName) || other.toDisplayName == _this.toDisplayName)&&(identical(other.toEmail, _this.toEmail) || other.toEmail == _this.toEmail));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,calendarId,calendarName,fromUid,toUid,status,createdAt,fromDisplayName,fromEmail,toDisplayName,toEmail);
+int get hashCode {
+  final _this = this as OwnershipTransferRequest;
+  return Object.hash(runtimeType,_this.id,_this.calendarId,_this.calendarName,_this.fromUid,_this.toUid,_this.status,_this.createdAt,_this.fromDisplayName,_this.fromEmail,_this.toDisplayName,_this.toEmail);
+}
 
 @override
 String toString() {
-  return 'OwnershipTransferRequest(id: $id, calendarId: $calendarId, calendarName: $calendarName, fromUid: $fromUid, toUid: $toUid, status: $status, createdAt: $createdAt, fromDisplayName: $fromDisplayName, fromEmail: $fromEmail, toDisplayName: $toDisplayName, toEmail: $toEmail)';
+  final _this = this as OwnershipTransferRequest;
+  return 'OwnershipTransferRequest(id: ${_this.id}, calendarId: ${_this.calendarId}, calendarName: ${_this.calendarName}, fromUid: ${_this.fromUid}, toUid: ${_this.toUid}, status: ${_this.status}, createdAt: ${_this.createdAt}, fromDisplayName: ${_this.fromDisplayName}, fromEmail: ${_this.fromEmail}, toDisplayName: ${_this.toDisplayName}, toEmail: ${_this.toEmail})';
 }
 
 
@@ -67,7 +72,7 @@ class _$OwnershipTransferRequestCopyWithImpl<$Res>
 /// Create a copy of OwnershipTransferRequest
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? calendarId = null,Object? calendarName = null,Object? fromUid = null,Object? toUid = null,Object? status = null,Object? createdAt = null,Object? fromDisplayName = freezed,Object? fromEmail = freezed,Object? toDisplayName = freezed,Object? toEmail = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(OwnershipTransferRequest(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,calendarId: null == calendarId ? _self.calendarId : calendarId // ignore: cast_nullable_to_non_nullable
 as String,calendarName: null == calendarName ? _self.calendarName : calendarName // ignore: cast_nullable_to_non_nullable
@@ -230,7 +235,6 @@ class _OwnershipTransferRequest extends OwnershipTransferRequest {
 @override@JsonKey(name: 'toUser') final  String toUid;
 @override@JsonKey() final  TransferStatus status;
 @override@JsonKey(fromJson: fromTimestamp, toJson: toTimestamp) final  DateTime createdAt;
-// Denormalized fields for display (populated by backend)
 @override final  String? fromDisplayName;
 @override final  String? fromEmail;
 @override final  String? toDisplayName;
@@ -249,16 +253,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _OwnershipTransferRequest&&(identical(other.id, id) || other.id == id)&&(identical(other.calendarId, calendarId) || other.calendarId == calendarId)&&(identical(other.calendarName, calendarName) || other.calendarName == calendarName)&&(identical(other.fromUid, fromUid) || other.fromUid == fromUid)&&(identical(other.toUid, toUid) || other.toUid == toUid)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.fromDisplayName, fromDisplayName) || other.fromDisplayName == fromDisplayName)&&(identical(other.fromEmail, fromEmail) || other.fromEmail == fromEmail)&&(identical(other.toDisplayName, toDisplayName) || other.toDisplayName == toDisplayName)&&(identical(other.toEmail, toEmail) || other.toEmail == toEmail));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _OwnershipTransferRequest&&(identical(other.id, id) || other.id == id)&&(identical(other.calendarId, calendarId) || other.calendarId == calendarId)&&(identical(other.calendarName, calendarName) || other.calendarName == calendarName)&&(identical(other.fromUid, fromUid) || other.fromUid == fromUid)&&(identical(other.toUid, toUid) || other.toUid == toUid)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.fromDisplayName, fromDisplayName) || other.fromDisplayName == fromDisplayName)&&(identical(other.fromEmail, fromEmail) || other.fromEmail == fromEmail)&&(identical(other.toDisplayName, toDisplayName) || other.toDisplayName == toDisplayName)&&(identical(other.toEmail, toEmail) || other.toEmail == toEmail));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,calendarId,calendarName,fromUid,toUid,status,createdAt,fromDisplayName,fromEmail,toDisplayName,toEmail);
+int get hashCode {
+    return Object.hash(runtimeType,id,calendarId,calendarName,fromUid,toUid,status,createdAt,fromDisplayName,fromEmail,toDisplayName,toEmail);
+}
 
 @override
 String toString() {
-  return 'OwnershipTransferRequest(id: $id, calendarId: $calendarId, calendarName: $calendarName, fromUid: $fromUid, toUid: $toUid, status: $status, createdAt: $createdAt, fromDisplayName: $fromDisplayName, fromEmail: $fromEmail, toDisplayName: $toDisplayName, toEmail: $toEmail)';
+    return 'OwnershipTransferRequest(id: $id, calendarId: $calendarId, calendarName: $calendarName, fromUid: $fromUid, toUid: $toUid, status: $status, createdAt: $createdAt, fromDisplayName: $fromDisplayName, fromEmail: $fromEmail, toDisplayName: $toDisplayName, toEmail: $toEmail)';
 }
 
 

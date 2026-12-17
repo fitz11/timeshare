@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'event.dart';
@@ -9,6 +9,7 @@ part of 'event.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -37,8 +38,7 @@ mixin _$Event {
 /// all-day events (`start.date`). Build the stored values with
 /// [AllDayDates] rather than by hand; the backend rejects an
 /// all-day event that is not midnight UTC or not whole days.
- bool get allDay; List<String> get attendees;@ColorConverter() Color get color;@ShapeConverter() EventShape get shape; EventRecurrence get recurrence; DateTime? get recurrenceEndDate;// calendarId is populated at runtime from the subcollection path, not stored in backend
-@JsonKey(includeToJson: false) String? get calendarId; int get version;
+ bool get allDay; List<String> get attendees;@ColorConverter() Color get color;@ShapeConverter() EventShape get shape; EventRecurrence get recurrence; DateTime? get recurrenceEndDate;@JsonKey(includeToJson: false) String? get calendarId; int get version;
 /// Create a copy of Event
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -51,16 +51,21 @@ $EventCopyWith<Event> get copyWith => _$EventCopyWithImpl<Event>(this as Event, 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Event&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.time, time) || other.time == time)&&(identical(other.duration, duration) || other.duration == duration)&&(identical(other.timeZone, timeZone) || other.timeZone == timeZone)&&(identical(other.allDay, allDay) || other.allDay == allDay)&&const DeepCollectionEquality().equals(other.attendees, attendees)&&(identical(other.color, color) || other.color == color)&&(identical(other.shape, shape) || other.shape == shape)&&(identical(other.recurrence, recurrence) || other.recurrence == recurrence)&&(identical(other.recurrenceEndDate, recurrenceEndDate) || other.recurrenceEndDate == recurrenceEndDate)&&(identical(other.calendarId, calendarId) || other.calendarId == calendarId)&&(identical(other.version, version) || other.version == version));
+  final _this = this as Event;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Event&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.time, _this.time) || other.time == _this.time)&&(identical(other.duration, _this.duration) || other.duration == _this.duration)&&(identical(other.timeZone, _this.timeZone) || other.timeZone == _this.timeZone)&&(identical(other.allDay, _this.allDay) || other.allDay == _this.allDay)&&const DeepCollectionEquality().equals(other.attendees, _this.attendees)&&(identical(other.color, _this.color) || other.color == _this.color)&&(identical(other.shape, _this.shape) || other.shape == _this.shape)&&(identical(other.recurrence, _this.recurrence) || other.recurrence == _this.recurrence)&&(identical(other.recurrenceEndDate, _this.recurrenceEndDate) || other.recurrenceEndDate == _this.recurrenceEndDate)&&(identical(other.calendarId, _this.calendarId) || other.calendarId == _this.calendarId)&&(identical(other.version, _this.version) || other.version == _this.version));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,name,time,duration,timeZone,allDay,const DeepCollectionEquality().hash(attendees),color,shape,recurrence,recurrenceEndDate,calendarId,version);
+int get hashCode {
+  final _this = this as Event;
+  return Object.hash(runtimeType,_this.id,_this.name,_this.time,_this.duration,_this.timeZone,_this.allDay,const DeepCollectionEquality().hash(_this.attendees),_this.color,_this.shape,_this.recurrence,_this.recurrenceEndDate,_this.calendarId,_this.version);
+}
 
 @override
 String toString() {
-  return 'Event(id: $id, name: $name, time: $time, duration: $duration, timeZone: $timeZone, allDay: $allDay, attendees: $attendees, color: $color, shape: $shape, recurrence: $recurrence, recurrenceEndDate: $recurrenceEndDate, calendarId: $calendarId, version: $version)';
+  final _this = this as Event;
+  return 'Event(id: ${_this.id}, name: ${_this.name}, time: ${_this.time}, duration: ${_this.duration}, timeZone: ${_this.timeZone}, allDay: ${_this.allDay}, attendees: ${_this.attendees}, color: ${_this.color}, shape: ${_this.shape}, recurrence: ${_this.recurrence}, recurrenceEndDate: ${_this.recurrenceEndDate}, calendarId: ${_this.calendarId}, version: ${_this.version})';
 }
 
 
@@ -89,7 +94,7 @@ class _$EventCopyWithImpl<$Res>
 /// Create a copy of Event
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? time = null,Object? duration = null,Object? timeZone = freezed,Object? allDay = null,Object? attendees = null,Object? color = null,Object? shape = null,Object? recurrence = null,Object? recurrenceEndDate = freezed,Object? calendarId = freezed,Object? version = null,}) {
-  return _then(_self.copyWith(
+  return _then(Event(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,time: null == time ? _self.time : time // ignore: cast_nullable_to_non_nullable
@@ -244,7 +249,7 @@ return $default(_that.id,_that.name,_that.time,_that.duration,_that.timeZone,_th
 @JsonSerializable()
 
 class _Event implements Event {
-   _Event({required this.id, required this.name, required this.time, @DurationConverter()@JsonKey(name: 'durationMinutes') this.duration = DurationConstants.defaultEventDuration, this.timeZone, this.allDay = false, final  List<String> attendees = const [], @ColorConverter() this.color = Colors.black, @ShapeConverter() this.shape = EventShape.circle, this.recurrence = EventRecurrence.none, this.recurrenceEndDate, @JsonKey(includeToJson: false) this.calendarId, this.version = 1}): _attendees = attendees;
+   _Event({required this.id, required this.name, required this.time, @DurationConverter()@JsonKey(name: 'durationMinutes') this.duration = DurationConstants.defaultEventDuration, this.timeZone, this.allDay = false,  List<String> attendees = const [], @ColorConverter() this.color = Colors.black, @ShapeConverter() this.shape = EventShape.circle, this.recurrence = EventRecurrence.none, this.recurrenceEndDate, @JsonKey(includeToJson: false) this.calendarId, this.version = 1}): _attendees = attendees;
   factory _Event.fromJson(Map<String, dynamic> json) => _$EventFromJson(json);
 
 @override final  String id;
@@ -286,7 +291,6 @@ class _Event implements Event {
 @override@JsonKey()@ShapeConverter() final  EventShape shape;
 @override@JsonKey() final  EventRecurrence recurrence;
 @override final  DateTime? recurrenceEndDate;
-// calendarId is populated at runtime from the subcollection path, not stored in backend
 @override@JsonKey(includeToJson: false) final  String? calendarId;
 @override@JsonKey() final  int version;
 
@@ -303,16 +307,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Event&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.time, time) || other.time == time)&&(identical(other.duration, duration) || other.duration == duration)&&(identical(other.timeZone, timeZone) || other.timeZone == timeZone)&&(identical(other.allDay, allDay) || other.allDay == allDay)&&const DeepCollectionEquality().equals(other._attendees, _attendees)&&(identical(other.color, color) || other.color == color)&&(identical(other.shape, shape) || other.shape == shape)&&(identical(other.recurrence, recurrence) || other.recurrence == recurrence)&&(identical(other.recurrenceEndDate, recurrenceEndDate) || other.recurrenceEndDate == recurrenceEndDate)&&(identical(other.calendarId, calendarId) || other.calendarId == calendarId)&&(identical(other.version, version) || other.version == version));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Event&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.time, time) || other.time == time)&&(identical(other.duration, duration) || other.duration == duration)&&(identical(other.timeZone, timeZone) || other.timeZone == timeZone)&&(identical(other.allDay, allDay) || other.allDay == allDay)&&const DeepCollectionEquality().equals(other.attendees, _attendees)&&(identical(other.color, color) || other.color == color)&&(identical(other.shape, shape) || other.shape == shape)&&(identical(other.recurrence, recurrence) || other.recurrence == recurrence)&&(identical(other.recurrenceEndDate, recurrenceEndDate) || other.recurrenceEndDate == recurrenceEndDate)&&(identical(other.calendarId, calendarId) || other.calendarId == calendarId)&&(identical(other.version, version) || other.version == version));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,name,time,duration,timeZone,allDay,const DeepCollectionEquality().hash(_attendees),color,shape,recurrence,recurrenceEndDate,calendarId,version);
+int get hashCode {
+    return Object.hash(runtimeType,id,name,time,duration,timeZone,allDay,const DeepCollectionEquality().hash(_attendees),color,shape,recurrence,recurrenceEndDate,calendarId,version);
+}
 
 @override
 String toString() {
-  return 'Event(id: $id, name: $name, time: $time, duration: $duration, timeZone: $timeZone, allDay: $allDay, attendees: $attendees, color: $color, shape: $shape, recurrence: $recurrence, recurrenceEndDate: $recurrenceEndDate, calendarId: $calendarId, version: $version)';
+    return 'Event(id: $id, name: $name, time: $time, duration: $duration, timeZone: $timeZone, allDay: $allDay, attendees: $attendees, color: $color, shape: $shape, recurrence: $recurrence, recurrenceEndDate: $recurrenceEndDate, calendarId: $calendarId, version: $version)';
 }
 
 

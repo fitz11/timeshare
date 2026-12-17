@@ -32,14 +32,11 @@ class GoogleCalendarMirrorRepository implements GoogleMirrorRepository {
   final AppLogger _logger;
 
   GoogleCalendarMirrorRepository({
-    required GoogleCalendarApi api,
-    required GoogleAuthService auth,
-    required MirrorLinkStore store,
+    required this._api,
+    required this._auth,
+    required this._store,
     AppLogger? logger,
-  })  : _api = api,
-        _auth = auth,
-        _store = store,
-        _logger = logger ?? AppLogger();
+  })  : _logger = logger ?? AppLogger();
 
   @override
   Future<Map<String, GoogleCalendarLink>> loadLinks() => _store.loadAll();
