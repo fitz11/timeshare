@@ -149,6 +149,12 @@ ProviderScope createTestProviderScopeWithMocks({
   );
 }
 
+/// Path of the seeded test calendar, URL-encoded the way [RestApiRepository]
+/// builds it. [TestData.testCalendarId] contains a space, so an unencoded
+/// path would never match a request.
+final _calendarPath =
+    '/api/v1/timeshare/calendars/${Uri.encodeComponent(TestData.testCalendarId)}';
+
 /// Seed the mock API client with test data
 void _seedMockApiClient(MockApiClient client, {bool withFriends = true}) {
   // Calendars endpoint
@@ -166,7 +172,7 @@ void _seedMockApiClient(MockApiClient client, {bool withFriends = true}) {
 
   // Calendar events endpoint
   client.setGetResponse(
-    '/api/v1/timeshare/calendars/${TestData.testCalendarId}/events/',
+    '$_calendarPath/events/',
     mockResponse(jsonEncode([
       {
         'id': TestData.testEventId,
@@ -253,25 +259,25 @@ void _seedMutationEndpoints(MockApiClient client) {
 
   // Share calendar
   client.setPostResponse(
-    '/api/v1/timeshare/calendars/${TestData.testCalendarId}/share/',
+    '$_calendarPath/share/',
     mockResponse('', statusCode: 200),
   );
 
   // Unshare calendar
   client.setPostResponse(
-    '/api/v1/timeshare/calendars/${TestData.testCalendarId}/unshare/',
+    '$_calendarPath/unshare/',
     mockResponse('', statusCode: 200),
   );
 
   // Delete calendar
   client.setDeleteResponse(
-    '/api/v1/timeshare/calendars/${TestData.testCalendarId}/',
+    '$_calendarPath/',
     mockResponse('', statusCode: 204),
   );
 
   // Add event to calendar
   client.setPostResponse(
-    '/api/v1/timeshare/calendars/${TestData.testCalendarId}/events/',
+    '$_calendarPath/events/',
     mockResponse(jsonEncode({
       'id': 'new-event-id',
       'name': 'New Event',
@@ -285,7 +291,7 @@ void _seedMutationEndpoints(MockApiClient client) {
 
   // Update event
   client.setPutResponse(
-    '/api/v1/timeshare/calendars/${TestData.testCalendarId}/events/${TestData.testEventId}/',
+    '$_calendarPath/events/${TestData.testEventId}/',
     mockResponse(jsonEncode({
       'id': TestData.testEventId,
       'name': 'Updated Event',
@@ -299,7 +305,7 @@ void _seedMutationEndpoints(MockApiClient client) {
 
   // Delete event
   client.setDeleteResponse(
-    '/api/v1/timeshare/calendars/${TestData.testCalendarId}/events/${TestData.testEventId}/',
+    '$_calendarPath/events/${TestData.testEventId}/',
     mockResponse('', statusCode: 204),
   );
 }

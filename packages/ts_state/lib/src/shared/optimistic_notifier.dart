@@ -38,7 +38,10 @@ abstract class OptimisticNotifier<T> extends Notifier<OptimisticState<T>> {
   @override
   OptimisticState<T> build() {
     ref.keepAlive();
-    return const OptimisticState();
+    // Not `const`: a const expression can't use T, so it would be an
+    // OptimisticState<Never> whose first copyWith fails the runtime
+    // covariance check (VM, WASM and native AOT; dart2js skips the check).
+    return OptimisticState<T>();
   }
 
   /// Adds an item to the pending list.
